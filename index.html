@@ -1,3 +1,4 @@
+
 <!doctype html>
 <html lang="pt-BR"><head><meta charset="utf-8">
 <meta name="author" content="Samuel Moreira">
@@ -7,7 +8,7 @@
 :root{--n:#12275e;--nd:#0a1a45;--lb:#7ea4b2;--tl:#1e5560;--gr:#9bd0a1;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:dark}
 html{scroll-padding-top:env(safe-area-inset-top,0px)}
 body{margin:0;background:var(--n);color:#fff;font:10px/1.2 Arial,Helvetica,sans-serif}
-.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#0b1536;font-size:12px}
+.bar{display:flex;flex-wrap:wrap;gap:8px;align-items:center;padding:8px 12px;background:#0b1536;font-size:12px}a
 .bar input,.bar button{font:inherit;padding:4px 8px;border-radius:5px;border:1px solid #556;background:#fff;color:#000}
 .bar button.p{background:#f0b429;border-color:#f0b429;font-weight:700}
 .bar label{display:flex;gap:6px;align-items:center}
@@ -142,6 +143,40 @@ html.chat-open,html.chat-open body{overflow:hidden}
 #chh .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .sla{font-size:11px;color:#bfe2ff;margin:2px 0 6px}
 @media print{#chat{display:none}.bar,.noprint,#top,#tabs{display:none!important}.cols>div{display:block!important}#b{min-width:1440px!important}@page{size:A3 landscape;margin:5mm}.w{padding:0}body{zoom:.72}}
+
+/* ===== biblioteca de PDFs anexados ===== */
+.pdf-attachments{margin-top:10px;padding:10px;border:1px solid #ffffff2b;border-radius:12px;background:#00000018}
+.pdf-attachments-head{display:flex;align-items:center;justify-content:space-between;gap:8px;margin-bottom:7px;color:#fff;font:700 12px system-ui,sans-serif}
+.pdf-attachments-head small{color:#9fb2e6;font-weight:500}
+.pdf-file-list{display:grid;gap:7px}
+.pdf-file-empty{margin:0;padding:9px;border:1px dashed #7aa2ff55;border-radius:9px;color:#9fb2e6;font:12px/1.4 system-ui,sans-serif}
+.pdf-file-item{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:9px;border:1px solid #ffffff20;border-radius:10px;background:#ffffff0b}
+.pdf-file-meta{min-width:0;display:grid;gap:3px}
+.pdf-file-meta strong{overflow-wrap:anywhere;color:#fff;font:600 12px/1.35 system-ui,sans-serif}
+.pdf-file-meta small{color:#9fb2e6;font:11px/1.3 system-ui,sans-serif}
+.pdf-file-actions{display:flex;flex-shrink:0;gap:6px}
+.pdf-file-actions button{min-height:34px;padding:0 9px;border:1px solid #7aa2ff66;border-radius:8px;background:#ffffff12;color:#e8eeff;font:600 11px system-ui,sans-serif;cursor:pointer}
+.pdf-file-actions button:first-child{background:#2563eb;border-color:#2563eb;color:#fff}
+.pdf-file-actions button.remove{border-color:#ef444477;color:#fecaca}
+.pdf-file-actions button:hover{filter:brightness(1.15)}
+.pdf-attachments-note{display:block;margin-top:7px;color:#9fb2e6;font:10px/1.4 system-ui,sans-serif}
+#pdfPreviewDialog{width:min(1100px,96vw);height:min(92vh,900px);max-width:none;max-height:none;margin:auto;padding:0;overflow:hidden;border:1px solid #52669c;border-radius:14px;background:#0a1230;color:#fff;box-shadow:0 20px 70px #000b}
+#pdfPreviewDialog::backdrop{background:#020617d9;backdrop-filter:blur(4px)}
+.pdf-preview-head{height:48px;box-sizing:border-box;display:flex;align-items:center;justify-content:space-between;gap:12px;padding:0 12px;background:#101e49;border-bottom:1px solid #ffffff26}
+#pdfPreviewTitle{min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:600 13px system-ui,sans-serif}
+#pdfPreviewClose{flex-shrink:0;min-height:34px;padding:0 12px;border:0;border-radius:8px;background:#dc2626;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}
+.pdf-preview-pages{height:calc(100% - 48px);overflow:auto;padding:12px;box-sizing:border-box;background:#dfe4ec;display:grid;justify-content:center;align-content:start;gap:14px}
+.pdf-preview-page{margin:0 auto;max-width:100%;background:#fff;box-shadow:0 4px 18px #0004}
+.pdf-preview-page canvas{display:block;max-width:100%;height:auto}
+.pdf-preview-page-label{padding:5px 8px;background:#e8edf5;color:#253047;font:11px system-ui,sans-serif;text-align:center}
+.pdf-preview-error{margin:12px;padding:14px;border-radius:10px;background:#fff;color:#7f1d1d;font:13px/1.5 system-ui,sans-serif}
+@media(max-width:760px){
+ .pdf-file-item{align-items:flex-start;flex-direction:column}
+ .pdf-file-actions{width:100%}
+ .pdf-file-actions button{flex:1;min-height:40px;font-size:12px}
+ #pdfPreviewDialog{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
+}
+
 </style></head>
 <body>
 <header id="top" class="noprint">
@@ -149,7 +184,13 @@ html.chat-open,html.chat-open body{overflow:hidden}
 <div class="tr2"><input type="date" id="date" aria-label="Data"><button id="go" class="p">Lançar escala operacional</button></div>
 <div id="cfg">
 <div class="cfghd"><b>Arquivos e horários</b><button id="cfgx" aria-label="Fechar painel">✕ Fechar</button></div>
-<section class="card"><h4>1 · Escala de folga</h4><p class="hint">PDF ou Excel. Pode escolher vários PDFs de uma vez.</p><label class="fbtn">📄 Escolher arquivo(s)<input type="file" id="fesc" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fescst"></div><div id="emonw" hidden class="frow"><span>Mês deste arquivo</span><input type="month" id="emon"></div></section>
+<section class="card"><h4>1 · Escala de folga</h4><p class="hint">PDF ou Excel. Pode escolher vários PDFs de uma vez.</p><label class="fbtn">📄 Escolher arquivo(s)<input type="file" id="fesc" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fescst"></div>
+<div class="pdf-attachments">
+  <div class="pdf-attachments-head"><span>📎 PDFs anexados</span><small id="escPdfCount">0 arquivos</small></div>
+  <div id="escPdfList" class="pdf-file-list" aria-live="polite"><p class="pdf-file-empty">Nenhum PDF anexado ainda.</p></div>
+  <small class="pdf-attachments-note">Os PDFs ficam guardados neste navegador. Use Visualizar para abrir o arquivo ou Remover para excluí-lo da lista.</small>
+</div>
+<div id="emonw" hidden class="frow"><span>Mês deste arquivo</span><input type="month" id="emon"></div></section>
 <section class="card"><h4>2 · Malha de voos</h4><p class="hint">PDF ou Excel com DATA, ORIGEM, VOO, DESTINO, STD e ACFT.</p><label class="fbtn">✈ Escolher arquivo(s)<input type="file" id="fmal" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fmalst"></div></section>
 <section class="card"><h4>Horários</h4>
 <div class="frow"><span>Funcionários de</span><input type="time" id="efrom" value="06:00"><span>até</span><input type="time" id="eto" value="17:30"></div>
@@ -165,6 +206,10 @@ html.chat-open,html.chat-open body{overflow:hidden}
 </div>
 <div id="st"></div>
 </header>
+<dialog id="pdfPreviewDialog" aria-label="Visualização do PDF">
+  <div class="pdf-preview-head"><strong id="pdfPreviewTitle">Visualizar PDF</strong><button type="button" id="pdfPreviewClose">✕ Fechar</button></div>
+  <div id="pdfPreviewPages" class="pdf-preview-pages" aria-live="polite"><p class="pdf-file-empty">Preparando visualização…</p></div>
+</dialog>
 <div class="w"><div id="b"></div></div>
 <footer id="sign">Desenvolvido por <b>Samuel Moreira</b> · Escala Operacional BASE FOR</footer>
 <div id="chat" class="noprint"><button id="chb">✦ Assistente IA</button><div id="cbody" hidden>
@@ -314,6 +359,255 @@ startxref
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== leitor PDF: worker da mesma versão do PDF.js embutido ===== */
+function enderecoWorkerPdf(){
+  const versao=String(window.pdfjsLib && pdfjsLib.version || '');
+  const principal=parseInt(versao.split('.')[0],10);
+  // PDF.js 2.x/3.x distribui worker .js; 4.x ou superior usa worker .mjs.
+  const extensao=Number.isFinite(principal)&&principal<4?'js':'mjs';
+  return 'https://cdnjs.cloudflare.com/ajax/libs/pdf.js/'+versao+'/pdf.worker.min.'+extensao;
+}
+if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
+  pdfjsLib.GlobalWorkerOptions.workerSrc = enderecoWorkerPdf();
+}
+
+/* ===== armazenamento local dos PDFs anexados ===== */
+const ESC_PDF_DB = 'escala-operacional-arquivos';
+const ESC_PDF_DB_VERSION = 2;
+const ESC_PDF_STORE = 'pdfs-folgas';
+const ESC_PDF_FALLBACK_KEY = 'escala-operacional-pdfs-fallback-v1';
+let escPdfDbPromise = null;
+let previewPdfId = null;
+function abrirBancoPdfs() {
+  if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB indisponível neste navegador.'));
+  if (escPdfDbPromise) return escPdfDbPromise;
+  escPdfDbPromise = new Promise((resolve, reject) => {
+    const req = indexedDB.open(ESC_PDF_DB, ESC_PDF_DB_VERSION);
+    req.onupgradeneeded = () => {
+      const db = req.result;
+      if (!db.objectStoreNames.contains(ESC_PDF_STORE)) db.createObjectStore(ESC_PDF_STORE, {keyPath:'id'});
+    };
+    req.onsuccess = () => {
+      const db=req.result;
+      db.onversionchange=()=>db.close();
+      resolve(db);
+    };
+    req.onerror = () => { escPdfDbPromise = null; reject(req.error || new Error('Não foi possível abrir o armazenamento de PDFs.')); };
+    req.onblocked = () => { escPdfDbPromise = null; reject(new Error('O armazenamento de PDFs está bloqueado por outra aba. Feche as outras abas do quadro e tente novamente.')); };
+  });
+  return escPdfDbPromise;
+}
+function idUnicoPdf() {
+  return (window.crypto && crypto.randomUUID) ? crypto.randomUUID() : 'pdf-' + Date.now() + '-' + Math.random().toString(16).slice(2);
+}
+function ehArquivoPdf(file) {
+  return !!file && ((file.type || '').toLowerCase() === 'application/pdf' || /\.pdf$/i.test(file.name || ''));
+}
+function carregarFallbackPdfs(){
+  try{const v=JSON.parse(localStorage.getItem(ESC_PDF_FALLBACK_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}
+}
+function salvarFallbackPdfs(lista){
+  try{localStorage.setItem(ESC_PDF_FALLBACK_KEY,JSON.stringify(lista));return true}catch(e){return false}
+}
+function arrayBufferParaBase64(buffer){
+  const bytes=new Uint8Array(buffer);let binary='';
+  for(let i=0;i<bytes.length;i+=0x8000)binary+=String.fromCharCode(...bytes.subarray(i,i+0x8000));
+  return btoa(binary);
+}
+function base64ParaArrayBuffer(base64){
+  const binary=atob(base64),bytes=new Uint8Array(binary.length);
+  for(let i=0;i<binary.length;i++)bytes[i]=binary.charCodeAt(i);
+  return bytes.buffer;
+}
+async function salvarAnexoPdf(file) {
+  const existentes=await listarAnexosPdf().catch(()=>[]);
+  const repetido=existentes.find(x=>x.name===file.name&&x.size===file.size&&x.lastModified===(file.lastModified||0));
+  if(repetido)return repetido.id;
+  const buffer=await file.arrayBuffer();
+  const item={id:idUnicoPdf(),name:file.name,type:'application/pdf',size:file.size,lastModified:file.lastModified||0,addedAt:new Date().toISOString(),data:buffer};
+  try{
+    const db=await abrirBancoPdfs();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(ESC_PDF_STORE,'readwrite');
+      tx.objectStore(ESC_PDF_STORE).put(item);
+      tx.oncomplete=()=>resolve(true);
+      tx.onerror=()=>reject(tx.error||new Error('Não foi possível guardar o PDF no IndexedDB.'));
+      tx.onabort=()=>reject(tx.error||new Error('O armazenamento do PDF foi cancelado.'));
+    });
+    return item.id;
+  }catch(err){
+    const lista=carregarFallbackPdfs();
+    const fallback={...item,dataBase64:arrayBufferParaBase64(buffer)};delete fallback.data;
+    lista.push(fallback);
+    if(!salvarFallbackPdfs(lista))throw new Error('O navegador bloqueou o armazenamento local. Permita dados do site e tente novamente.');
+    return item.id;
+  }
+}
+async function listarAnexosPdf() {
+  const fallback=carregarFallbackPdfs();let indexados=[];
+  try{
+    const db=await abrirBancoPdfs();
+    indexados=await new Promise((resolve,reject)=>{
+      const req=db.transaction(ESC_PDF_STORE,'readonly').objectStore(ESC_PDF_STORE).getAll();
+      req.onsuccess=()=>resolve(req.result||[]);
+      req.onerror=()=>reject(req.error||new Error('Não foi possível listar os PDFs.'));
+    });
+  }catch(err){if(!fallback.length)throw err;}
+  const mapa=new Map();
+  fallback.forEach(x=>mapa.set(x.id,x));
+  indexados.forEach(x=>mapa.set(x.id,x));
+  return [...mapa.values()].sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
+}
+async function buscarAnexoPdf(id) {
+  try{
+    const db=await abrirBancoPdfs();
+    const item=await new Promise((resolve,reject)=>{
+      const req=db.transaction(ESC_PDF_STORE,'readonly').objectStore(ESC_PDF_STORE).get(id);
+      req.onsuccess=()=>resolve(req.result||null);
+      req.onerror=()=>reject(req.error||new Error('Não foi possível abrir o PDF.'));
+    });
+    if(item)return item;
+  }catch(err){}
+  const item=carregarFallbackPdfs().find(x=>x.id===id)||null;
+  if(item&&item.dataBase64)item.data=base64ParaArrayBuffer(item.dataBase64);
+  return item;
+}
+async function excluirAnexoPdf(id) {
+  const fallbackAntes=carregarFallbackPdfs();
+  const fallbackDepois=fallbackAntes.filter(x=>x.id!==id);
+  const estavaFallback=fallbackDepois.length!==fallbackAntes.length;
+  if(estavaFallback&&!salvarFallbackPdfs(fallbackDepois))throw new Error('Não foi possível atualizar a lista local de anexos.');
+  try{
+    const db=await abrirBancoPdfs();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(ESC_PDF_STORE,'readwrite');
+      tx.objectStore(ESC_PDF_STORE).delete(id);
+      tx.oncomplete=()=>resolve(true);
+      tx.onerror=()=>reject(tx.error||new Error('Não foi possível remover o PDF.'));
+      tx.onabort=()=>reject(tx.error||new Error('A remoção do PDF foi cancelada.'));
+    });
+    return true;
+  }catch(err){
+    if(estavaFallback)return true;
+    throw err;
+  }
+}
+function tamanhoPdf(bytes) {
+  if (bytes < 1024) return bytes + ' B';
+  if (bytes < 1024*1024) return (bytes/1024).toFixed(1).replace('.', ',') + ' KB';
+  return (bytes/(1024*1024)).toFixed(2).replace('.', ',') + ' MB';
+}
+async function renderAnexosPdf() {
+  const lista = $('#escPdfList'), contador = $('#escPdfCount');
+  if (!lista || !contador) return;
+  lista.innerHTML = '<p class="pdf-file-empty">Carregando anexos…</p>';
+  try {
+    const arquivos = await listarAnexosPdf();
+    contador.textContent = arquivos.length + (arquivos.length === 1 ? ' arquivo' : ' arquivos');
+    if (!arquivos.length) {
+      lista.innerHTML = '<p class="pdf-file-empty">Nenhum PDF anexado ainda.</p>';
+      return;
+    }
+    lista.innerHTML = arquivos.map(f => {
+      const data = f.addedAt ? new Date(f.addedAt).toLocaleString('pt-BR') : 'Data não disponível';
+      return '<div class="pdf-file-item">' +
+        '<div class="pdf-file-meta"><strong>📄 ' + esc(f.name) + '</strong><small>' + tamanhoPdf(f.size || 0) + ' · Anexado em ' + esc(data) + '</small></div>' +
+        '<div class="pdf-file-actions"><button type="button" data-pdf-view="' + esc(f.id) + '">Visualizar</button><button type="button" class="remove" data-pdf-remove="' + esc(f.id) + '">Remover</button></div>' +
+        '</div>';
+    }).join('');
+
+    // Delegação no contêiner: continua funcionando depois que a lista é redesenhada.
+    lista.onclick = async ev => {
+      const alvo = ev.target && ev.target.nodeType === 1 ? ev.target : (ev.target && ev.target.parentElement);
+      if (!alvo) return;
+      const remover = alvo.closest('[data-pdf-remove]');
+      const visualizar = alvo.closest('[data-pdf-view]');
+      if (remover && lista.contains(remover)) {
+        ev.preventDefault(); ev.stopPropagation();
+        await removerAnexoPdf(remover.dataset.pdfRemove, remover);
+      } else if (visualizar && lista.contains(visualizar)) {
+        ev.preventDefault(); ev.stopPropagation();
+        await visualizarAnexoPdf(visualizar.dataset.pdfView);
+      }
+    };
+  } catch (err) {
+    contador.textContent = 'indisponível';
+    lista.innerHTML = '<p class="pdf-file-empty">Não foi possível carregar a lista: ' + esc(err.message || 'erro no armazenamento') + '</p>';
+  }
+}
+
+async function visualizarAnexoPdf(id) {
+  const dialog = $('#pdfPreviewDialog'), area = $('#pdfPreviewPages');
+  try {
+    const arquivo = await buscarAnexoPdf(id);
+    if (!arquivo) throw new Error('Este PDF não está mais na lista de anexos.');
+    if (!window.pdfjsLib) throw new Error('O leitor PDF não está disponível nesta página.');
+    previewPdfId = id;
+    $('#pdfPreviewTitle').textContent = arquivo.name;
+    area.innerHTML = '<p class="pdf-file-empty">Abrindo PDF…</p>';
+    if (!dialog.open) dialog.showModal();
+
+    // Não usamos iframe nem o visualizador nativo do navegador: cada página é
+    // desenhada em canvas pelo próprio PDF.js, evitando bloqueio de conteúdo.
+    if (pdfjsLib.GlobalWorkerOptions && !pdfjsLib.GlobalWorkerOptions.workerSrc) {
+      pdfjsLib.GlobalWorkerOptions.workerSrc = enderecoWorkerPdf();
+    }
+    const task = pdfjsLib.getDocument({data:new Uint8Array(arquivo.data), isEvalSupported:false, useSystemFonts:true});
+    const doc = await task.promise;
+    area.innerHTML = '';
+    for (let n = 1; n <= doc.numPages; n++) {
+      const page = await doc.getPage(n);
+      const original = page.getViewport({scale:1});
+      const scale = Math.min(1.35, 1000 / original.width);
+      const viewport = page.getViewport({scale});
+      const wrapper = document.createElement('section');
+      wrapper.className = 'pdf-preview-page';
+      const canvas = document.createElement('canvas');
+      const ctx = canvas.getContext('2d', {alpha:false});
+      canvas.width = Math.ceil(viewport.width);
+      canvas.height = Math.ceil(viewport.height);
+      canvas.style.width = viewport.width + 'px';
+      canvas.style.height = viewport.height + 'px';
+      wrapper.appendChild(canvas);
+      const label = document.createElement('div');
+      label.className = 'pdf-preview-page-label';
+      label.textContent = 'Página ' + n + ' de ' + doc.numPages;
+      wrapper.appendChild(label);
+      area.appendChild(wrapper);
+      await page.render({canvasContext:ctx, viewport}).promise;
+      page.cleanup();
+    }
+    try { await doc.destroy(); } catch (err) {}
+  } catch (err) {
+    area.innerHTML = '<div class="pdf-preview-error">Não foi possível exibir este PDF nesta janela: ' + esc(err.message || 'erro de leitura') + '</div>';
+    $('#st').textContent = '⚠ Não consegui visualizar o PDF: ' + (err.message || 'erro desconhecido');
+  }
+}
+
+async function removerAnexoPdf(id, botao) {
+  if(!id)return;
+  const linha=botao?botao.closest('.pdf-file-item'):null;
+  if(botao){botao.disabled=true;botao.textContent='Removendo…'}
+  try{
+    await excluirAnexoPdf(id);
+    if(previewPdfId===id){const d=$('#pdfPreviewDialog');if(d.open)d.close();previewPdfId=null;}
+    if(linha)linha.remove();
+    await renderAnexosPdf();
+    $('#st').textContent='✅ PDF removido da lista de anexos. A escala já importada foi mantida.';
+  }catch(err){
+    if(botao){botao.disabled=false;botao.textContent='Remover'}
+    await renderAnexosPdf();
+    $('#st').textContent='⚠ Não consegui remover o PDF: '+(err.message||'erro no armazenamento');
+  }
+}
+
+$('#pdfPreviewClose').onclick = () => $('#pdfPreviewDialog').close();
+$('#pdfPreviewDialog').addEventListener('close', () => {
+  $('#pdfPreviewPages').innerHTML = '<p class="pdf-file-empty">Visualização fechada.</p>';
+  previewPdfId = null;
+});
+
 const N=s=>String(s==null?'':s).normalize('NFD').replace(/[\u0300-\u036f]/g,'').trim().toUpperCase();
 const hhmm=v=>{const m=Math.round(v*1440)%1440;return String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0')};
 const norm=c=>{if(typeof c==='number')return c>=0&&c<1&&c>0?hhmm(c):'';const m=String(c||'').trim().match(/^(\d{1,2}):(\d{2})(?::\d{2})?\s*([AaPp][Mm])?/);if(!m)return'';let h=+m[1];const ap=(m[3]||'').toUpperCase();if(ap==='PM'&&h<12)h+=12;if(ap==='AM'&&h===12)h=0;return String(h).padStart(2,'0')+':'+m[2]};
@@ -931,39 +1225,173 @@ let CFG=Object.assign({},CFG0,ls.get('cfg3')||{});
 const inWin=t=>!!t&&t>=CFG.ei&&t<=CFG.ef,fx=()=>CFG.ei+'–'+CFG.ef;
 /* ===== leitura de PDF (pdf.js embutido) ===== */
 async function readPdfPages(f,prog){
-  if(!window.pdfjsLib)throw new Error('O leitor de PDF não carregou neste navegador. Exporte do Google Planilhas em Excel (.xlsx) e envie de novo.');
-  const doc=await pdfjsLib.getDocument({data:new Uint8Array(await f.arrayBuffer()),isEvalSupported:false,useSystemFonts:false,disableFontFace:true,verbosity:0}).promise,P=[];
-  for(let n=1;n<=doc.numPages;n++){if(prog&&(n===1||n%6===0))prog(n,doc.numPages);
-    const tc=await (await doc.getPage(n)).getTextContent(),W=[];
-    tc.items.forEach(it=>{const s=it.str;if(!s||!s.trim())return;const x=it.transform[4],y=it.transform[5],w=it.width||0,L=s.length,re=/\S+/g;let m;
-      while((m=re.exec(s)))W.push({t:m[0],x0:x+m.index/L*w,x1:x+(m.index+m[0].length)/L*w,y})});
-    P.push(W)}
-  return P}
-const grp=W=>{const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];let cur=null,ly=null;
-  S.forEach(w=>{if(ly==null||Math.abs(w.y-ly)>2.5){cur=[];R.push(cur)}cur.push(w);ly=w.y});R.forEach(r=>r.sort((a,b)=>a.x0-b.x0));return R};
-const CGS=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER']);
+  if(!window.pdfjsLib)throw new Error('O leitor de PDF não carregou. Atualize a página e tente novamente.');
+  if(!pdfjsLib.GlobalWorkerOptions.workerSrc)pdfjsLib.GlobalWorkerOptions.workerSrc=enderecoWorkerPdf();
+  const bytes=new Uint8Array(await f.arrayBuffer());
+  const task=pdfjsLib.getDocument({data:bytes,isEvalSupported:false,useSystemFonts:true,disableFontFace:true,verbosity:0});
+  const doc=await task.promise,P=[];
+  try{
+    for(let n=1;n<=doc.numPages;n++){
+      if(prog&&(n===1||n%3===0||n===doc.numPages))prog(n,doc.numPages);
+      const page=await doc.getPage(n),tc=await page.getTextContent(),W=[];
+      tc.items.forEach(it=>{const str=it.str;if(!str||!str.trim())return;const x=it.transform[4],y=it.transform[5],w=it.width||0,L=str.length,re=/\S+/g;let m;
+        while((m=re.exec(str)))W.push({t:m[0],x0:x+m.index/L*w,x1:x+(m.index+m[0].length)/L*w,y})});
+      P.push(W);
+    }
+  } finally {
+    try { await doc.destroy(); } catch(err) {}
+  }
+  if(!P.some(page=>page.length))throw new Error('O PDF abriu, mas não contém texto selecionável. Parece ser um PDF digitalizado como imagem. Exporte novamente o arquivo em PDF com texto ou envie a planilha em Excel (.xlsx).');
+  return P;
+}
+const grp=W=>{
+  // Nas escalas FAN, cada colaborador ocupa uma linha com cerca de 3,7 pt.
+  // A tolerância antiga (3,6) juntava linhas de funcionários diferentes.
+  // Os textos de uma mesma linha variam menos de 1 pt entre colunas.
+  const TOLERANCIA_LINHA=1.5;
+  const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];let cur=null,ly=null;
+  S.forEach(w=>{if(ly==null||Math.abs(w.y-ly)>TOLERANCIA_LINHA){cur=[];R.push(cur)}cur.push(w);ly=w.y});
+  R.forEach(r=>r.sort((a,b)=>a.x0-b.x0));return R;
+};
+const CGS=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER','COLABORADORES','COLABORADOR','CARGO','CH','NOME','GUERRA','FUNCAO','FUNÇÃO']);
+const FOLGA_RE=/^(?:\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*|FOLGA|D)$/i;
+function diaCabecalho(t){const v=String(t||'').trim().replace(/[.,:;]$/,'');if(!/^\d{1,2}$/.test(v))return 0;const n=+v;return n>=1&&n<=31?n:0}
+function encontrarCabecalhoDias(rows){
+  let best=null,bestCount=0;
+  for(const r of rows){
+    const mapa=new Map();
+    r.forEach(w=>{const d=diaCabecalho(w.t);if(d&&!mapa.has(d))mapa.set(d,w)});
+    if(mapa.size>bestCount){bestCount=mapa.size;best={row:r,byDay:mapa};}
+  }
+  if(!best||bestCount<20)return null;
+  const cols=[...best.byDay.entries()].map(([day,w])=>({day,x:(w.x0+w.x1)/2,x0:w.x0,x1:w.x1})).sort((a,b)=>a.x-b.x);
+  const diffs=cols.slice(1).map((v,i)=>v.x-cols[i].x).filter(v=>v>0).sort((a,b)=>a-b);
+  const pitch=diffs.length?diffs[Math.floor(diffs.length/2)]:18;
+  return {row:best.row,cols,pitch,left:cols[0].x-pitch*.62,right:cols[cols.length-1].x+pitch*.62};
+}
+function detectarFuncao(row){
+  const ordered=row.slice().sort((a,b)=>a.x0-b.x0);
+  const joined=ordered.map(w=>N(w.t)).join(' ');
+  let m=joined.match(/\bFOR\s*[_ -]?\s*([A-Z][A-Z0-9_-]*)/);
+  if(!m){
+    for(let i=0;i<ordered.length-1;i++){
+      if(N(ordered[i].t)==='FOR'){
+        const prox=N(ordered[i+1].t).replace(/[^A-Z0-9]/g,'');
+        if(prox)return {func:'FOR_'+prox,x:ordered[i].x0};
+      }
+    }
+  }
+  if(m){
+    const suffix=m[1].replace(/[^A-Z0-9]/g,'');
+    const token=ordered.find(w=>N(w.t).includes('FOR'));
+    return {func:'FOR_'+suffix,x:token?token.x0:ordered[0].x0};
+  }
+  return null;
+}
+function textoFolga(t){
+  const s=String(t||'').trim().toUpperCase();
+  if(FOLGA_RE.test(s))return s;
+  const m=s.match(/(?:\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*)/g);
+  return m&&m.length===1?m[0]:'';
+}
+function contarDiasPreenchidos(days){return Object.keys(days||{}).reduce((n,d)=>n+(String(days[d]||'').trim()?1:0),0)}
+function inserirRegistroEscala(out,registro){
+  const bp=String(registro.bp||'').trim();
+  const key=bp?'BP:'+bp:'NOME:'+N(registro.name);
+  const anterior=out[key];
+  if(!anterior){out[key]=registro;return}
+  const qtdAntiga=contarDiasPreenchidos(anterior.days),qtdNova=contarDiasPreenchidos(registro.days);
+  const principal=qtdNova>qtdAntiga?registro:anterior;
+  const complementar=principal===registro?anterior:registro;
+  const days={};
+  for(let d=1;d<=31;d++)days[d]=String(principal.days?.[d]||complementar.days?.[d]||'');
+  out[key]={
+    ...complementar,
+    ...principal,
+    bp:bp||anterior.bp||registro.bp||'',
+    name:(String(principal.name||'').length>=String(complementar.name||'').length)?principal.name:complementar.name,
+    guerra:principal.guerra||complementar.guerra||'',
+    days
+  };
+}
 function parseEscalaPDF(P,out){
-  P.forEach(W=>{const R=grp(W),hr=R.find(r=>r.filter(w=>/^\d{2}$/.test(w.t)).length>=28);if(!hr)return;
-    const hd=hr.filter(w=>/^\d{2}$/.test(w.t)).sort((a,b)=>a.x0-b.x0).slice(0,31),cen=hd.map(w=>(w.x0+w.x1)/2),dn=hd.map(w=>+w.t),
-      pitch=(cen[cen.length-1]-cen[0])/(cen.length-1),A=cen[0]-pitch*0.15,right=cen[cen.length-1]+pitch*1.5;
-    const hc=R.find(r=>r.some(w=>w.t==='COLABORADORES'))||[],cargoH=hc.find(w=>w.t==='CARGO'),chH=hc.find(w=>w.t==='CH'),
-      nameMin=cargoH?cargoH.x1-3:A-140,chC=chH?(chH.x0+chH.x1)/2:null;
-    R.forEach(r=>{const fn=r.find(w=>w.t.startsWith('FOR_'));if(!fn)return;
-      const chW=r.find(w=>/^(120|180|210)$/.test(w.t)&&(chC==null||Math.abs((w.x0+w.x1)/2-chC)<12)),ch=chW?+chW.t:210,aux=r.some(w=>w.t==='AUXILIAR'&&w.x0<nameMin);
-      const nm=[],days={};
-      const setd=(tok,c)=>{let bi=0,bd=1e9;cen.forEach((v,i)=>{const d=Math.abs(v-c);if(d<bd){bd=d;bi=i}});if(bd<pitch*0.7)days[dn[bi]]=tok};
-      r.forEach(w=>{const t=w.t,x0=w.x0,x1=w.x1;if(x0<nameMin||x0>=right)return;
-        if(x0>=A&&!/[a-z]/.test(t)){const L=t.length,re=/\d\d:\d\d(?:[LA](?![A-Z]))?|[A-Z]+\d*/g;let m;while((m=re.exec(t)))setd(m[0],x0+(m.index+m[0].length/2)/L*(x1-x0));return}
-        if(x0<A&&x1>A-4&&/\d/.test(t)){const m=t.match(/(\d\d:\d\d[LA]?|[A-Z]{1,4})$/);if(m&&!t.endsWith('_'))setd(m[0],(A-4+x1)/2+3);
-          const pre=t.match(/^[A-ZÇÃÕÉÍÓÚÂÊ]+/);if(pre&&!CGS.has(pre[0]))nm.push({t:pre[0],x0,x1:x0+3});return}
-        if(/^(FRD?|FA|FE|FC|FPA|EP|AB|DM|LG|LM|IT|LC|T\d*)$/.test(t)&&(x0+x1)/2>A-9){setd(t,(x0+x1)/2);return}
-        if(/\d/.test(t)||CGS.has(t)||t.startsWith('FOR_'))return;nm.push({t,x0,x1})});
-      let g='';if(nm.length>1&&nm[0].x0<nameMin+44&&nm[1].x0-nm[0].x1>4)g=nm.shift().t;
-      let wd=nm.map(x=>x.t);if(wd.length>2&&wd[wd.length-1]===wd[wd.length-2]){g=g||wd[wd.length-1];wd=wd.slice(0,-1)}
-      if(wd.length>2&&!g&&wd.slice(0,-1).includes(wd[wd.length-1])){g=wd[wd.length-1];wd=wd.slice(0,-1)}
-      const name=wd.join(' ');if(!name)return;
-      const D={};for(let d=1;d<=31;d++)D[d]=days[d]||'';
-      out[name]={name,guerra:g,func:fn.t,ch,cargo:aux?'AUXILIAR DESPACHO PISTA':'AGENTE AEROPORTO',days:D}})})}
+  let total=0,layoutAnterior=null;
+  const TERMOS_CARGO=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER']);
+  const IGNORAR_ALIAS=new Set(['FIXO','FICO','FOLGUISTA','LOJA']);
+  const RE_JORNADA=/^(?:\d{4}[-_]\d{4}|\d{2}:\d{2}[-_]\d{2}:\d{2})_BR$/i;
+  const RE_NOME=/^[A-Z][A-Z.'-]*$/;
+  const RE_DIA=/\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*/gi;
+  P.forEach(W=>{
+    const R=grp(W);
+    const encontrado=encontrarCabecalhoDias(R);
+    let lay=encontrado||layoutAnterior;
+    if(!lay)return;
+    const cabecalho=R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>N(w.t)==='CARGO'))||[];
+    const colabH=cabecalho.find(w=>N(w.t).includes('COLABORADOR'));
+    const chH=cabecalho.find(w=>N(w.t)==='CH');
+    // O início da coluna COLABORADORES está ligeiramente à esquerda do texto do cabeçalho.
+    // A largura do dia (pitch) muda conforme o PDF foi exportado; usamos essa escala.
+    if(encontrado){
+      lay=Object.assign({},encontrado,{nameMin:colabH?colabH.x0-encontrado.pitch*2.2:encontrado.left-encontrado.pitch*2.2,
+        chCenter:chH?(chH.x0+chH.x1)/2:null});
+      layoutAnterior=lay;
+    }
+    const nameMin=lay.nameMin!=null?lay.nameMin:(colabH?colabH.x0-lay.pitch*2.2:lay.left-lay.pitch*2.2);
+    const chCenter=lay.chCenter!=null?lay.chCenter:(chH?(chH.x0+chH.x1)/2:null);
+    R.forEach(r=>{
+      if(r===lay.row)return;
+      const info=detectarFuncao(r);if(!info)return;
+      const jornada=r.filter(w=>RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
+      if(!jornada)return;
+      const bpW=r.find(w=>/^\d{6,9}$/.test(String(w.t||'').trim()));
+      const bp=bpW?String(bpW.t).trim():'';
+      const chList=r.filter(w=>/^(120|180|210)$/.test(String(w.t||'').trim()));
+      let ch=210;
+      if(chList.length){
+        const pick=chCenter==null?chList[0]:chList.reduce((a,b)=>
+          Math.abs((a.x0+a.x1)/2-chCenter)<Math.abs((b.x0+b.x1)/2-chCenter)?a:b);
+        ch=+pick.t;
+      }
+      // BUG CORRIGIDO: o nome não fica antes da função. Ele está na coluna COLABORADORES,
+      // depois de CARGO/NOME DE GUERRA e antes da coluna OBS/jornada.
+      const nameTokens=r.filter(w=>{
+        const token=N(w.t),x0=Number(w.x0),x1=Number(w.x1);
+        return x0>=nameMin&&x0<jornada.x0-0.2&&RE_NOME.test(token)&&
+          !CGS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+      }).sort((a,b)=>a.x0-b.x0);
+      const name=nameTokens.map(w=>String(w.t).trim()).join(' ').replace(/\s+/g,' ').trim();
+      if(!name||name.length<3)return;
+      const cargoEnd=Math.max(0,...r.filter(w=>TERMOS_CARGO.has(N(w.t))).map(w=>Number(w.x1)||0));
+      const aliases=r.filter(w=>{
+        const token=N(w.t),center=(Number(w.x0)+Number(w.x1))/2;
+        return center>cargoEnd+0.5&&center<nameMin&&RE_NOME.test(token)&&
+          !CGS.has(token)&&!IGNORAR_ALIAS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+      }).sort((a,b)=>a.x0-b.x0);
+      const guerra=aliases.map(w=>String(w.t).trim()).join(' ').trim();
+      const allText=r.map(w=>N(w.t)).join(' ');
+      const aux=/\bAUXILIAR\b|\bAUX\b/.test(allText);
+      const days={};for(let d=1;d<=31;d++)days[d]='';
+      r.forEach(w=>{
+        const cx=(w.x0+w.x1)/2;
+        if(cx<lay.left||cx>lay.right)return;
+        const raw=String(w.t||'').trim();if(!raw)return;
+        const matches=[];RE_DIA.lastIndex=0;let m;
+        while((m=RE_DIA.exec(raw)))matches.push({v:m[0].toUpperCase(),pos:m.index+m[0].length/2});
+        if(!matches.length){const v=textoFolga(raw);if(v)matches.push({v,pos:raw.length/2});}
+        matches.forEach(mt=>{
+          const pos=w.x0+(mt.pos/Math.max(raw.length,1))*(w.x1-w.x0);
+          let col=lay.cols[0],dist=Infinity;
+          lay.cols.forEach(c=>{const d=Math.abs(c.x-pos);if(d<dist){dist=d;col=c}});
+          if(dist<=lay.pitch*0.8)days[col.day]=mt.v;
+        });
+      });
+      if(!contarDiasPreenchidos(days))return;
+      inserirRegistroEscala(out,{name,bp,guerra,func:info.func,ch,cargo:aux?'AUXILIAR DESPACHO PISTA':'AGENTE AEROPORTO',days});
+      total++;
+    });
+  });
+  return total;
+}
 function parseMalhaPDF(P,M){let n=0;
   P.forEach(W=>grp(W).forEach(r=>{const m=r.map(w=>w.t).join(' ').match(/^\s*(\S+)\s+(\d\d)\/(\d\d)\/(\d\d)\s+(\S+)\s+FOR\s+(\d+)\s+(\S+)\s+(\d\d:\d\d)\s+(\d\d:\d\d)/);
     if(m){const iso='20'+m[4]+'-'+m[3]+'-'+m[2];(M[iso]=M[iso]||[]).push([m[6],m[7],m[8],m[5]]);n++}}));return n}
@@ -978,24 +1406,99 @@ function selEmp(){EMP=EMPS[curMonth()]||[];EMP.forEach(e=>{const k=APEL.find(a=>
 const escOk=()=>EMP.length>0,malhaN=()=>{const v=MALHA[$('#date').value];return v?v.length:0},malhaMed=()=>{const a=Object.values(MALHA).map(v=>v.length).sort((x,y)=>x-y);return a.length?a[a.length>>1]:0},malhaCheio=k=>!!MALHA[k]&&MALHA[k].length>=Math.max(15,0.5*malhaMed()),malhaOk=()=>malhaCheio($('#date').value);
 function faltas(){const F=[];if(!escOk())F.push('a escala de folga de '+mesTxt(curMonth()));if(!malhaOk())F.push('a malha de voos de '+dataBR($('#date').value)+(malhaN()?' (só há '+malhaN()+' voos, parece incompleta)':''));return F}
 function detMes(text){const m=N(text).match(/\b(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+(?:DE\s+)?(20\d\d)\b/);return m?m[2]+'-'+String(MN.indexOf(m[1])+1).padStart(2,'0'):null}
+function detMesArquivo(nome){
+  const texto=N(nome),m=texto.match(/\b(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\b/);
+  if(!m)return detMes(texto);
+  const ano=(texto.match(/20\d{2}/)||[])[0]||(String($('#date').value||'').slice(0,4))||String(new Date().getFullYear());
+  return ano+'-'+String(MN.indexOf(m[1])+1).padStart(2,'0');
+}
 function detMesRows(rows){const t=detMes(rows.slice(0,15).map(r=>r.join(' ')).join('\n'));if(t)return t;
   for(const r of rows.slice(0,15))for(const v of r)if(typeof v==='number'&&v>40000&&v<70000){const d=serial(v);return d.getUTCFullYear()+'-'+String(d.getUTCMonth()+1).padStart(2,'0')}return null}
 function cardInfo(){const e=$('#fescst'),m=$('#fmalst'),ms=Object.keys(EMPS).sort();
   if(e)e.textContent=ms.length?'Carregado: '+ms.map(k=>mesTxt(k)+' ('+EMPS[k].length+' pessoas)').join(' · '):'Nenhuma escala carregada';
   const ds=Object.keys(MALHA).filter(malhaCheio).sort();
   if(m)m.textContent=ds.length?'Carregado: '+ds.length+' dias, de '+dataBR(ds[0])+' a '+dataBR(ds[ds.length-1])+' ('+ds.reduce((s,k)=>s+MALHA[k].length,0)+' saídas)':'Nenhuma malha carregada'}
-function setEsc(mes,all){EMPS[mes]=all;const U=ls.get('emps3')||{};U[mes]=all;ls.set('emps3',U);selEmp();cardInfo();render();
-  $('#st').textContent='✅ Escala de folga de '+mesTxt(mes)+' carregada: '+all.length+' colaboradores'+(curMonth()===mes?'; '+work().length+' trabalham no dia selecionado ('+fx()+'). Toque em Lançar escala operacional.':'. Escolha uma data de '+mesTxt(mes)+' para usá-la.')}
-$('#fesc').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const out={};let mes=null;
-  try{for(const f of fs){$('#st').textContent='Lendo '+f.name+'…';
+function mesclarEscalasExistentes(mes,novos){
+  // Os arquivos GERAL, AUXILIARES, HCC, LL e LOJA podem ser enviados juntos
+  // ou em seleções separadas. Nunca descartamos os grupos já importados do mês.
+  const base=Array.isArray(EMPS[mes])?EMPS[mes]:[];
+  const resultado=[];
+  const nomeKey=e=>N(e&&e.name||'');
+  base.forEach(e=>{
+    // Remove resíduos de importações antigas que salvaram TURNO como nome.
+    if(!e||nomeKey(e).split(/\s+/).filter(Boolean).length<2)return;
+    resultado.push({...e,days:{...(e.days||{})}});
+  });
+  (novos||[]).forEach(novo=>{
+    if(!novo||nomeKey(novo).split(/\s+/).filter(Boolean).length<2)return;
+    const bp=String(novo.bp||'').trim();
+    let i=-1;
+    if(bp){
+      i=resultado.findIndex(e=>String(e.bp||'').trim()===bp);
+      // Compatibilidade com versões antigas que ainda não gravavam o BP.
+      if(i<0)i=resultado.findIndex(e=>!String(e.bp||'').trim()&&nomeKey(e)===nomeKey(novo));
+    }else{
+      i=resultado.findIndex(e=>nomeKey(e)===nomeKey(novo));
+    }
+    if(i<0){resultado.push({...novo,days:{...(novo.days||{})}});return;}
+    const antigo=resultado[i],days={};
+    for(let d=1;d<=31;d++){
+      // O PDF que acabou de entrar tem prioridade; o anterior completa apenas lacunas.
+      days[d]=String((novo.days&&novo.days[d])||(antigo.days&&antigo.days[d])||'');
+    }
+    resultado[i]={...antigo,...novo,bp:bp||antigo.bp||'',guerra:novo.guerra||antigo.guerra||'',days};
+  });
+  return resultado;
+}
+function setEsc(mes,all){
+  const combinada=mesclarEscalasExistentes(mes,all);
+  EMPS[mes]=combinada;
+  const U=ls.get('emps3')||{};U[mes]=combinada;ls.set('emps3',U);
+  selEmp();cardInfo();render();
+  $('#st').textContent='✅ Escala de folga de '+mesTxt(mes)+' carregada: '+combinada.length+' colaboradores únicos'+(curMonth()===mes?'; '+work().length+' trabalham no dia selecionado ('+fx()+'). Toque em Lançar escala operacional.':'. Escolha uma data de '+mesTxt(mes)+' para usá-la.')
+}
+$('#fesc').onchange=async e=>{
+  const fs=[...e.target.files];
+  if(!fs.length)return;
+  const out={};let mes=null;const falhasAnexo=[],pdfsSemLinhas=[];
+  try{
+    for(const f of fs){
+      $('#st').textContent='Preparando '+f.name+'…';
+      if(ehArquivoPdf(f)){
+        try{await salvarAnexoPdf(f)}catch(err){falhasAnexo.push(f.name)}
+        await renderAnexosPdf();
+      }
+      $('#st').textContent='Lendo '+f.name+'…';
       const r=await readAny(f,(n,t)=>{$('#st').textContent='Lendo '+f.name+' — página '+n+' de '+t+'…'});
-      if(r.pdf){parseEscalaPDF(r.pdf,out);mes=mes||detMes(grp(r.pdf[0]||[]).slice(0,12).map(x=>x.map(w=>w.t).join(' ')).join('\n'))}
-      else r.sheets.forEach(rows=>{parse(rows).forEach(x=>{out[x.name]=x});mes=mes||detMesRows(rows)})}
-    const all=Object.values(out);if(!all.length||!all.reduce((s,x)=>s+Object.values(x.days).filter(v=>norm(v)).length,0))throw new Error('Não encontrei a escala de folga nesse arquivo. Confira se tem as colunas COLABORADORES e os dias 01 a 30.');
-    if(!mes){PEND=all;$('#emonw').hidden=false;$('#st').textContent='⚠ Li '+all.length+' colaboradores, mas não achei o mês escrito no arquivo. Escolha o mês em "Mês deste arquivo" (no painel ⚙) para eu usar essa escala.';cardInfo();e.target.value='';return}
-    setEsc(mes,all)
-  }catch(x){$('#st').textContent='⚠ '+((x&&x.message)||'Não consegui ler a escala de folga.')}
-  e.target.value=''};
+      if(r.pdf){
+        const totalLidos=parseEscalaPDF(r.pdf,out);
+        if(!totalLidos)pdfsSemLinhas.push(f.name);
+        const textoCabecalho=r.pdf.slice(0,4).map(pg=>grp(pg).slice(0,24).map(row=>row.map(w=>w.t).join(' ')).join('\n')).join('\n');
+        mes=mes||detMesArquivo(f.name)||detMes(textoCabecalho);
+        if(!totalLidos)$('#st').textContent='PDF lido ('+r.pdf.length+' página(s)), procurando a tabela de colaboradores e dias…';
+      }else{
+        r.sheets.forEach(rows=>{parse(rows).forEach(x=>{out[x.name]=x});mes=mes||detMesRows(rows)});
+        mes=mes||detMesArquivo(f.name);
+      }
+    }
+    const all=Object.values(out);
+    if(!all.length||!all.reduce((s,x)=>s+Object.values(x.days).filter(v=>norm(v)).length,0))
+      throw new Error('Não encontrei os colaboradores e os dias de folga. Confira se o PDF tem texto selecionável e uma tabela com nomes, códigos de folga e dias do mês. Se possível, envie a planilha original em Excel (.xlsx).');
+    if(!mes){
+      PEND=all;$('#emonw').hidden=false;
+      $('#st').textContent='⚠ Li '+all.length+' colaboradores, mas não identifiquei o mês no arquivo. Escolha o mês em "Mês deste arquivo" para aplicar a escala.'+(falhasAnexo.length?' Alguns PDFs não puderam ser guardados na lista de anexos.':'');
+      cardInfo();await renderAnexosPdf();e.target.value='';return;
+    }
+    setEsc(mes,all);
+    if(pdfsSemLinhas.length)$('#st').textContent+=' Atenção: não identifiquei colaboradores nestes PDFs: '+pdfsSemLinhas.join(', ')+'. Confira se foram selecionados os arquivos corretos.';
+    if(falhasAnexo.length)$('#st').textContent+=' Atenção: a escala foi importada, mas não consegui guardar na lista estes anexos: '+falhasAnexo.join(', ')+'.';
+    await renderAnexosPdf();
+  }catch(x){
+    $('#st').textContent='⚠ '+((x&&x.message)||'Não consegui ler a escala de folga.')+(falhasAnexo.length?' Não foi possível guardar: '+falhasAnexo.join(', ')+'.':'');
+    await renderAnexosPdf();
+  }
+  e.target.value='';
+};
 $('#emon').addEventListener('change',()=>{const v=$('#emon').value;if(PEND&&v){setEsc(v,PEND);PEND=null;$('#emonw').hidden=true;$('#emon').value=''}});
 $('#fmal').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const M={};
   try{for(const f of fs){$('#st').textContent='Lendo '+f.name+'…';
@@ -1125,5 +1628,6 @@ function autoFix(){
   return (log.length?'🔧 Revisão automática — o que corrigi:\n• '+log.join('\n• '):'✅ Revisei o quadro e não havia nada para corrigir automaticamente.')+(A.length?'\n🔎 Ainda precisa de atenção (decisão sua): '+A.slice(0,5).join('; ')+(A.length>5?' (+'+(A.length-5)+')':''):'')+(log.length?'\n(↩ Desfazer reverte)':'')}
 const t0=new Date();$('#date').value=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
 load();
+renderAnexosPdf();
 </script>
 </body></html>
