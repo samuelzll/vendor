@@ -106,8 +106,12 @@ html.chat-open,html.chat-open body{overflow:hidden}
 #cfgb{font:600 13px system-ui,sans-serif;color:#dbe6ff;background:#ffffff14;border:1px solid #ffffff2e;border-radius:999px;padding:9px 14px;cursor:pointer;white-space:nowrap}
 #cfgb[aria-expanded="true"]{background:#2563eb;border-color:#2563eb;color:#fff}
 .tr2{display:flex;gap:8px;padding:4px 14px 10px}
-#date{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid #ffffff33;background:#fff;color:#0a1230;font:600 16px system-ui,sans-serif;padding:0 12px}
+#date{flex:1;min-width:0;height:46px;border-radius:12px;border:1px solid #ffffff33;background:#fff;color:#0a1230;color-scheme:light;appearance:auto;-webkit-appearance:auto;font:600 16px system-ui,sans-serif;padding:0 12px}
+#date::-webkit-calendar-picker-indicator{display:block;opacity:1;visibility:visible;cursor:pointer;width:22px;height:22px;margin-left:8px;filter:none}
+#date::-webkit-clear-button{display:block}
 #go{height:46px;padding:0 16px;border-radius:12px;border:0;background:linear-gradient(135deg,#fbbf24,#f59e0b);color:#1b1200;font:800 14px system-ui,sans-serif;cursor:pointer;box-shadow:0 4px 14px #f59e0b66;line-height:1.1}
+#clearScale{height:46px;padding:0 14px;border-radius:12px;border:1px solid #fca5a5;background:#7f1d1d;color:#fff;font:700 13px system-ui,sans-serif;cursor:pointer}
+#clearScale[hidden]{display:none}
 #cfg{display:none;padding:0 14px 10px;gap:10px}
 #cfg.open{display:grid}
 .cfghd{display:flex;align-items:center;justify-content:space-between;gap:8px;flex:1 1 100%;color:#fff;font-size:15px}
@@ -131,7 +135,7 @@ html.chat-open,html.chat-open body{overflow:hidden}
 .tr1,.tr2{padding:0}#cfg{padding:0;flex:1 1 100%}#cfg.open{display:flex;flex-wrap:wrap}
 .card{flex:1 1 260px}#st{flex:1 1 100%;margin:0}
 }
-#sign{text-align:center;padding:18px 12px calc(90px + env(safe-area-inset-bottom,0px));font:12px system-ui,-apple-system,"Segoe UI",sans-serif;color:#8fa6e8;letter-spacing:.04em}#sign b{color:#fff;font-weight:700}
+#sign{text-align:center;padding:12px 12px calc(90px + env(safe-area-inset-bottom,0px));font:10px system-ui,-apple-system,"Segoe UI",sans-serif;color:#8fa6e8;letter-spacing:0}#sign b{color:inherit;font-weight:500}
 #gem{display:flex;gap:6px;flex-wrap:wrap;padding:0 12px 8px}
 #gem button,#gem a{flex:1 1 auto;display:grid;place-items:center;min-height:38px;padding:6px 8px;text-align:center;text-decoration:none;font:700 11px system-ui,sans-serif;color:#cfe0ff;background:linear-gradient(135deg,#4285f433,#9b72cb33,#d9657433);border:1px solid #7aa2ff66;border-radius:10px;cursor:pointer}
 #gem button:hover,#gem a:hover{border-color:#7ee7ff;color:#fff}
@@ -177,21 +181,55 @@ html.chat-open,html.chat-open body{overflow:hidden}
  #pdfPreviewDialog{width:100vw;height:100dvh;max-height:100dvh;border:0;border-radius:0}
 }
 
+
+/* ===== Firebase: autenticação e sincronização ===== */
+#authGate{position:fixed;inset:0;z-index:10000;display:grid;place-items:center;padding:18px;background:radial-gradient(circle at 15% 10%,#213d7c 0,#0a1230 48%,#050a1c 100%);font-family:system-ui,-apple-system,"Segoe UI",sans-serif}
+#authGate[hidden]{display:none!important}
+.auth-card{width:min(440px,100%);box-sizing:border-box;padding:28px;border:1px solid #8fb0ff55;border-radius:20px;background:linear-gradient(160deg,#142653f5,#0a1230f5);box-shadow:0 24px 80px #0009;color:#eef4ff}
+.auth-brand{display:flex;align-items:center;gap:12px;margin-bottom:20px}.auth-brand-mark{width:44px;height:44px;display:grid;place-items:center;border-radius:13px;background:linear-gradient(135deg,#2563eb,#7c3aed);font-size:22px}
+.auth-card h1{margin:0;font-size:22px}.auth-card p{margin:6px 0 18px;color:#b8c9ef;font-size:13px;line-height:1.5}
+.auth-card label{display:block;margin:12px 0 5px;color:#dbe6ff;font-size:12px;font-weight:700}
+.auth-card input{width:100%;height:44px;box-sizing:border-box;border:1px solid #7aa2ff66;border-radius:9px;padding:0 12px;background:#07112b;color:#fff;font:14px system-ui,sans-serif}
+.auth-card input:focus{outline:2px solid #60a5fa;outline-offset:1px}
+#authLoginBtn{width:100%;height:46px;margin-top:18px;border:0;border-radius:9px;background:linear-gradient(135deg,#2563eb,#4f46e5);color:#fff;font:700 14px system-ui,sans-serif;cursor:pointer}
+#authLoginBtn:disabled{opacity:.65;cursor:wait}
+#authMsg{min-height:18px;margin:12px 0 0;color:#fca5a5;font-size:12px;overflow-wrap:anywhere}
+.auth-note{display:block;margin-top:14px;color:#91a5d4;font-size:11px;line-height:1.45}
+.cloud-account{display:flex;align-items:center;gap:8px;min-width:0;margin-left:auto;margin-right:4px}
+.cloud-account[hidden]{display:none!important}
+#cloudUser{max-width:210px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#9ed8ff;font:11px system-ui,sans-serif}
+#cloudLogout{border:1px solid #ffffff44;border-radius:999px;padding:7px 11px;background:#ffffff12;color:#fff;font:600 11px system-ui,sans-serif;cursor:pointer}
+#cloudInfo{padding:4px 14px 7px;color:#b9d6ff;font:11px system-ui,sans-serif}
+#cloudInfo.cloud-error{color:#fecaca}
+@media(max-width:760px){.auth-card{padding:22px}#cloudUser{max-width:110px}.cloud-account{gap:5px}}
+
 </style></head>
 <body>
+<div id="authGate" role="dialog" aria-modal="true" aria-labelledby="authTitle">
+  <form class="auth-card" id="authForm">
+    <div class="auth-brand"><span class="auth-brand-mark">✈</span><div><h1 id="authTitle">Escala Operacional</h1><p style="margin:3px 0 0">BASE FOR · acesso compartilhado</p></div></div>
+    <p>Entre com seu e-mail e senha cadastrados pelo administrador para acessar a escala compartilhada.</p>
+    <label for="authEmail">E-mail</label><input id="authEmail" type="email" autocomplete="username" required placeholder="seu e-mail">
+    <label for="authPassword">Senha</label><input id="authPassword" type="password" autocomplete="current-password" required placeholder="Sua senha">
+    <button id="authLoginBtn" type="submit">Entrar</button>
+    <div id="authMsg" role="alert"></div>
+    <small class="auth-note">O cadastro de novos usuários é feito pelo administrador no Firebase. Não compartilhe sua senha.</small>
+  </form>
+</div>
 <header id="top" class="noprint">
-<div class="tr1"><div class="brand"><span class="lg"></span><div><b>Escala Operacional</b><small>BASE FOR</small></div></div><button id="cfgb" aria-expanded="false">⚙ Arquivos e horários</button></div>
-<div class="tr2"><input type="date" id="date" aria-label="Data"><button id="go" class="p">Lançar escala operacional</button></div>
+<div class="tr1"><div class="brand"><span class="lg"></span><div><b>Escala Operacional</b><small>BASE FOR</small></div></div><div id="cloudAccount" class="cloud-account" hidden><small id="cloudUser"></small><button id="cloudLogout" type="button">Sair</button></div><button id="cfgb" aria-expanded="false">⚙ Arquivos e horários</button></div>
+<div class="tr2"><input type="date" id="date" aria-label="Data"><button id="go" class="p">Lançar escala operacional</button><button id="clearScale" type="button" hidden>🧹 Limpar escala</button></div><div id="cloudInfo" role="status">🔒 Aguardando autenticação.</div>
 <div id="cfg">
 <div class="cfghd"><b>Arquivos e horários</b><button id="cfgx" aria-label="Fechar painel">✕ Fechar</button></div>
 <section class="card"><h4>1 · Escala de folga</h4><p class="hint">PDF ou Excel. Pode escolher vários PDFs de uma vez.</p><label class="fbtn">📄 Escolher arquivo(s)<input type="file" id="fesc" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fescst"></div>
 <div class="pdf-attachments">
   <div class="pdf-attachments-head"><span>📎 PDFs anexados</span><small id="escPdfCount">0 arquivos</small></div>
   <div id="escPdfList" class="pdf-file-list" aria-live="polite"><p class="pdf-file-empty">Nenhum PDF anexado ainda.</p></div>
-  <small class="pdf-attachments-note">Os PDFs ficam guardados neste navegador. Use Visualizar para abrir o arquivo ou Remover para excluí-lo da lista.</small>
+  <small class="pdf-attachments-note">Os PDFs originais ficam guardados neste navegador. Os dados extraídos da escala e da malha são sincronizados com os usuários autenticados. Use Visualizar para abrir o arquivo ou Remover para excluí-lo desta lista local.</small>
 </div>
 <div id="emonw" hidden class="frow"><span>Mês deste arquivo</span><input type="month" id="emon"></div></section>
-<section class="card"><h4>2 · Malha de voos</h4><p class="hint">PDF ou Excel com DATA, ORIGEM, VOO, DESTINO, STD e ACFT.</p><label class="fbtn">✈ Escolher arquivo(s)<input type="file" id="fmal" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fmalst"></div></section>
+<section class="card"><h4>2 · Malha de voos</h4><p class="hint">PDF ou Excel com DATA, ORIGEM, VOO, DESTINO, STD e ACFT.</p><label class="fbtn">✈ Escolher arquivo(s)<input type="file" id="fmal" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fmalst"></div>
+<div class="pdf-attachments"><div class="pdf-attachments-head"><span>📎 PDFs da malha anexados</span><small id="malPdfCount">0 arquivos</small></div><div id="malPdfList" class="pdf-file-list" aria-live="polite"><p class="pdf-file-empty">Nenhum PDF da malha anexado ainda.</p></div><small class="pdf-attachments-note">Os arquivos PDF ficam neste navegador; os voos reconhecidos são sincronizados com os usuários autenticados. Remover um PDF também remove os voos exclusivos importados por ele.</small></div></section>
 <section class="card"><h4>Horários</h4>
 <div class="frow"><span>Funcionários de</span><input type="time" id="efrom" value="06:00"><span>até</span><input type="time" id="eto" value="17:30"></div>
 <div class="frow"><span>Voos a partir de</span><input type="time" id="vfrom" value="06:00"><span>até</span><input type="time" id="vto" value="23:00"></div>
@@ -211,7 +249,7 @@ html.chat-open,html.chat-open body{overflow:hidden}
   <div id="pdfPreviewPages" class="pdf-preview-pages" aria-live="polite"><p class="pdf-file-empty">Preparando visualização…</p></div>
 </dialog>
 <div class="w"><div id="b"></div></div>
-<footer id="sign">Desenvolvido por <b>Samuel Moreira</b> · Escala Operacional BASE FOR</footer>
+<footer id="sign">Desenvolvido por <strong>Samuel Moreira</strong> · Escala Operacional BASE FOR</footer>
 <div id="chat" class="noprint"><button id="chb">✦ Assistente IA</button><div id="cbody" hidden>
 <div id="chh"><div class="av">✦</div><div><b>Assistente da escala</b><small>IA online · quadro do dia</small></div><button id="cx" title="Fechar">✕</button></div>
 <div id="msgs"><div class="m a">Oi! Sou a assistente da escala. Posso responder perguntas (folgas, voos, setores), fazer várias alterações de uma vez e auditar o quadro.
@@ -355,10 +393,241 @@ startxref
 
 </script>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore-compat.js"></script>
 <script>
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const ls={get(k){try{return JSON.parse(localStorage.getItem(k))}catch(e){return null}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+/* ===== Firebase: login e sincronização compartilhada ===== */
+const firebaseConfig={
+  apiKey:'AIzaSyD9dd8jDFtvEVw-TDPNmbtJjFUSY-TJI8o',
+  authDomain:'escala-operacional-base-for.firebaseapp.com',
+  projectId:'escala-operacional-base-for',
+  storageBucket:'escala-operacional-base-for.firebasestorage.app',
+  messagingSenderId:'228799588263',
+  appId:'1:228799588263:web:242c2c893ac5e0c582f882'
+};
+let fbApp,fbAuth,fbDb,cloudUserNow=null,cloudReady=false,cloudApplying=false;
+let cloudUnsubEsc=null,cloudUnsubMalha=null,cloudUnsubCfg=null,cloudUnsubBoard=null,cloudBoardDate=null;
+const cloudBoardCache=new Map(),cloudBoardPending=new Map(),cloudBoardTimers=new Map();
+const cloudClone=v=>JSON.parse(JSON.stringify(v==null?{}:v));
+const cloudJson=v=>{try{return JSON.stringify(v)}catch(e){return''}};
+function cloudInfo(msg,error=false){const el=$('#cloudInfo');if(el){el.textContent=msg;el.classList.toggle('cloud-error',!!error)}}
+function cloudLocalRaw(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){cloudInfo('⚠ Não foi possível atualizar o cache local deste navegador.',true)}}
+function cloudInit(){
+  if(!window.firebase||!firebase.initializeApp)throw new Error('O SDK do Firebase não carregou. Verifique sua conexão e recarregue a página.');
+  fbApp=firebase.apps.length?firebase.app():firebase.initializeApp(firebaseConfig);
+  fbAuth=firebase.auth();fbDb=firebase.firestore();
+}
+function cloudMonths(obj){const groups={};Object.entries(obj||{}).forEach(([date,rows])=>{const m=String(date).slice(0,7);if(/^\d{4}-\d{2}$/.test(m)){groups[m]=groups[m]||{};groups[m][date]=rows}});return groups}
+// O Firestore não permite arrays diretamente dentro de outros arrays.
+// A malha local usa uma lista de voos, em que cada voo é outro array.
+// Na nuvem, cada linha é convertida em um mapa com células numeradas;
+// na leitura, reconstruímos exatamente os arrays esperados pelo restante do site.
+function cloudEncodeMalhaDays(dias){
+  const out={};
+  Object.entries(dias||{}).forEach(([date,rows])=>{
+    if(!Array.isArray(rows)){out[date]=rows;return}
+    out[date]=rows.map((row,index)=>{
+      if(!Array.isArray(row))return {_cloudType:'flightValue',index,value:row==null?null:row};
+      const cells={};row.forEach((value,col)=>{cells['c'+col]=value===undefined?null:value});
+      return {_cloudType:'flightRow',index,length:row.length,cells};
+    });
+  });
+  return out;
+}
+function cloudDecodeMalhaDays(dias){
+  const out={};
+  Object.entries(dias||{}).forEach(([date,rows])=>{
+    if(!Array.isArray(rows)){out[date]=rows;return}
+    out[date]=rows.map(row=>{
+      if(row&&row._cloudType==='flightRow'&&row.cells){
+        const length=Math.max(0,Math.min(100,Number(row.length)||0));
+        return Array.from({length},(_,col)=>Object.prototype.hasOwnProperty.call(row.cells,'c'+col)?row.cells['c'+col]:'');
+      }
+      if(row&&row._cloudType==='flightValue')return row.value;
+      // Compatibilidade com documentos antigos que já não contenham o marcador.
+      return row;
+    });
+  });
+  return out;
+}
+function cloudSaveEscalas(obj){
+  const tarefas=Object.entries(obj||{}).map(([mes,dados])=>fbDb.collection('escalas').doc(mes).set({dados,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
+  return Promise.all(tarefas);
+}
+async function cloudSaveMalhas(obj){
+  const col=fbDb.collection('malhas'),grupos=cloudMonths(obj),atuais=await col.get(),tarefas=[];
+  // Substitui o documento mensal por inteiro. Com merge:true, dias removidos
+  // continuariam no Firestore mesmo depois de excluir uma malha.
+  atuais.forEach(doc=>{if(!Object.prototype.hasOwnProperty.call(grupos,doc.id))tarefas.push(doc.ref.delete())});
+  Object.entries(grupos).forEach(([mes,dias])=>tarefas.push(col.doc(mes).set({dias:cloudEncodeMalhaDays(dias),atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()})));
+  await Promise.all(tarefas);
+}
+function cloudSaveConfig(obj){return fbDb.collection('configuracoes').doc('geral').set({dados:obj,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true})}
+function cloudQueueBoard(date,state){
+  if(!cloudReady||cloudApplying||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  const base=cloudBoardCache.get(date)||{c:{},n:{},hl:{}};
+  const next=cloudClone(state),areas=['c','n','hl'];
+  let pend=cloudBoardPending.get(date);if(!pend){pend=new Map();cloudBoardPending.set(date,pend)}
+  areas.forEach(area=>{
+    const a=base[area]||{},b=next[area]||{},keys=new Set([...Object.keys(a),...Object.keys(b)]);
+    keys.forEach(key=>{if(cloudJson(a[key])!==cloudJson(b[key]))pend.set(area+'|'+key,{area,key,value:b[key],deleted:!Object.prototype.hasOwnProperty.call(b,key)})});
+  });
+  cloudBoardCache.set(date,next);
+  const old=cloudBoardTimers.get(date);if(old)clearTimeout(old);
+  cloudBoardTimers.set(date,setTimeout(()=>cloudFlushBoard(date),300));
+}
+async function cloudFlushBoard(date){
+  const pend=cloudBoardPending.get(date);const timer=cloudBoardTimers.get(date);if(timer)clearTimeout(timer);cloudBoardTimers.delete(date);
+  if(!pend||!pend.size||!cloudReady)return;
+  const sent=[...pend.entries()];
+  try{
+    for(let start=0;start<sent.length;start+=440){
+      const batch=fbDb.batch(),parent=fbDb.collection('quadros').doc(date),fields=parent.collection('campos');
+      batch.set(parent,{data:date,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      sent.slice(start,start+440).forEach(([id,item])=>{
+        const ref=fields.doc(item.area+'__'+encodeURIComponent(item.key));
+        if(item.deleted)batch.delete(ref);
+        else batch.set(ref,{area:item.area,chave:item.key,valor:item.value,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+      });
+      await batch.commit();
+    }
+    sent.forEach(([id,item])=>{if(pend.get(id)===item)pend.delete(id)});
+    if(!pend.size)cloudBoardPending.delete(date);
+    cloudInfo('☁ Sincronizado · '+(cloudUserNow&&cloudUserNow.email||'usuário autenticado'));
+  }catch(err){
+    cloudInfo('⚠ Falha ao sincronizar o quadro: '+(err.message||err),true);
+    if(!cloudBoardTimers.has(date))cloudBoardTimers.set(date,setTimeout(()=>cloudFlushBoard(date),2500));
+  }
+}
+async function cloudWriteBoardSnapshot(date,state){
+  const flat=[];['c','n','hl'].forEach(area=>Object.entries(state&&state[area]||{}).forEach(([key,value])=>flat.push({area,key,value})));
+  const parent=fbDb.collection('quadros').doc(date);
+  await parent.set({data:date,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  for(let start=0;start<flat.length;start+=440){
+    const batch=fbDb.batch();flat.slice(start,start+440).forEach(item=>batch.set(parent.collection('campos').doc(item.area+'__'+encodeURIComponent(item.key)),{area:item.area,chave:item.key,valor:item.value,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
+    await batch.commit();
+  }
+  cloudBoardCache.set(date,cloudClone(state));
+}
+function cloudQueueStorage(k,v){
+  if(!cloudReady||cloudApplying||!fbDb)return;
+  let job=null;
+  if(k==='emps3')job=()=>cloudSaveEscalas(v);
+  else if(k==='malha3')job=()=>cloudSaveMalhas(v);
+  else if(k==='cfg3')job=()=>cloudSaveConfig(v);
+  else if(/^esc3:\d{4}-\d{2}-\d{2}$/.test(k))job=()=>{cloudQueueBoard(k.slice(5),v);return Promise.resolve()};
+  if(job)Promise.resolve().then(job).catch(err=>cloudInfo('⚠ Erro ao salvar na nuvem: '+(err.message||err),true));
+}
+const _lsSetOriginal=ls.set.bind(ls);
+ls.set=(k,v)=>{_lsSetOriginal(k,v);cloudQueueStorage(k,v)};
+function cloudSetConfigFields(){
+  if(typeof CFG==='undefined')return;
+  const fields={ftrim:CFG.trim!==false,fsla1:CFG.sla1,fsla2:CFG.sla2,fnoemb:CFG.noemb,fconect:CFG.conect,dfrom:CFG.da,dfrom2:CFG.db,dto2:CFG.dc,efrom:CFG.ei,eto:CFG.ef,vfrom:CFG.vi,vto:CFG.vf};
+  Object.entries(fields).forEach(([id,value])=>{const el=$('#'+id);if(!el)return;if(el.type==='checkbox')el.checked=!!value;else if(value!=null)el.value=value});
+}
+function cloudBuildBoard(snapshot){const out={c:{},n:{},hl:{}};snapshot.forEach(doc=>{const d=doc.data();if(out[d.area]&&d.chave!=null)out[d.area][d.chave]=d.valor});return out}
+function cloudOverlayPending(date,state){const pend=cloudBoardPending.get(date);if(!pend)return state;const out=cloudClone(state);pend.forEach(item=>{out[item.area]=out[item.area]||{};if(item.deleted)delete out[item.area][item.key];else out[item.area][item.key]=item.value});return out}
+function cloudWatchBoard(date){
+  if(!cloudReady||!fbDb||!/^\d{4}-\d{2}-\d{2}$/.test(date))return;
+  if(cloudBoardDate===date&&cloudUnsubBoard)return;
+  if(cloudUnsubBoard)cloudUnsubBoard();cloudBoardDate=date;
+  cloudUnsubBoard=fbDb.collection('quadros').doc(date).collection('campos').onSnapshot(snapshot=>{
+    const remote=cloudOverlayPending(date,cloudBuildBoard(snapshot));cloudBoardCache.set(date,cloudClone(remote));
+    if($('#date').value!==date)return;
+    if(cloudJson(remote)!==cloudJson(ST)){
+      cloudApplying=true;ST=remote;cloudLocalRaw('esc3:'+date,ST);render();cloudApplying=false;
+    }
+  },err=>cloudInfo('⚠ Não foi possível receber atualizações deste dia: '+(err.message||err),true));
+}
+function cloudStopListeners(){[cloudUnsubEsc,cloudUnsubMalha,cloudUnsubCfg,cloudUnsubBoard].forEach(fn=>{try{fn&&fn()}catch(e){}});cloudUnsubEsc=cloudUnsubMalha=cloudUnsubCfg=cloudUnsubBoard=null;cloudBoardDate=null}
+function cloudApplyEscalas(snapshot){
+  const data={};snapshot.forEach(doc=>{const v=doc.data();if(Array.isArray(v.dados))data[doc.id]=v.dados});
+  if(!Object.keys(data).length)return;
+  cloudApplying=true;EMPS=data;cloudLocalRaw('emps3',data);selEmp();cardInfo();render();cloudApplying=false;
+}
+function cloudApplyMalhas(snapshot){
+  const data={};snapshot.forEach(doc=>{const v=doc.data();Object.assign(data,cloudDecodeMalhaDays(v.dias||{}))});
+  cloudApplying=true;MALHA=data;cloudLocalRaw('malha3',data);cardInfo();cloudApplying=false;
+}
+function cloudStartListeners(){
+  cloudStopListeners();
+  cloudUnsubEsc=fbDb.collection('escalas').onSnapshot(cloudApplyEscalas,err=>cloudInfo('⚠ Erro ao acompanhar escalas: '+(err.message||err),true));
+  cloudUnsubMalha=fbDb.collection('malhas').onSnapshot(cloudApplyMalhas,err=>cloudInfo('⚠ Erro ao acompanhar malhas: '+(err.message||err),true));
+  cloudUnsubCfg=fbDb.collection('configuracoes').doc('geral').onSnapshot(doc=>{
+    if(!doc.exists||!doc.data().dados)return;
+    cloudApplying=true;CFG=Object.assign({},CFG0,doc.data().dados);cloudLocalRaw('cfg3',CFG);cloudSetConfigFields();cloudApplying=false;
+  },err=>cloudInfo('⚠ Erro ao acompanhar configurações: '+(err.message||err),true));
+  cloudWatchBoard($('#date').value);
+}
+async function cloudReadAndHydrate(){
+  const [escSnap,malSnap,cfgDoc,quadSnap,metaDoc]=await Promise.all([
+    fbDb.collection('escalas').get(),fbDb.collection('malhas').get(),fbDb.collection('configuracoes').doc('geral').get(),fbDb.collection('quadros').get(),fbDb.collection('meta').doc('status').get()
+  ]);
+  const hasRemote=escSnap.size>0||malSnap.size>0||cfgDoc.exists||quadSnap.size>0||metaDoc.exists;
+  if(!hasRemote){
+    const localEmp=ls.get('emps3'),localMalha=ls.get('malha3'),localCfg=ls.get('cfg3');
+    if(localEmp&&Object.keys(localEmp).length)await cloudSaveEscalas(localEmp);
+    if(localMalha&&Object.keys(localMalha).length)await cloudSaveMalhas(localMalha);
+    if(localCfg)await cloudSaveConfig(localCfg);
+    const datas=[];for(let i=0;i<localStorage.length;i++){const k=localStorage.key(i);if(/^esc3:\d{4}-\d{2}-\d{2}$/.test(k))datas.push(k)}
+    for(const k of datas){const state=ls.get(k);if(state&&state.c)await cloudWriteBoardSnapshot(k.slice(5),state)}
+    await fbDb.collection('meta').doc('status').set({inicializado:true,projeto:'escala-operacional-base-for',criadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+  }else{
+    // Migra apenas meses/dias que ainda não existem na nuvem; nunca substitui dados remotos existentes.
+    const localEmp=ls.get('emps3')||{},remoteEscalas=new Set(escSnap.docs.map(doc=>doc.id));
+    for(const [mes,dados] of Object.entries(localEmp))if(!remoteEscalas.has(mes))await fbDb.collection('escalas').doc(mes).set({dados,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    const localMalha=ls.get('malha3')||{},gruposLocais=cloudMonths(localMalha),remoteMalhas=new Map(malSnap.docs.map(doc=>[doc.id,cloudDecodeMalhaDays(doc.data().dias||{})]));
+    for(const [mes,diasLocais] of Object.entries(gruposLocais)){
+      const diasRemotos=remoteMalhas.get(mes)||{},combinados={...diasLocais,...diasRemotos};
+      if(Object.keys(combinados).length>Object.keys(diasRemotos).length)await fbDb.collection('malhas').doc(mes).set({dias:cloudEncodeMalhaDays(combinados),atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true});
+    }
+    if(!cfgDoc.exists&&ls.get('cfg3'))await cloudSaveConfig(ls.get('cfg3'));
+    const datasRemotas=new Set(quadSnap.docs.map(doc=>doc.id));
+    for(let i=0;i<localStorage.length;i++){
+      const k=localStorage.key(i),m=k&&k.match(/^esc3:(\d{4}-\d{2}-\d{2})$/);
+      if(m&&!datasRemotas.has(m[1])){const state=ls.get(k);if(state&&state.c)await cloudWriteBoardSnapshot(m[1],state)}
+    }
+  }
+  const [escalasNow,malhasNow,cfgNow]=await Promise.all([fbDb.collection('escalas').get(),fbDb.collection('malhas').get(),fbDb.collection('configuracoes').doc('geral').get()]);
+  if(escalasNow.size){const data={};escalasNow.forEach(doc=>{const v=doc.data();if(Array.isArray(v.dados))data[doc.id]=v.dados});if(Object.keys(data).length){EMPS=data;cloudLocalRaw('emps3',data)}}
+  {const data={};malhasNow.forEach(doc=>Object.assign(data,cloudDecodeMalhaDays(doc.data().dias||{})));MALHA=data;cloudLocalRaw('malha3',data)}
+  if(cfgNow.exists&&cfgNow.data().dados){CFG=Object.assign({},CFG0,cfgNow.data().dados);cloudLocalRaw('cfg3',CFG);cloudSetConfigFields()}
+  selEmp();cardInfo();
+  const date=$('#date').value,boardSnap=await fbDb.collection('quadros').doc(date).collection('campos').get();
+  if(boardSnap.size){ST=cloudBuildBoard(boardSnap);cloudBoardCache.set(date,cloudClone(ST));cloudLocalRaw('esc3:'+date,ST);render()}
+}
+async function cloudConnect(user){
+  cloudUserNow=user;cloudReady=false;$('#authMsg').textContent='';$('#authLoginBtn').disabled=true;$('#authLoginBtn').textContent='Conectando…';cloudInfo('☁ Conectando ao banco de dados…');
+  try{
+    cloudStopListeners();await cloudReadAndHydrate();cloudReady=true;cloudStartListeners();
+    for(const date of cloudBoardPending.keys())cloudFlushBoard(date);
+    $('#authGate').hidden=true;$('#cloudAccount').hidden=false;$('#cloudUser').textContent=user.email||'Usuário autenticado';
+    $('#authLoginBtn').disabled=false;$('#authLoginBtn').textContent='Entrar';cloudInfo('☁ Conectado · alterações sincronizadas entre usuários');
+  }catch(err){
+    cloudReady=false;$('#authGate').hidden=false;$('#authMsg').textContent='Não consegui conectar ao Firestore: '+(err.message||err);
+    $('#authEmail').required=false;$('#authPassword').required=false;$('#authLoginBtn').disabled=false;$('#authLoginBtn').textContent='Tentar novamente';cloudInfo('⚠ Falha na conexão com o banco de dados.',true);
+  }
+}
+function cloudStartAuth(){
+  try{cloudInit()}catch(err){$('#authMsg').textContent=err.message;cloudInfo('⚠ Firebase não inicializado.',true);return}
+  $('#authForm').addEventListener('submit',async ev=>{
+    ev.preventDefault();const email=$('#authEmail').value.trim(),password=$('#authPassword').value;
+    if(fbAuth.currentUser){await cloudConnect(fbAuth.currentUser);return}
+    $('#authMsg').textContent='';$('#authLoginBtn').disabled=true;$('#authLoginBtn').textContent='Entrando…';
+    try{await fbAuth.signInWithEmailAndPassword(email,password)}catch(err){$('#authMsg').textContent=({ 'auth/invalid-credential':'E-mail ou senha incorretos.','auth/user-not-found':'Usuário não encontrado.','auth/wrong-password':'Senha incorreta.','auth/too-many-requests':'Muitas tentativas. Aguarde e tente novamente.','auth/network-request-failed':'Falha de conexão. Verifique sua internet.'})[err.code]||('Não foi possível entrar: '+(err.message||err));$('#authLoginBtn').disabled=false;$('#authLoginBtn').textContent='Entrar'}
+  });
+  $('#cloudLogout').addEventListener('click',async()=>{try{for(const date of cloudBoardPending.keys())await cloudFlushBoard(date);await fbAuth.signOut()}catch(err){cloudInfo('⚠ Não consegui sair: '+err.message,true)}});
+  fbAuth.onAuthStateChanged(user=>{
+    if(user)cloudConnect(user);
+    else{cloudReady=false;cloudUserNow=null;cloudStopListeners();$('#authGate').hidden=false;$('#cloudAccount').hidden=true;$('#cloudUser').textContent='';$('#authMsg').textContent='';$('#authEmail').required=true;$('#authPassword').required=true;$('#authLoginBtn').disabled=false;$('#authLoginBtn').textContent='Entrar';cloudInfo('🔒 Entre para acessar a escala compartilhada')}
+  });
+}
+
 
 /* ===== leitor PDF: worker da mesma versão do PDF.js embutido ===== */
 function enderecoWorkerPdf(){
@@ -374,8 +643,11 @@ if (window.pdfjsLib && pdfjsLib.GlobalWorkerOptions) {
 
 /* ===== armazenamento local dos PDFs anexados ===== */
 const ESC_PDF_DB = 'escala-operacional-arquivos';
-const ESC_PDF_DB_VERSION = 2;
+const ESC_PDF_DB_VERSION = 3;
 const ESC_PDF_STORE = 'pdfs-folgas';
+const MALHA_PDF_STORE = 'pdfs-malha';
+const MALHA_PDF_BASE_KEY = 'escala-malha-base-antes-pdfs-v1';
+const MALHA_PDF_FALLBACK_KEY = 'escala-operacional-pdfs-malha-fallback-v1';
 const ESC_PDF_FALLBACK_KEY = 'escala-operacional-pdfs-fallback-v1';
 let escPdfDbPromise = null;
 let previewPdfId = null;
@@ -383,19 +655,30 @@ function abrirBancoPdfs() {
   if (!('indexedDB' in window)) return Promise.reject(new Error('IndexedDB indisponível neste navegador.'));
   if (escPdfDbPromise) return escPdfDbPromise;
   escPdfDbPromise = new Promise((resolve, reject) => {
-    const req = indexedDB.open(ESC_PDF_DB, ESC_PDF_DB_VERSION);
-    req.onupgradeneeded = () => {
-      const db = req.result;
-      if (!db.objectStoreNames.contains(ESC_PDF_STORE)) db.createObjectStore(ESC_PDF_STORE, {keyPath:'id'});
+    const abrir=(versao)=>{
+      const req=versao?indexedDB.open(ESC_PDF_DB,versao):indexedDB.open(ESC_PDF_DB);
+      req.onupgradeneeded=()=>{
+        const db=req.result;
+        if(!db.objectStoreNames.contains(ESC_PDF_STORE))db.createObjectStore(ESC_PDF_STORE,{keyPath:'id'});
+        if(!db.objectStoreNames.contains(MALHA_PDF_STORE))db.createObjectStore(MALHA_PDF_STORE,{keyPath:'id'});
+      };
+      req.onsuccess=()=>{
+        const db=req.result;
+        const faltando=[ESC_PDF_STORE,MALHA_PDF_STORE].some(nome=>!db.objectStoreNames.contains(nome));
+        if(faltando){
+          const proximaVersao=db.version+1;
+          db.close();
+          abrir(proximaVersao).then(resolve,reject);
+          return;
+        }
+        db.onversionchange=()=>db.close();
+        resolve(db);
+      };
+      req.onerror=()=>reject(req.error||new Error('Não foi possível abrir o armazenamento de PDFs.'));
+      req.onblocked=()=>reject(new Error('O armazenamento de PDFs está bloqueado por outra aba. Feche as outras abas do quadro e tente novamente.'));
     };
-    req.onsuccess = () => {
-      const db=req.result;
-      db.onversionchange=()=>db.close();
-      resolve(db);
-    };
-    req.onerror = () => { escPdfDbPromise = null; reject(req.error || new Error('Não foi possível abrir o armazenamento de PDFs.')); };
-    req.onblocked = () => { escPdfDbPromise = null; reject(new Error('O armazenamento de PDFs está bloqueado por outra aba. Feche as outras abas do quadro e tente novamente.')); };
-  });
+    abrir();
+  }).catch(err=>{escPdfDbPromise=null;throw err});
   return escPdfDbPromise;
 }
 function idUnicoPdf() {
@@ -459,16 +742,19 @@ async function listarAnexosPdf() {
   indexados.forEach(x=>mapa.set(x.id,x));
   return [...mapa.values()].sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
 }
-async function buscarAnexoPdf(id) {
+async function buscarAnexoPdf(id, store = ESC_PDF_STORE) {
   try{
     const db=await abrirBancoPdfs();
     const item=await new Promise((resolve,reject)=>{
-      const req=db.transaction(ESC_PDF_STORE,'readonly').objectStore(ESC_PDF_STORE).get(id);
+      const req=db.transaction(store,'readonly').objectStore(store).get(id);
       req.onsuccess=()=>resolve(req.result||null);
       req.onerror=()=>reject(req.error||new Error('Não foi possível abrir o PDF.'));
     });
     if(item)return item;
   }catch(err){}
+  if(store===MALHA_PDF_STORE){
+    return prepararDadosFallbackMalha(carregarFallbackMalhaPdfs().find(x=>x.id===id)||null);
+  }
   const item=carregarFallbackPdfs().find(x=>x.id===id)||null;
   if(item&&item.dataBase64)item.data=base64ParaArrayBuffer(item.dataBase64);
   return item;
@@ -537,10 +823,10 @@ async function renderAnexosPdf() {
   }
 }
 
-async function visualizarAnexoPdf(id) {
+async function visualizarAnexoPdf(id, store = ESC_PDF_STORE) {
   const dialog = $('#pdfPreviewDialog'), area = $('#pdfPreviewPages');
   try {
-    const arquivo = await buscarAnexoPdf(id);
+    const arquivo = await buscarAnexoPdf(id, store);
     if (!arquivo) throw new Error('Este PDF não está mais na lista de anexos.');
     if (!window.pdfjsLib) throw new Error('O leitor PDF não está disponível nesta página.');
     previewPdfId = id;
@@ -600,6 +886,133 @@ async function removerAnexoPdf(id, botao) {
     await renderAnexosPdf();
     $('#st').textContent='⚠ Não consegui remover o PDF: '+(err.message||'erro no armazenamento');
   }
+}
+
+
+/* ===== PDFs da malha de voos: anexos removíveis ===== */
+function carregarFallbackMalhaPdfs(){
+  try{const v=JSON.parse(localStorage.getItem(MALHA_PDF_FALLBACK_KEY)||'[]');return Array.isArray(v)?v:[]}catch(e){return[]}
+}
+function salvarFallbackMalhaPdfs(lista){
+  try{localStorage.setItem(MALHA_PDF_FALLBACK_KEY,JSON.stringify(lista));return true}catch(e){return false}
+}
+function prepararDadosFallbackMalha(item){
+  if(item&&item.dataBase64&&!item.data)item.data=base64ParaArrayBuffer(item.dataBase64);
+  return item;
+}
+async function listarAnexosMalhaPdf(){
+  const fallback=carregarFallbackMalhaPdfs().map(prepararDadosFallbackMalha);
+  let indexados=[];
+  try{
+    const db=await abrirBancoPdfs();
+    indexados=await new Promise((resolve,reject)=>{
+      const req=db.transaction(MALHA_PDF_STORE,'readonly').objectStore(MALHA_PDF_STORE).getAll();
+      req.onsuccess=()=>resolve(req.result||[]);
+      req.onerror=()=>reject(req.error||new Error('Não foi possível listar os PDFs da malha.'));
+    });
+  }catch(err){if(!fallback.length)throw err}
+  const mapa=new Map();
+  fallback.forEach(x=>mapa.set(x.id,x));
+  indexados.forEach(x=>mapa.set(x.id,x));
+  return [...mapa.values()].sort((a,b)=>String(b.addedAt).localeCompare(String(a.addedAt)));
+}
+async function salvarAnexoMalhaPdf(file,dias){
+  const existentes=await listarAnexosMalhaPdf();
+  const repetido=existentes.find(x=>x.name===file.name&&x.size===file.size&&x.lastModified===(file.lastModified||0));
+  if(repetido)return {id:repetido.id,duplicado:true};
+  // A base preserva os voos que já existiam antes do novo controle por arquivo.
+  if(localStorage.getItem(MALHA_PDF_BASE_KEY)===null){
+    try{localStorage.setItem(MALHA_PDF_BASE_KEY,JSON.stringify(MALHA||{}))}
+    catch(err){throw new Error('Não consegui guardar a base anterior da malha no navegador. Libere espaço de armazenamento e tente novamente.')}
+  }
+  const buffer=await file.arrayBuffer();
+  const item={id:idUnicoPdf(),name:file.name,type:'application/pdf',size:file.size,lastModified:file.lastModified||0,addedAt:new Date().toISOString(),data:buffer,dias:cloudClone(dias||{})};
+  try{
+    const db=await abrirBancoPdfs();
+    await new Promise((resolve,reject)=>{
+      const tx=db.transaction(MALHA_PDF_STORE,'readwrite');tx.objectStore(MALHA_PDF_STORE).put(item);
+      tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Não foi possível guardar o PDF da malha.'));
+      tx.onabort=()=>reject(tx.error||new Error('O armazenamento do PDF da malha foi cancelado.'));
+    });
+  }catch(err){
+    const lista=carregarFallbackMalhaPdfs();
+    const fallback={...item,dataBase64:arrayBufferParaBase64(buffer)};
+    delete fallback.data;
+    lista.push(fallback);
+    if(!salvarFallbackMalhaPdfs(lista)){
+      throw new Error('O navegador não conseguiu guardar o PDF na memória local (IndexedDB e armazenamento alternativo indisponíveis). Libere espaço/dados do site e tente novamente. Detalhe: '+(err.message||err));
+    }
+  }
+  return {id:item.id,duplicado:false};
+}
+function juntarMalhas(...fontes){
+  const out={},vistos={};
+  fontes.forEach(fonte=>Object.entries(fonte||{}).forEach(([data,rows])=>{
+    if(!Array.isArray(rows))return;
+    out[data]=out[data]||[];vistos[data]=vistos[data]||new Set();
+    rows.forEach(row=>{
+      const sig=Array.isArray(row)?row.map(v=>String(v??'')).join('|'):JSON.stringify(row);
+      if(vistos[data].has(sig))return;vistos[data].add(sig);out[data].push(Array.isArray(row)?row.slice():row);
+    });
+  }));
+  Object.keys(out).forEach(data=>out[data].sort((a,b)=>String((a||[])[2]||'').localeCompare(String((b||[])[2]||''))));
+  return out;
+}
+async function renderAnexosMalhaPdf(){
+  const lista=$('#malPdfList'),contador=$('#malPdfCount');if(!lista||!contador)return;
+  try{
+    const arquivos=await listarAnexosMalhaPdf();contador.textContent=arquivos.length+(arquivos.length===1?' arquivo':' arquivos');
+    if(!arquivos.length){lista.innerHTML='<p class="pdf-file-empty">Nenhum PDF da malha anexado ainda.</p>';return}
+    lista.innerHTML=arquivos.map(f=>{
+      const data=f.addedAt?new Date(f.addedAt).toLocaleString('pt-BR'):'Data não disponível';
+      const voos=Object.values(f.dias||{}).reduce((n,rows)=>n+(Array.isArray(rows)?rows.length:0),0);
+      return '<div class="pdf-file-item"><div class="pdf-file-meta"><strong>✈ '+esc(f.name)+'</strong><small>'+tamanhoPdf(f.size||0)+' · '+voos+' voos importados · '+esc(data)+'</small></div><div class="pdf-file-actions"><button type="button" data-mal-pdf-view="'+esc(f.id)+'">Visualizar</button><button type="button" class="remove" data-mal-pdf-remove="'+esc(f.id)+'">Remover</button></div></div>';
+    }).join('');
+    lista.onclick=async ev=>{
+      const alvo=ev.target&&ev.target.nodeType===1?ev.target:ev.target&&ev.target.parentElement;if(!alvo)return;
+      const remover=alvo.closest('[data-mal-pdf-remove]'),visualizar=alvo.closest('[data-mal-pdf-view]');
+      if(remover&&lista.contains(remover)){ev.preventDefault();ev.stopPropagation();await removerAnexoMalhaPdf(remover.dataset.malPdfRemove,remover)}
+      else if(visualizar&&lista.contains(visualizar)){ev.preventDefault();ev.stopPropagation();await visualizarAnexoPdf(visualizar.dataset.malPdfView,MALHA_PDF_STORE)}
+    };
+  }catch(err){contador.textContent='indisponível';lista.innerHTML='<p class="pdf-file-empty">Não foi possível carregar a lista: '+esc(err.message||'erro no armazenamento')+'</p>'}
+}
+async function removerAnexoMalhaPdf(id,botao){
+  if(!id)return;const lista=$('#malPdfList'),linha=botao?botao.closest('.pdf-file-item'):null;
+  if(botao){botao.disabled=true;botao.textContent='Removendo…'}
+  try{
+    const arquivos=await listarAnexosMalhaPdf(),alvo=arquivos.find(x=>x.id===id);
+    if(!alvo)throw new Error('Este PDF não está mais na lista da malha.');
+    const fallbackAntes=carregarFallbackMalhaPdfs();
+    const fallbackDepois=fallbackAntes.filter(x=>x.id!==id);
+    const estavaFallback=fallbackDepois.length!==fallbackAntes.length;
+    if(estavaFallback&&!salvarFallbackMalhaPdfs(fallbackDepois))throw new Error('Não foi possível atualizar a lista local de PDFs da malha.');
+    try{
+      const db=await abrirBancoPdfs();
+      await new Promise((resolve,reject)=>{
+        const tx=db.transaction(MALHA_PDF_STORE,'readwrite');tx.objectStore(MALHA_PDF_STORE).delete(id);
+        tx.oncomplete=()=>resolve(true);tx.onerror=()=>reject(tx.error||new Error('Não foi possível remover o PDF da malha.'));
+        tx.onabort=()=>reject(tx.error||new Error('A remoção do PDF foi cancelada.'));
+      });
+    }catch(err){if(!estavaFallback)throw err}
+    const restantes=arquivos.filter(x=>x.id!==id);
+    let base;try{base=JSON.parse(localStorage.getItem(MALHA_PDF_BASE_KEY)||'null')}catch(e){base=null}
+    if(!base){
+      // Recuperação para uma instalação que já tinha anexos antes da atualização.
+      base=cloudClone(MALHA||{});
+      Object.entries(alvo.dias||{}).forEach(([data,rows])=>{
+        const atuais=Array.isArray(base[data])?base[data].slice():[];
+        (rows||[]).forEach(row=>{const sig=Array.isArray(row)?row.join('|'):JSON.stringify(row);const i=atuais.findIndex(v=>(Array.isArray(v)?v.join('|'):JSON.stringify(v))===sig);if(i>=0)atuais.splice(i,1)});
+        if(atuais.length)base[data]=atuais;else delete base[data];
+      });
+    }
+    MALHA=juntarMalhas(base,...restantes.map(x=>x.dias||{}));
+    ls.set('malha3',MALHA);cardInfo();render();
+    if(!restantes.length)localStorage.removeItem(MALHA_PDF_BASE_KEY);
+    if(cloudReady)await cloudSaveMalhas(MALHA);
+    if(previewPdfId===id){const d=$('#pdfPreviewDialog');if(d.open)d.close();previewPdfId=null;}
+    if(linha)linha.remove();await renderAnexosMalhaPdf();
+    $('#st').textContent='✅ PDF removido da malha. Os voos exclusivos desse arquivo foram retirados e os demais voos foram preservados'+(cloudReady?'; a atualização será compartilhada com os demais usuários.':'.');
+  }catch(err){if(botao){botao.disabled=false;botao.textContent='Remover'}await renderAnexosMalhaPdf();$('#st').textContent='⚠ Não consegui remover o PDF da malha: '+(err.message||'erro no armazenamento')}
 }
 
 $('#pdfPreviewClose').onclick = () => $('#pdfPreviewDialog').close();
@@ -684,7 +1097,7 @@ function launch0(vo){
   const AUXW=W.filter(isA),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isA(e)&&!isNoEmb(e));
   const f3=new Set(),DN=day(),SEC=[[0,2],[1,1],[2,1],[3,2],[4,2]],cn={},la={},WIN=[e=>mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db),e=>mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)];
   const plan=(d,L)=>{const used=new Set(),res={};
-    SEC.map((s,i)=>SEC[(i+d)%5]).forEach(s=>{res[s[0]]=[];for(let j=0;j<s[1];j++){const k=s[0];let P0=L.filter(e=>!used.has(e.name));if(k===0)P0=P0.filter(WIN[j]);const o=P0.sort((a,b)=>(cn[a.name+'|'+k]||0)-(cn[b.name+'|'+k]||0)||(la[a.name+'|'+k]||0)-(la[b.name+'|'+k]||0)||a.name.localeCompare(b.name))[0];if(o){used.add(o.name);res[k].push(o)}}});return res};
+    SEC.map((s,i)=>SEC[(i+d)%5]).forEach(s=>{res[s[0]]=[];for(let j=0;j<s[1];j++){const k=s[0];let P0=L.filter(e=>!used.has(e.name));if(k===0)P0=P0.filter(WIN[j]);if(k===1||k===2)P0=P0.filter(e=>mm(e.i)>=540&&mm(e.i)<=750);const o=P0.sort((a,b)=>(cn[a.name+'|'+k]||0)-(cn[b.name+'|'+k]||0)||(la[a.name+'|'+k]||0)-(la[b.name+'|'+k]||0)||a.name.localeCompare(b.name))[0];if(o){used.add(o.name);res[k].push(o)}}});return res};
   for(let d=1;d<DN;d++){const L=EMP.filter(e=>/AUXILIAR/.test(e.cargo)).map(e=>{const t=norm(e.days[d]);return inWin(t)?{name:e.name,i:t,ch:e.ch}:null}).filter(Boolean);
     const r=plan(d,L);for(const k in r)r[k].forEach(e=>{cn[e.name+'|'+k]=(cn[e.name+'|'+k]||0)+1;la[e.name+'|'+k]=d})}
   const rs=plan(DN,AUXW);SEC.forEach(s=>{const g=rs[s[0]]||[];c['dv.'+s[0]+'.v']=g.map(e=>e.sn+(s[0]===0?' ('+e.i+' - '+e.f+')':'')).join(' / ');if(s[0]<3)g.forEach(e=>f3.add(e))});
@@ -699,7 +1112,7 @@ function launch0(vo){
       const b=pick(AG,s,new Set([a]),use,1,CFG.sla2);if(b){c[p+'a2']=b.sn;use[b.sn]=(use[b.sn]||0)+1}}}});
   [['a1'],['a2']].forEach(k=>VS.forEach((v,i)=>{const s=M(v[2]);if(s<780)return;
     const a=pick(AG,s,new Set(AG.filter(e=>U.has(e))),{},0,k[0]==='a1'?CFG.sla1:CFG.sla2);if(a){c[`vo.${i}.${k[0]}`]=a.sn;U.add(a)}}));
-  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]={p:f.p,g:f.g}});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];if(o.p)c['vo.'+m[1]+'.p']=o.p;if(o.g)c['vo.'+m[1]+'.g']=o.g}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM;
+  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]={p:f.p,g:f.g}});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];if(o.p)c['vo.'+m[1]+'.p']=o.p;if(o.g)c['vo.'+m[1]+'.g']=o.g}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();const coberturaPrioridade=garantirCoberturaPrioridadeLei();programarIntervalosAuxiliares();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
 }
 const V=(k,d)=>esc(ST.c[k]!=null?ST.c[k]:(d||''));
 const I=(k,d,c,nm)=>`<td${c?` class="${c}"`:''}><input data-k="${k}" value="${V(k,d)}"${nm?' list="ag"':''}></td>`;
@@ -736,13 +1149,14 @@ function dv(){
   return `<div class="tw"><table class="dvt" style="width:430px">${cg([112,318])}`+L.map((l,i)=>'<tr>'+I(`dv.${i}.l`,l,'l')+I(`dv.${i}.v`,'','a')+'</tr>').join('')+'</table></div>';
 }
 function render(){
+  const clearBtn=$('#clearScale');if(clearBtn)clearBtn.hidden=!Object.keys(ST.c||{}).length;
   const W=work();
   let h=`<datalist id="ag">${W.map(e=>`<option value="${esc(e.sn)}">`).join('')}</datalist>`;
   h+=`<details class="noprint"><summary>Agentes disponíveis no dia (${W.length}) — clique para ver</summary>${W.map(e=>`<span>${esc(e.sn)} ${e.i}-${e.f} · ${esc(String(e.func).replace('FOR_',''))}</span>`).join('')}</details>`;
   h+=`<div class="ttl"><h1>ESCALA OPERACIONAL</h1></div><div class="cols">`;
   h+=`<div><h3>TOUCH POINTS</h3>${fixed('tp',TP,1,[84,84,51,51])}<h3>CHECK-IN INTERNACIONAL</h3>${fixed('in',IN,1,[84,84,51,51])}<h3>OPERAÇÃO PÁTIO</h3>${dyn('pt',['Auxiliar','Entrada','Intervalo','Saída'],['n','e','b','s'],[96,56,62,56])}</div>`;
   h+=`<div><h3>CHECK-IN DOMÉSTICO</h3>${fixed('dom',DOM,2,[84,90,42,42,90,42,42])}<h3>LOJA | LL | CGA</h3>${lc()}<h3 class="t">GAD</h3>${dyn('gad',['Agente','Horário'],['n','h'],[300,138])}<h3 class="t">APRENDIZES | COMPENSA HORA EXTRA</h3>${dyn('ap',['Aprendiz','Curso','Horário','Compensa hora extra'],['k','c','h','x2'],[90,90,90,168],APR)}</div>`;
-  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${VMSG?'<div class="vmsg noprint">'+esc(VMSG)+'</div>':''}${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,30,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
+  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,30,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
   h+=`<div><h3>GUARDIÕES NA OPERAÇÃO | INTERVALOS</h3>${gd()}</div></div>`;
   if(!Object.keys(ST.c||{}).length)h=`<div class="noprint" style="background:#f0b429;color:#000;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:13px">Este dia ainda não foi lançado. Clique em <b>Lançar escala operacional</b> para montar o quadro com a escala de folga e a malha.</div>`+h;
   const fl0=faltas();if(fl0.length)h=`<div class="noprint" style="background:#ef4444;color:#fff;padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600">⚠ Faltam arquivos para esta data: ${fl0.map(esc).join(' e ')}. Envie em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.</div>`+h;
@@ -751,12 +1165,20 @@ function render(){
   $('#b').innerHTML=h;paintAll();
 }
 function save(){ls.set(key(),ST)}
-function load(){selEmp();cardInfo();const s=ls.get(key());ST=s&&s.c?s:{c:{},n:{}};render()}
+function load(){selEmp();cardInfo();const s=ls.get(key());ST=s&&s.c?s:{c:{},n:{}};render();if(cloudReady)cloudWatchBoard($('#date').value)}
 document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){ST.c[k]=e.target.value;save();paint(e.target)}});
-document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){$('#st').textContent=lancarAux()}else if(a==='hl'){HLMODE=!HLMODE;render()}});
+document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='hl'){HLMODE=!HLMODE;render()}});
 document.addEventListener('pointerdown',e=>{if(!HLMODE)return;const k=e.target.dataset&&e.target.dataset.k;if(k&&/^vo\./.test(k)){e.preventDefault();ST.hl=ST.hl||{};if(ST.hl[k])delete ST.hl[k];else ST.hl[k]=1;save();paint(e.target)}},true);
 document.addEventListener('click',e=>{const t=e.target.dataset.add;if(t){ST.n[t]=(ST.n[t]!=null?ST.n[t]:DEF[t])+1;save();render()}});
 $('#go').onclick=()=>launch(0);
+$('#clearScale').onclick=()=>{
+  const data=$('#date').value;
+  if(!data){$('#st').textContent='Selecione uma data antes de limpar a escala.';return}
+  if(!Object.keys(ST.c||{}).length){$('#st').textContent='Não há escala lançada para limpar nesta data.';return}
+  if(!confirm('Tem certeza que deseja limpar toda a escala lançada em '+dataBR(data)+'? Os arquivos de folga e a malha de voos serão mantidos.'))return;
+  ST={c:{},n:{},hl:{}};save();render();
+  $('#st').textContent='Escala de '+dataBR(data)+' limpa. Os arquivos de folga e a malha de voos foram mantidos.';
+};
 $('#print').onclick=()=>window.print();
 $('#date').onchange=load;
 EMPS=Object.assign({'2026-11':fromSeed()},ls.get('emps3')||{});MALHA=ls.get('malha3')||MALHA;
@@ -801,7 +1223,7 @@ function nameInText(x){const bn=boardNames(),L=[];
   L.sort((a,b)=>(b.inb-a.inb)||(a.i-b.i)||(b.n.length-a.n.length));return L[0]||null}
 function auxRules(){const tk=i=>(ST.c['dv.'+i+'.v']||'').split(' / ').filter(Boolean),full=new Set([...tk(1),...tk(2)].map(t=>nm2(tokName(t)))),win={};
   tk(0).forEach(t=>{const m=t.match(/\((\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\)/);win[nm2(tokName(t))]=m?[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]:[0,1440]});
-  return e=>s=>{const n=nm2(e.sn);if(full.has(n))return false;if(win[n]&&s>=win[n][0]&&s<=win[n][1])return false;return mm(e.i)<=s&&s<=mm(e.i)+dur(e)}}
+  return e=>s=>{const n=nm2(e.sn);if(full.has(n))return false;if(win[n]&&s>=win[n][0]&&s<=win[n][1])return false;return mm(e.i)+60<=s&&s<=mm(e.i)+dur(e)}}
 function replaceInFlights(name,only){
   const n=nm2(name),F=flights(),W=work(),LJ=lojaNames(),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isAux(e)&&!isNoEmb(e)&&!LJ.has(nm2(e.sn))),AX=W.filter(e=>isAux(e)&&!isNoEmb(e)),ok=auxRules();
   const use={},ux={},late=new Set();
@@ -1027,35 +1449,86 @@ function paintAll(){document.querySelectorAll('.vt input[data-k]').forEach(paint
 let HLMODE=false,VMSG='';
 const hsg=e=>{let x=day()*131;for(const ch of e.name)x=(x*31+ch.charCodeAt(0))%9973;return x};
 function lancarAux(){
-  const W=work(),AUX=W.filter(e=>isAux(e)&&!isNoEmb(e)),R=flights().map((f,i)=>({f,i})).filter(r=>r.f.v&&r.f.s).sort((x,y)=>mm(x.f.s)-mm(y.f.s)||x.i-y.i);
+  const W=work(),AUX=W.filter(e=>isAux(e)&&!isNoEmb(e)),R=flights().map((f,i)=>({f,i})).filter(r=>r.f.v&&r.f.s&&Number.isFinite(mm(r.f.s))).sort((x,y)=>mm(x.f.s)-mm(y.f.s)||x.i-y.i);
   if(!R.length)return 'Não há voos no quadro. Lance a escala primeiro.';
-  if(!AUX.length)return 'Nenhum auxiliar na escala hoje.';
-  const tk=i=>(ST.c['dv.'+i+'.v']||'').split(' / ').filter(Boolean),full=new Set([...tk(1),...tk(2)].map(t=>nm2(tokName(t)))),win={};
+  if(!AUX.length)return 'Nenhum auxiliar elegível na escala hoje.';
+  const tk=i=>(ST.c['dv.'+i+'.v']||'').split(' / ').filter(Boolean),
+        full=new Set([...tk(1),...tk(2)].map(t=>nm2(tokName(t)))),win={};
+  // AF PISTA e AF CHECKIN bloqueiam o auxiliar durante todo o turno.
+  // DESEMBARQUE bloqueia apenas no turno que aparece na divisão.
   tk(0).forEach(t=>{const m=t.match(/\((\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\)/);win[nm2(tokName(t))]=m?[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]:[0,1440]});
+  const gateInfo=r=>{
+    const raw=String(r.f.g||'').trim().toUpperCase();
+    if(!raw)return null;
+    const m=raw.match(/([A-Z]*)\s*[- ]?\s*(\d{1,3})/);
+    return m?{prefix:m[1]||'',num:+m[2],raw}:null;
+  };
+  const gateDistance=(a,b)=>{
+    const x=gateInfo(a),y=gateInfo(b);if(!x||!y)return Infinity;
+    if(x.prefix&&y.prefix&&x.prefix!==y.prefix)return Infinity;
+    return Math.abs(x.num-y.num);
+  };
+  const gatesProximos=(a,b)=>gateDistance(a,b)<=2;
+  const elegiveis=r=>{
+    const s=mm(r.f.s);
+    return AUX.filter(e=>{
+      const n=nm2(e.sn);
+      if(full.has(n))return false;
+      if(win[n]&&s>=win[n][0]&&s<=win[n][1])return false;
+      // STD é a saída. Exige 60 minutos de antecedência e respeita o fim do turno.
+      if(mm(e.i)+60>s||s>mm(e.i)+dur(e))return false;
+      return true;
+    });
+  };
   UN.push(JSON.stringify(ST));
-  const gate=r=>parseInt(r.f.g,10),load={},home={};let semGate=0,semAux=0;
-  R.forEach(r=>{const s=mm(r.f.s),g=gate(r),has=!isNaN(g);if(!has)semGate++;
-    const C=AUX.filter(e=>{const n=nm2(e.sn);if(full.has(n))return false;if(win[n]&&s>=win[n][0]&&s<=win[n][1])return false;return mm(e.i)<=s&&s<=mm(e.i)+dur(e)});
-    if(!C.length){delete ST.c['vo.'+r.i+'.x'];semAux++;return}
-    let pick;
-    if(!has)pick=C.slice().sort((a,b)=>(load[a.sn]||0)-(load[b.sn]||0)||hsg(a)-hsg(b))[0];
-    else if(C.length===1)pick=C[0];
-    else{
-      const near=R.filter(q=>Math.abs(mm(q.f.s)-s)<=120&&!isNaN(gate(q))).map(gate).sort((a,b)=>a-b),K=C.length;
-      const thr=[];for(let k=1;k<K;k++)thr.push(near[Math.min(near.length-1,Math.floor(k*near.length/K))]);
-      const bin=thr.filter(t=>g>=t).length,centers=[];
-      for(let k=0;k<K;k++){const a=Math.floor(k*near.length/K),b=Math.max(a,Math.floor((k+1)*near.length/K)-1);centers.push((near[Math.min(a,near.length-1)]+near[Math.min(b,near.length-1)])/2)}
-      const pairs=[];C.forEach(e=>{const hmm=home[e.sn];if(hmm)centers.forEach((ct,k)=>pairs.push({e,k,d:Math.abs(hmm.s/hmm.n-ct)}))});
-      pairs.sort((x,y)=>x.d-y.d);const ue=new Set(),uk=new Set(),asg={};
-      pairs.forEach(p=>{if(ue.has(p.e.sn)||uk.has(p.k))return;ue.add(p.e.sn);uk.add(p.k);asg[p.k]=p.e});
-      const free=C.filter(e=>!ue.has(e.sn)).sort((a,b)=>(load[a.sn]||0)-(load[b.sn]||0)||hsg(a)-hsg(b));
-      for(let k=0;k<K;k++)if(!asg[k])asg[k]=free.shift();
-      pick=asg[Math.min(bin,K-1)]}
-    ST.c['vo.'+r.i+'.x']=pick.sn;load[pick.sn]=(load[pick.sn]||0)+1;
-    if(has){const o=home[pick.sn]||(home[pick.sn]={s:0,n:0});o.s+=g;o.n++}});
-  const m='Auxiliares lançados em '+(R.length-semAux)+' de '+R.length+' voos'+(semGate?'. ⚠ '+semGate+' voo(s) sem Gate: preencha o Gate e lance de novo para dividir por proximidade':' (divididos por zona de Gate)')+(semAux?'. '+semAux+' voo(s) sem auxiliar disponível no horário':'')+'.';
-  VMSG=m;save();render();return m}
-
+  // Limpa as atribuições anteriores antes de recalcular todos os voos do dia.
+  R.forEach(({i})=>{delete ST.c['vo.'+i+'.x']});
+  const tarefas=R.map(r=>({r,opts:elegiveis(r)}));
+  // Primeiro trata os voos com menos opções para não consumir o único auxiliar capaz de cobri-los.
+  tarefas.sort((a,b)=>a.opts.length-b.opts.length||mm(a.r.f.s)-mm(b.r.f.s)||a.r.i-b.r.i);
+  const atribuicoes=new Map(AUX.map(e=>[nm2(e.sn),[]])),contagem=new Map(AUX.map(e=>[nm2(e.sn),0]));
+  let choquesForcados=0,semAux=0;
+  for(const tarefa of tarefas){
+    const {r,opts}=tarefa,s=mm(r.f.s),g=gateInfo(r);
+    if(!opts.length){semAux++;continue}
+    const aval=opts.map(e=>{
+      const n=nm2(e.sn),anteriores=atribuicoes.get(n)||[];
+      // O mesmo auxiliar pode cobrir voos próximos no mesmo conjunto de gates.
+      // Em gates distantes, voos com menos de 60 min entre STD são conflito.
+      const conflitos=anteriores.filter(a=>Math.abs(a.std-s)<60&&!gatesProximos(r,a.r));
+      const perto=anteriores.filter(a=>Math.abs(a.std-s)<=120&&gatesProximos(r,a.r));
+      const distancias=anteriores.map(a=>gateDistance(r,a.r)).filter(Number.isFinite);
+      const distGate=g&&distancias.length?Math.min(...distancias):0;
+      const difTempo=perto.length?Math.min(...perto.map(a=>Math.abs(a.std-s))):999;
+      const entrada=mm(e.i),
+            prioridade16=(s>=16*60&&s<18*60&&entrada>=11*60+30&&entrada<=12*60+30)?0:1;
+      // A ordem de decisão é: menos conflitos, equilíbrio de carga e, depois,
+      // proximidade de Gate/horário. O bônus de proximidade mantém o auxiliar
+      // junto dos voos do mesmo conjunto sem concentrar todos nele.
+      const carga=contagem.get(n)||0,
+            score=conflitos.length*100000 + prioridade16*12 + carga*18 + distGate*3 + (difTempo===999?0:difTempo/20) - perto.length*28;
+      return {e,n,conflitos,score};
+    });
+    aval.sort((a,b)=>a.conflitos.length-b.conflitos.length||a.score-b.score||hsg(a.e)-hsg(b.e));
+    const pick=aval[0],n=pick.n;
+    // Atribui a todos os voos que tenham pelo menos um auxiliar com turno elegível.
+    // Se a escala não tiver pessoas suficientes para evitar conflito em gates distantes,
+    // mantém a cobertura e informa a quantidade desses conflitos para revisão.
+    if(pick.conflitos.length)choquesForcados++;
+    ST.c['vo.'+r.i+'.x']=pick.e.sn;
+    atribuicoes.get(n).push({r,std:s});
+    contagem.set(n,(contagem.get(n)||0)+1);
+  }
+  // Recalcula os intervalos depois de distribuir os voos, usando a atribuição atual de cada auxiliar.
+  programarIntervalosAuxiliares();
+  const semNomes=R.filter(r=>!ST.c['vo.'+r.i+'.x']).map(r=>r.f.v+' ('+r.f.s+')');
+  const semGate=R.filter(r=>!gateInfo(r)).length;
+  const m='Auxiliares lançados em '+(R.length-semAux)+' de '+R.length+' voos'+
+    (semGate?'. '+semGate+' voo(s) sem Gate; foram distribuídos por horário e equilíbrio até o Gate ser preenchido':' (distribuição equilibrada por disponibilidade, Gate e horário)')+
+    (choquesForcados?'. Atenção: '+choquesForcados+' atribuição(ões) exigiram compartilhar auxiliar em horários sobrepostos porque não havia outro auxiliar elegível para aquele Gate/horário':'')+
+    (semAux?'. '+semAux+' voo(s) sem auxiliar: não existe pessoa elegível que já esteja no turno pelo menos 60 minutos antes do STD e permaneça disponível até a saída'+(semNomes.length?': '+semNomes.join(', '):''):'')+'.';
+  VMSG=m;save();render();return m;
+}
 const noEmbSet=()=>new Set(String(CFG.noemb||'').split(/[,;\n]+/).map(s=>nm2(s)).filter(Boolean));
 const isNoEmb=e=>{const S=noEmbSet();return S.has(nm2(e.sn))||S.has(nm2(e.guerra||''))};
 function addNoEmb(n){const S=noEmbSet();if(S.has(nm2(n)))return false;CFG.noemb=(CFG.noemb?CFG.noemb+', ':'')+nm2(n);ls.set('cfg3',CFG);const i=$('#fnoemb');if(i)i.value=CFG.noemb;return true}
@@ -1071,6 +1544,129 @@ function trimCheckin(){
   const sl=[];TP.forEach((_,r)=>sl.push(['tp',r,0]));IN.forEach((_,r)=>sl.push(['in',r,0]));DOM.forEach((_,r)=>{sl.push(['dom',r,0]);sl.push(['dom',r,1])});
   let k=0;sl.forEach(s=>{const p=s[0]+'.'+s[1]+'.'+s[2],n=nm2(ST.c[p+'n']);if(!n||arr[n]==null)return;const i=ST.c[p+'i'],f=ST.c[p+'f'];if(!i||!f)return;
     const A=arr[n];if(A>mm(i)&&A<mm(f)){ST.c[p+'f']=hm(A);k++}});return k}
+function fixarNaoEmbarqueEmPosicao(){
+  const W=work();
+  W.filter(e=>isNoEmb(e)&&!isAux(e)).forEach(e=>{
+    const nome=nm2(e.sn);
+    let jaAlocado=false;
+    for(const tipo of ['tp','in','dom']){
+      const total=tipo==='tp'?TP.length:tipo==='in'?IN.length:DOM.length;
+      const colunas=tipo==='dom'?2:1;
+      for(let r=0;r<total;r++)for(let a=0;a<colunas;a++){
+        if(nm2(ST.c[tipo+'.'+r+'.'+a+'n'])===nome)jaAlocado=true;
+      }
+    }
+    for(const tipo of ['loja','ll','cga','gad','pt']){
+      for(let r=0;r<nrows(tipo==='loja'||tipo==='ll'||tipo==='cga'?'lc':tipo);r++){
+        if(nm2(ST.c[tipo+'.'+r+'.n'])===nome)jaAlocado=true;
+      }
+    }
+    if(jaAlocado)return;
+    for(let r=0;r<DOM.length;r++){
+      for(let a=0;a<2;a++){
+        const p='dom.'+r+'.'+a;
+        if(!ST.c[p+'n']){
+          ST.c[p+'n']=e.sn;ST.c[p+'i']=e.i;ST.c[p+'f']=e.f;
+          return;
+        }
+      }
+    }
+  });
+}
+function garantirCoberturaPrioridadeLei(){
+  const W=work(),FX=fixoConect(),bloqueado=FX?nm2(FX.nome):'';
+  const emOutroSetor=nome=>['loja','ll','cga','gad','pt'].some(tipo=>{
+    const total=nrows(tipo==='loja'||tipo==='ll'||tipo==='cga'?'lc':tipo);
+    for(let r=0;r<total;r++)if(nm2(ST.c[tipo+'.'+r+'.n'])===nm2(nome))return true;
+    return false;
+  });
+  const candidatos=W.filter(e=>!isAux(e)&&(e.func==='FOR_CHECKIN'||isNoEmb(e))&&nm2(e.sn)!==bloqueado&&!emOutroSetor(e.sn)).map(e=>{
+    let fim=mm(e.f);
+    flights().forEach(f=>{
+      if(!f.v||!f.s)return;
+      if(nm2(f.a1)===nm2(e.sn))fim=Math.min(fim,mm(f.s)-CFG.sla1);
+      if(nm2(f.a2)===nm2(e.sn))fim=Math.min(fim,mm(f.s)-CFG.sla2);
+    });
+    return {e,inicio:mm(e.i),fim:Math.max(mm(e.i),fim)};
+  }).filter(x=>x.fim>x.inicio).sort((a,b)=>a.inicio-b.inicio||b.fim-a.fim);
+  if(!candidatos.length)return false;
+
+  const alvoFim=Math.max(...candidatos.map(x=>x.fim));
+  const escolhidos=[],usados=new Set();
+  let atual=candidatos[0];
+  escolhidos.push(atual);usados.add(nm2(atual.e.sn));
+  let cobertura=atual.fim;
+  while(cobertura<alvoFim&&escolhidos.length<4){
+    const prox=candidatos.filter(x=>!usados.has(nm2(x.e.sn))&&x.inicio<=cobertura&&x.fim>cobertura)
+      .sort((a,b)=>b.fim-a.fim||a.inicio-b.inicio)[0];
+    if(!prox)break;
+    escolhidos.push(prox);usados.add(nm2(prox.e.sn));cobertura=prox.fim;
+  }
+  if(!escolhidos.length||cobertura<alvoFim)return false;
+
+  const slots=[[2,0],[2,1],[3,0],[3,1]];
+  escolhidos.forEach((item,i)=>{
+    const nome=nm2(item.e.sn),[linha,agente]=slots[i],destino='dom.'+linha+'.'+agente;
+    // Retira a pessoa de outra posição fixa para não duplicar a escala.
+    for(const tipo of ['tp','in','dom']){
+      const total=tipo==='tp'?TP.length:tipo==='in'?IN.length:DOM.length;
+      for(let r=0;r<total;r++){
+        const colunas=tipo==='dom'?2:1;
+        for(let a=0;a<colunas;a++){
+          const p=tipo+'.'+r+'.'+a;
+          if(p!==destino&&nm2(ST.c[p+'n'])===nome){
+            delete ST.c[p+'n'];delete ST.c[p+'i'];delete ST.c[p+'f'];
+          }
+        }
+      }
+    }
+    ST.c[destino+'n']=item.e.sn;
+    ST.c[destino+'i']=item.e.i;
+    ST.c[destino+'f']=hm(item.fim);
+  });
+  return cobertura>=alvoFim;
+}
+function programarIntervalosAuxiliares(){
+  const W=work(),itens=[],janelasPorAuxiliar=new Map();
+
+  // PRIORIDADE ABSOLUTA: primeiro são considerados os voos já atribuídos.
+  // O auxiliar precisa estar livre desde 60 min antes do STD e até 15 min
+  // depois da saída. Assim, um voo às 09:00 nunca deixa o intervalo às 09:00:
+  // o primeiro horário possível passa a ser 09:15 (ou depois, se houver outro voo).
+  flights().forEach(f=>{
+    if(!f.v||!f.s||!f.x)return;
+    const nome=nm2(f.x),std=mm(f.s);
+    if(!nome||!Number.isFinite(std))return;
+    if(!janelasPorAuxiliar.has(nome))janelasPorAuxiliar.set(nome,[]);
+    janelasPorAuxiliar.get(nome).push({inicio:std-60,fim:std+15,voo:f.v,std});
+  });
+
+  for(let i=0;i<nrows('pt');i++){
+    const nome=ST.c['pt.'+i+'.n'];if(!nome)continue;
+    const e=W.find(x=>nm2(x.sn)===nm2(nome));
+    if(!e||!isAux(e))continue;
+    const entrada=mm(e.i),limite=mm(e.f);
+    // Manhã: no mínimo 2h após a entrada. Entradas a partir de 11:30:
+    // intervalo a partir de 14:30. O horário pode ser adiado livremente.
+    const inicio=Math.max(entrada+120,entrada>=690?870:entrada+120);
+    itens.push({i,nome,e,inicio,limite});
+  }
+
+  // Não há problema em dois auxiliares descansarem juntos. A busca é individual,
+  // em passos de 5 minutos, e nunca sacrifica uma janela de voo para encaixar pausa.
+  itens.sort((a,b)=>a.inicio-b.inicio||a.nome.localeCompare(b.nome));
+  itens.forEach(item=>{
+    const janelas=janelasPorAuxiliar.get(nm2(item.nome))||[];
+    let t=item.inicio,achou='';
+    while(t+60<=item.limite&&t<1440){
+      const conflitoVoo=janelas.some(j=>t<j.fim&&t+60>j.inicio);
+      if(!conflitoVoo){achou=hm(t);break}
+      t+=5;
+    }
+    if(achou)ST.c['pt.'+item.i+'.b']=achou;
+    else delete ST.c['pt.'+item.i+'.b'];
+  });
+}
 const mm=t=>+t.slice(0,2)*60+ +t.slice(3,5),dur=e=>e.ch>=210?480:e.ch>=180?360:240;
 function audit(){
   const P=[],c=ST.c,dn=day(),W=work(),ok=new Set(W.map(e=>nm2(e.sn))),off={};
@@ -1113,11 +1709,11 @@ function mapNames(f){let n=0;for(const k of Object.keys(ST.c)){if(!NK2(k))contin
 const SECI={desembarque:0,afpista:1,afcheckin:2,acoplagens:3,avsec:4};
 function addAux(o){const nome=nm2(o.n);if(!nome)return 0;let k=0;
   const sk=N(o.sector||'').replace(/[^A-Z]/g,'').toLowerCase();
-  if(sk&&SECI[sk]!=null){const key='dv.'+SECI[sk]+'.v',T=(ST.c[key]||'').split(' / ').filter(Boolean);if(!T.some(x=>nm2(tokName(x))===nome))T.push(nome+(SECI[sk]===0?winTxt(nome):''));ST.c[key]=T.join(' / ');k++}
+  if(sk&&SECI[sk]!=null){const e=work().find(x=>nm2(x.sn)===nome);if((SECI[sk]===1||SECI[sk]===2)&&(!e||mm(e.i)<540||mm(e.i)>750)){FAILS.push(nome+' não pode ir para AF PISTA/AF CHECKIN: entrada fora de 09:00–12:30');}else{const key='dv.'+SECI[sk]+'.v',T=(ST.c[key]||'').split(' / ').filter(Boolean);if(!T.some(x=>nm2(tokName(x))===nome))T.push(nome+(SECI[sk]===0?' ('+winTxt(nome)+')':''));ST.c[key]=T.join(' / ');k++}}
   if(o.patio!==false){let i=0;const n=nrows('pt');while(i<n&&ST.c['pt.'+i+'.n'])i++;if(i>=n)ST.n.pt=n+1;
     ST.c['pt.'+i+'.n']=nome;if(o.e)ST.c['pt.'+i+'.e']=o.e;if(o.s)ST.c['pt.'+i+'.s']=o.s;k++}return k}
 function apply(ops){let k=0;(Array.isArray(ops)?ops:[]).forEach(o=>{try{
-  if(o.op==='set'&&typeof o.k==='string'){if(o.v===''||o.v==null)delete ST.c[o.k];else ST.c[o.k]=String(o.v);k++}
+  if(o.op==='set'&&typeof o.k==='string'){if(o.v===''||o.v==null)delete ST.c[o.k];else if(o.k==='dv.1.v'||o.k==='dv.2.v'){const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&isAux(e)&&mm(e.i)>=540&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ')}else ST.c[o.k]=String(o.v);k++}
   else if(o.op==='addrow'&&DEF[o.t]!=null){ST.n[o.t]=nrows(o.t)+1;k++}
   else if(o.op==='delrow'&&PFX[o.t]){delRow(o.t,+o.i);k++}
   else if(o.op==='addflight'&&o.f){const R=flights().filter(f=>f.v||f.s||f.d),f=Object.assign({},o.f);if(f.v&&!/^LA/i.test(f.v))f.v='LA'+f.v;
@@ -1154,7 +1750,7 @@ CHAVES DO QUADRO (valor = texto da célula; linhas começam em 0):
 - Pátio: pt.<i>.n (auxiliar) .e (entrada) .b (intervalo) .s (saída). Loja/LL/CGA: loja.<i>.n/.h, ll.<i>.n/.h, cga.<i>.n/.h (h = "07:00-15:00"). GAD: gad.<i>.n/.h. Aprendizes: ap.<i>.k/.c/.h/.x2.
 - Divisão de auxiliares: dv.0.v DESEMBARQUE (dois turnos com o horário COMPLETO do turno de cada auxiliar conforme a lista de pessoas de hoje; 1ª parte: auxiliar que ENTRA a partir das ${CFG.da} (antes disso nunca); 2ª parte: auxiliar que ENTRA entre ${CFG.db} e ${CFG.dc}; ex.: 'JOAO (11:30 - 17:30) / ERINALDO (16:00 - 22:00)'), dv.1.v AF PISTA, dv.2.v AF CHECKIN, dv.3.v ACOPLAGENS, dv.4.v AVSEC (vários nomes separados por " / ").
 - Guardiões: g210.L.<i>.n|e|b, g210.R.<i>.n|e|b (também g180 e g120): n agente, e entrada ("06:30-14:30"), b intervalo (hora que o responsável define).
-REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; quem está em Loja, LL e CGA nunca sobe para o embarque; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele); a partir dos voos com STD 13:00 os agentes 1 e 2 não se repetem entre voos; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
+REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; quem está em Loja, LL e CGA nunca sobe para o embarque; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; REGRA OBRIGATÓRIA: AF PISTA e AF CHECKIN só podem receber auxiliares com entrada entre 09:00 e 12:30 (inclusive); ACOPLAGENS pode receber também quem entra às 07:00; não coloque auxiliares com entrada antes de 09:00 ou depois de 12:30 em AF PISTA/AF CHECKIN; DESEMBARQUE e AVSEC permanecem com as regras atuais; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele; exige pelo menos 60 minutos entre a entrada do auxiliar e o STD, pois STD é a hora de saída; distribua todos os voos entre os auxiliares elegíveis com divisão justa, priorizando Gate iguais/próximos e horários próximos para manter o auxiliar perto dos seus voos; evite sobreposição em Gates distantes quando houver outro auxiliar elegível; para voos no mesmo conjunto de Gates próximos, o mesmo auxiliar pode atender mais de um voo; nos voos das 16:00 às 17:59, priorize auxiliares que entram entre 11:30 e 12:30, se elegíveis); a partir dos voos com STD 13:00 os agentes 1 e 2 não se repetem entre voos; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
 COMPORTAMENTO: o usuário pode pedir VÁRIAS alterações numa só mensagem (separadas por vírgula, 'e', ponto ou linhas): leia tudo, resolva cada item e devolva TODAS as ops juntas, na ordem certa; no reply liste item por item o que foi feito e o que não deu. Seja inteligente e proativa: se uma troca pedida criar um problema (ex.: repetir agente depois das 13h, deixar setor incompleto, escalar quem folga), já corrija na mesma resposta com ops extras e explique, ou proponha a melhor alternativa. Para contagens e perguntas sobre folgas, use as ESTATÍSTICAS acima, nunca estime. Se for só pergunta, responda completo e claro no "reply" e use ops=[]. Se pedirem para adicionar/colocar alguém (inclusive auxiliares), faça — escolha entre quem trabalha hoje e não está alocado, e se o usuário citar um nome específico use esse nome mesmo que esteja fora da lista (avise no reply se for de folga). Se pedirem melhorias ou revisão, audite o quadro inteiro, aplique as correções com ops e liste no reply o que mudou e o que não dá para resolver. Use nomes curtos em maiúsculas.
 ESTADO ATUAL (JSON, só células preenchidas): ${JSON.stringify(c)}
 NÚMERO DE LINHAS ATUAL: ${JSON.stringify(Object.assign({},DEF,ST.n))}
@@ -1245,12 +1841,12 @@ async function readPdfPages(f,prog){
   return P;
 }
 const grp=W=>{
-  // Nas escalas FAN, cada colaborador ocupa uma linha com cerca de 3,7 pt.
-  // A tolerância antiga (3,6) juntava linhas de funcionários diferentes.
-  // Os textos de uma mesma linha variam menos de 1 pt entre colunas.
-  const TOLERANCIA_LINHA=1.5;
-  const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];let cur=null,ly=null;
-  S.forEach(w=>{if(ly==null||Math.abs(w.y-ly)>TOLERANCIA_LINHA){cur=[];R.push(cur)}cur.push(w);ly=w.y});
+  // PDF.js pode devolver pequenas diferenças de coordenada entre células da mesma linha.
+  // Usamos a tolerância de 2,5 pt da versão anterior e comparamos com a primeira
+  // coordenada da linha para nunca juntar duas linhas por efeito de encadeamento.
+  const TOLERANCIA_LINHA=2.5;
+  const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];let cur=null,anchorY=null;
+  S.forEach(w=>{if(anchorY==null||Math.abs(w.y-anchorY)>TOLERANCIA_LINHA){cur=[];R.push(cur);anchorY=w.y}cur.push(w)});
   R.forEach(r=>r.sort((a,b)=>a.x0-b.x0));return R;
 };
 const CGS=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER','COLABORADORES','COLABORADOR','CARGO','CH','NOME','GUERRA','FUNCAO','FUNÇÃO']);
@@ -1318,71 +1914,67 @@ function parseEscalaPDF(P,out){
   let total=0,layoutAnterior=null;
   const TERMOS_CARGO=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER']);
   const IGNORAR_ALIAS=new Set(['FIXO','FICO','FOLGUISTA','LOJA']);
-  const RE_JORNADA=/^(?:\d{4}[-_]\d{4}|\d{2}:\d{2}[-_]\d{2}:\d{2})_BR$/i;
+  // Os PDFs FAN não usam sempre a mesma grafia: existem 0900-1700_BR,
+  // 0900_1700_BR, 11:00-1700_BR, 1200-2000 e jornadas sem o sufixo _BR.
+  const RE_JORNADA=/^(?:\d{3,4}[-_]\d{3,4}|\d{1,2}:\d{2}[-_](?:\d{3,4}|\d{1,2}:\d{2}))(?:_BR)?$/i;
+  const RE_JORNADA_FLEX=/^(?:\d{3,4}|\d{1,2}:\d{2})[-_](?:\d{3,4}|\d{1,2}:\d{2})(?:_BR)?$/i;
   const RE_NOME=/^[A-Z][A-Z.'-]*$/;
   const RE_DIA=/\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*/gi;
   P.forEach(W=>{
-    const R=grp(W);
-    const encontrado=encontrarCabecalhoDias(R);
-    let lay=encontrado||layoutAnterior;
-    if(!lay)return;
+    const R=grp(W),encontrado=encontrarCabecalhoDias(R);
+    let lay=encontrado||layoutAnterior;if(!lay)return;
     const cabecalho=R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>N(w.t)==='CARGO'))||[];
     const colabH=cabecalho.find(w=>N(w.t).includes('COLABORADOR'));
     const chH=cabecalho.find(w=>N(w.t)==='CH');
-    // O início da coluna COLABORADORES está ligeiramente à esquerda do texto do cabeçalho.
-    // A largura do dia (pitch) muda conforme o PDF foi exportado; usamos essa escala.
     if(encontrado){
       lay=Object.assign({},encontrado,{nameMin:colabH?colabH.x0-encontrado.pitch*2.2:encontrado.left-encontrado.pitch*2.2,
+        nameMax:encontrado.cols[0].x-encontrado.pitch*.70,
         chCenter:chH?(chH.x0+chH.x1)/2:null});
       layoutAnterior=lay;
     }
     const nameMin=lay.nameMin!=null?lay.nameMin:(colabH?colabH.x0-lay.pitch*2.2:lay.left-lay.pitch*2.2);
+    const nameMax=lay.nameMax!=null?lay.nameMax:lay.cols[0].x-lay.pitch*.70;
     const chCenter=lay.chCenter!=null?lay.chCenter:(chH?(chH.x0+chH.x1)/2:null);
     R.forEach(r=>{
       if(r===lay.row)return;
       const info=detectarFuncao(r);if(!info)return;
-      const jornada=r.filter(w=>RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
-      if(!jornada)return;
+      // Busca primeiro a jornada completa; se o PDF dividir ou variar a grafia,
+      // usa qualquer célula com padrão de horário antes da primeira coluna de dias.
+      const antesDosDias=r.filter(w=>w.x0>=nameMin&&w.x0<lay.left+lay.pitch*.35);
+      let jornada=antesDosDias.filter(w=>RE_JORNADA_FLEX.test(String(w.t||'').trim())||RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
+      if(!jornada)jornada=antesDosDias.filter(w=>/^\d{1,2}:?\d{2}[-_]\d{2,4}(?:_BR)?$/i.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
+      const limiteNome=jornada?jornada.x0-.2:nameMax;
       const bpW=r.find(w=>/^\d{6,9}$/.test(String(w.t||'').trim()));
       const bp=bpW?String(bpW.t).trim():'';
       const chList=r.filter(w=>/^(120|180|210)$/.test(String(w.t||'').trim()));
       let ch=210;
-      if(chList.length){
-        const pick=chCenter==null?chList[0]:chList.reduce((a,b)=>
-          Math.abs((a.x0+a.x1)/2-chCenter)<Math.abs((b.x0+b.x1)/2-chCenter)?a:b);
-        ch=+pick.t;
-      }
-      // BUG CORRIGIDO: o nome não fica antes da função. Ele está na coluna COLABORADORES,
-      // depois de CARGO/NOME DE GUERRA e antes da coluna OBS/jornada.
+      if(chList.length){const pick=chCenter==null?chList[0]:chList.reduce((a,b)=>Math.abs((a.x0+a.x1)/2-chCenter)<Math.abs((b.x0+b.x1)/2-chCenter)?a:b);ch=+pick.t}
+      // O nome é a coluna COLABORADORES, entre o cabeçalho e a jornada/OBS.
+      // Quando a jornada não vem no PDF, o limite é inferido pelo início da malha diária.
       const nameTokens=r.filter(w=>{
-        const token=N(w.t),x0=Number(w.x0),x1=Number(w.x1);
-        return x0>=nameMin&&x0<jornada.x0-0.2&&RE_NOME.test(token)&&
-          !CGS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+        const token=N(w.t),x0=Number(w.x0);
+        return x0>=nameMin&&x0<limiteNome&&RE_NOME.test(token)&&!CGS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
       }).sort((a,b)=>a.x0-b.x0);
       const name=nameTokens.map(w=>String(w.t).trim()).join(' ').replace(/\s+/g,' ').trim();
       if(!name||name.length<3)return;
       const cargoEnd=Math.max(0,...r.filter(w=>TERMOS_CARGO.has(N(w.t))).map(w=>Number(w.x1)||0));
       const aliases=r.filter(w=>{
         const token=N(w.t),center=(Number(w.x0)+Number(w.x1))/2;
-        return center>cargoEnd+0.5&&center<nameMin&&RE_NOME.test(token)&&
-          !CGS.has(token)&&!IGNORAR_ALIAS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+        return center>cargoEnd+.5&&center<nameMin&&RE_NOME.test(token)&&!CGS.has(token)&&!IGNORAR_ALIAS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
       }).sort((a,b)=>a.x0-b.x0);
       const guerra=aliases.map(w=>String(w.t).trim()).join(' ').trim();
-      const allText=r.map(w=>N(w.t)).join(' ');
-      const aux=/\bAUXILIAR\b|\bAUX\b/.test(allText);
+      const allText=r.map(w=>N(w.t)).join(' '),aux=/\bAUXILIAR\b|\bAUX\b/.test(allText);
       const days={};for(let d=1;d<=31;d++)days[d]='';
       r.forEach(w=>{
-        const cx=(w.x0+w.x1)/2;
-        if(cx<lay.left||cx>lay.right)return;
+        const cx=(w.x0+w.x1)/2;if(cx<lay.left||cx>lay.right)return;
         const raw=String(w.t||'').trim();if(!raw)return;
         const matches=[];RE_DIA.lastIndex=0;let m;
         while((m=RE_DIA.exec(raw)))matches.push({v:m[0].toUpperCase(),pos:m.index+m[0].length/2});
-        if(!matches.length){const v=textoFolga(raw);if(v)matches.push({v,pos:raw.length/2});}
+        if(!matches.length){const v=textoFolga(raw);if(v)matches.push({v,pos:raw.length/2})}
         matches.forEach(mt=>{
           const pos=w.x0+(mt.pos/Math.max(raw.length,1))*(w.x1-w.x0);
-          let col=lay.cols[0],dist=Infinity;
-          lay.cols.forEach(c=>{const d=Math.abs(c.x-pos);if(d<dist){dist=d;col=c}});
-          if(dist<=lay.pitch*0.8)days[col.day]=mt.v;
+          let col=lay.cols[0],dist=Infinity;lay.cols.forEach(c=>{const d=Math.abs(c.x-pos);if(d<dist){dist=d;col=c}});
+          if(dist<=lay.pitch*.8)days[col.day]=mt.v;
         });
       });
       if(!contarDiasPreenchidos(days))return;
@@ -1392,9 +1984,41 @@ function parseEscalaPDF(P,out){
   });
   return total;
 }
-function parseMalhaPDF(P,M){let n=0;
-  P.forEach(W=>grp(W).forEach(r=>{const m=r.map(w=>w.t).join(' ').match(/^\s*(\S+)\s+(\d\d)\/(\d\d)\/(\d\d)\s+(\S+)\s+FOR\s+(\d+)\s+(\S+)\s+(\d\d:\d\d)\s+(\d\d:\d\d)/);
-    if(m){const iso='20'+m[4]+'-'+m[3]+'-'+m[2];(M[iso]=M[iso]||[]).push([m[6],m[7],m[8],m[5]]);n++}}));return n}
+function parseMalhaPDF(P,M){
+  let total=0;
+  const dateRe=/^(\d{2})\/(\d{2})\/(\d{2,4})$/;
+  const isAcft=s=>/^[A-Z0-9]{2,4}$/i.test(String(s||''));
+  const isFlight=s=>/^\d{3,4}$/.test(String(s||''));
+  const isTime=s=>/^\d{2}:\d{2}$/.test(String(s||''));
+  const add=(date,acft,origem,voo,destino,std)=>{
+    const m=String(date||'').match(dateRe);if(!m)return false;
+    const dd=+m[1],mm=+m[2],yy=m[3].length===2?2000+Number(m[3]):Number(m[3]);
+    const check=new Date(Date.UTC(yy,mm-1,dd));
+    if(check.getUTCFullYear()!==yy||check.getUTCMonth()!==mm-1||check.getUTCDate()!==dd)return false;
+    if(String(origem||'').toUpperCase()!=='FOR'||!isAcft(acft)||!isFlight(voo)||!/^[A-Z]{3}$/i.test(String(destino||''))||!isTime(std))return false;
+    const iso=String(yy).padStart(4,'0')+'-'+String(mm).padStart(2,'0')+'-'+String(dd).padStart(2,'0');
+    const row=[String(voo),String(destino).toUpperCase(),String(std),String(acft).toUpperCase()];
+    const list=M[iso]||(M[iso]=[]),sig=row.join('|');
+    if(!list.some(v=>Array.isArray(v)&&v.join('|')===sig)){list.push(row);total++}
+    return true;
+  };
+  P.forEach(W=>grp(W).forEach(r=>{
+    const a=r.map(w=>String(w.t||'').trim()).filter(Boolean);
+    // Layout da malha: DATA, ACFT, ORIGEM, VOO, DESTINO, STD, STA, TURNO.
+    // Não exigimos DIA/TER no início: alguns PDFs não os preservam como primeira célula.
+    for(let i=0;i<a.length;i++){
+      const dm=a[i].match(/\d{2}\/\d{2}\/\d{2,4}/);if(!dm)continue;
+      const date=dm[0],j=i+(a[i]===date?1:1);
+      if(isAcft(a[j])&&String(a[j+1]||'').toUpperCase()==='FOR'&&isFlight(a[j+2])&&/^[A-Z]{3}$/i.test(a[j+3]||'')&&isTime(a[j+4])){
+        add(date,a[j],a[j+1],a[j+2],a[j+3],a[j+4]);
+      }
+    }
+    // Fallback para itens do PDF.js que chegam concatenados numa única string.
+    const linha=a.join(' '),re=/(\d{2}\/\d{2}\/\d{2,4})\s+([A-Z0-9]{2,4})\s+FOR\s+(\d{3,4})\s+([A-Z]{3})\s+(\d{2}:\d{2})/gi;
+    let m;while((m=re.exec(linha)))add(m[1],m[2],'FOR',m[3],m[4],m[5]);
+  }));
+  return total;
+}
 async function readAny(f,prog){const ext=(f.name.split('.').pop()||'').toLowerCase();
   if(ext==='pdf'||f.type==='application/pdf')return{pdf:await readPdfPages(f,prog)};
   return{sheets:await sheets(f)}}
@@ -1500,17 +2124,52 @@ $('#fesc').onchange=async e=>{
   e.target.value='';
 };
 $('#emon').addEventListener('change',()=>{const v=$('#emon').value;if(PEND&&v){setEsc(v,PEND);PEND=null;$('#emonw').hidden=true;$('#emon').value=''}});
-$('#fmal').onchange=async e=>{const fs=[...e.target.files];if(!fs.length)return;const M={};
-  try{for(const f of fs){$('#st').textContent='Lendo '+f.name+'…';
-      const r=await readAny(f,(n,t)=>{$('#st').textContent='Lendo malha — página '+n+' de '+t+'…'});
-      if(r.pdf)parseMalhaPDF(r.pdf,M);else r.sheets.forEach(rows=>{const o=parseMalha(rows);if(o)for(const k in o)M[k]=(M[k]||[]).concat(o[k])})}
-    const ks=Object.keys(M).sort();if(!ks.length)throw new Error('Não encontrei voos nesse arquivo. A malha precisa ter DATA, ORIGEM, VOO, DESTINO, STD e ACFT.');
-    for(const k in M)M[k].sort((a,b)=>a[2].localeCompare(b[2]));
-    MALHA=Object.assign({},MALHA,M);ls.set('malha3',MALHA);cardInfo();render();
-    const comp=ks.filter(malhaCheio);
-    $('#st').textContent='✅ Malha carregada: '+ks.reduce((s,k)=>s+M[k].length,0)+' saídas; '+comp.length+' dia(s) completo(s)'+(comp.length?' ('+dataBR(comp[0])+' a '+dataBR(comp[comp.length-1])+')':'')+'.'
+$('#fmal').onchange=async e=>{
+  const fs=[...e.target.files];if(!fs.length)return;
+  const importados={},importadosPlanilha={},pdfsPendentes=[],falhas=[];
+  try{
+    // Primeiro lemos todos os arquivos. Assim, planilhas escolhidas junto com PDFs
+    // entram na base preservada e não desaparecem quando um PDF for removido depois.
+    for(const f of fs){
+      $('#st').textContent='Lendo malha: '+f.name+'…';
+      const r=await readAny(f,(n,t)=>{$('#st').textContent='Lendo '+f.name+' — página '+n+' de '+t+'…'});
+      const porArquivo={};
+      if(r.pdf)parseMalhaPDF(r.pdf,porArquivo);
+      else r.sheets.forEach(rows=>{const o=parseMalha(rows);if(o)Object.entries(o).forEach(([k,v])=>{porArquivo[k]=(porArquivo[k]||[]).concat(v)})});
+      const ks=Object.keys(porArquivo);
+      if(!ks.length){falhas.push(f.name);continue}
+      Object.entries(porArquivo).forEach(([k,v])=>{importados[k]=(importados[k]||[]).concat(v)});
+      if(ehArquivoPdf(f))pdfsPendentes.push({file:f,dias:porArquivo});
+      else Object.entries(porArquivo).forEach(([k,v])=>{importadosPlanilha[k]=(importadosPlanilha[k]||[]).concat(v)});
+    }
+    const ks=Object.keys(importados).sort();
+    if(!ks.length)throw new Error('Não encontrei voos nos arquivos. O leitor procura DATA, ACFT, ORIGEM FOR, VOO, DESTINO e STD. Confira se os PDFs têm texto selecionável e se pertencem à malha de partidas.');
+
+    const jaAnexados=await listarAnexosMalhaPdf();
+    const novosPdf=pdfsPendentes.filter(({file})=>!jaAnexados.some(x=>x.name===file.name&&x.size===file.size&&x.lastModified===(file.lastModified||0)));
+    if(novosPdf.length){
+      let base;try{base=JSON.parse(localStorage.getItem(MALHA_PDF_BASE_KEY)||'null')}catch(err){base=null}
+      if(!base)base=cloudClone(MALHA||{});
+      // Registros que vieram de Excel/CSV são incorporados à base não removível.
+      if(Object.keys(importadosPlanilha).length)base=juntarMalhas(base,importadosPlanilha);
+      try{localStorage.setItem(MALHA_PDF_BASE_KEY,JSON.stringify(base))}
+      catch(err){throw new Error('Não consegui guardar a base anterior da malha. Libere espaço no navegador antes de anexar o PDF.')}
+    }else if(pdfsPendentes.length&&jaAnexados.length&&Object.keys(importadosPlanilha).length){
+      let base={};try{base=JSON.parse(localStorage.getItem(MALHA_PDF_BASE_KEY)||'{}')}catch(err){}
+      try{localStorage.setItem(MALHA_PDF_BASE_KEY,JSON.stringify(juntarMalhas(base,importadosPlanilha)))}
+      catch(err){throw new Error('Não consegui atualizar a base da malha no navegador.')}
+    }
+    for(const pack of pdfsPendentes){
+      try{await salvarAnexoMalhaPdf(pack.file,pack.dias)}
+      catch(err){falhas.push(pack.file.name+' (voos lidos, mas PDF não guardado: '+err.message+')')}
+    }
+    MALHA=juntarMalhas(MALHA,importados);ls.set('malha3',MALHA);cardInfo();render();await renderAnexosMalhaPdf();
+    const total=ks.reduce((sum,k)=>sum+importados[k].length,0);
+    $('#st').textContent='✅ Malha importada: '+total+' voos em '+ks.length+' dia(s), de '+dataBR(ks[0])+' a '+dataBR(ks[ks.length-1])+'.'+(falhas.length?' Não importados/sem anexo: '+falhas.join('; ')+'.':'');
+    if(cloudReady)await cloudSaveMalhas(MALHA);
   }catch(x){$('#st').textContent='⚠ '+((x&&x.message)||'Não consegui ler a malha.')}
-  e.target.value=''};
+  finally{e.target.value='';await renderAnexosMalhaPdf()}
+};
 /* ===== filtros de horário editáveis ===== */
 $('#ftrim').checked=CFG.trim!==false;$('#fsla1').value=CFG.sla1;$('#fsla2').value=CFG.sla2;$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;{const l=document.querySelector('#top .lg');if(l)l.innerHTML='<img src="'+LOGOSRC+'" alt="">';const av=document.querySelector('#chh .av');if(av)av.innerHTML='<img src="'+LOGOSRC+'" alt="">'}$('#dfrom').value=CFG.da;$('#dfrom2').value=CFG.db;$('#dto2').value=CFG.dc;$('#efrom').value=CFG.ei;$('#eto').value=CFG.ef;$('#vfrom').value=CFG.vi;$('#vto').value=CFG.vf;
 ['efrom','eto','vfrom','vto'].forEach(id=>$('#'+id).addEventListener('change',()=>{
@@ -1578,13 +2237,8 @@ async function buildPdf(){
   const d=$('#date').value.split('-').reverse().join('/');
   pg.drawText('Data: '+d,{x:PW-M-90,y:PH-M-8,size:11,font:FB,color:rgb(1,1,1)});
   const agora=new Date(),hh=String(agora.getHours()).padStart(2,'0')+':'+String(agora.getMinutes()).padStart(2,'0');
-  const gold=rgb(0.98,0.75,0.2),t1='Desenvolvido por',t2='SAMUEL MOREIRA',s1=12,s2=22,w1=F.widthOfTextAtSize(t1,s1),w2=FB.widthOfTextAtSize(t2,s2),bw=w1+w2+54,bh=40,bx=(PW-bw)/2,by=M+18;
-  pg.drawLine({start:{x:M,y:by+bh/2},end:{x:bx-16,y:by+bh/2},thickness:1.2,color:gold,opacity:0.7});
-  pg.drawLine({start:{x:bx+bw+16,y:by+bh/2},end:{x:PW-M,y:by+bh/2},thickness:1.2,color:gold,opacity:0.7});
-  pg.drawRectangle({x:bx,y:by,width:bw,height:bh,color:rgb(0.04,0.09,0.25),borderColor:gold,borderWidth:1.8});
-  pg.drawRectangle({x:bx+4,y:by+4,width:bw-8,height:bh-8,borderColor:gold,borderWidth:0.5,opacity:0,borderOpacity:0.55});
-  pg.drawText(t1,{x:bx+20,y:by+bh/2-s1*0.33,size:s1,font:F,color:rgb(0.82,0.89,1)});
-  pg.drawText(t2,{x:bx+20+w1+14,y:by+bh/2-s2*0.33,size:s2,font:FB,color:gold});
+  const credito='Desenvolvido por SAMUEL MOREIRA',creditoSize=9,creditoW=F.widthOfTextAtSize(credito,creditoSize);
+  pg.drawText(credito,{x:(PW-creditoW)/2,y:M+18,size:creditoSize,font:F,color:rgb(0.48,0.54,0.66)});
   const rod='Escala Operacional BASE FOR · gerado em '+agora.toLocaleDateString('pt-BR')+' '+hh,rw=F.widthOfTextAtSize(rod,8);
   pg.drawText(rod,{x:(PW-rw)/2,y:M-2,size:8,font:F,color:rgb(0.6,0.68,0.9)});
   return await pdf.save()}
@@ -1629,5 +2283,7 @@ function autoFix(){
 const t0=new Date();$('#date').value=t0.getFullYear()+'-'+String(t0.getMonth()+1).padStart(2,'0')+'-'+String(t0.getDate()).padStart(2,'0');
 load();
 renderAnexosPdf();
+renderAnexosMalhaPdf();
+cloudStartAuth();
 </script>
 </body></html>
