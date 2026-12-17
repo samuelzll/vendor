@@ -14,10 +14,10 @@ body{margin:0;background:var(--n);color:#fff;font:10px/1.2 Arial,Helvetica,sans-
 .bar label{display:flex;gap:6px;align-items:center}
 .mut{opacity:.75}
 .w{overflow-x:auto;padding:6px 10px}
-#b{min-width:1440px}
+#b{min-width:1504px}
 .ttl{display:flex;align-items:center;justify-content:center;margin-bottom:6px;padding:6px 0}
 .ttl h1{flex:1;text-align:center;font-size:24px;margin:0;letter-spacing:.03em}
-.cols{display:grid;grid-template-columns:270px 438px 430px 324px;gap:6px;align-items:start}
+.cols{display:grid;grid-template-columns:270px 438px 454px 324px;gap:6px;align-items:start}
 h3{margin:6px 0 0;background:var(--nd);border:1px solid #000;text-align:center;font-size:10px;padding:3px}
 h3.t{background:var(--tl)}
 table{border-collapse:collapse;width:100%;table-layout:fixed;background:#fff;color:#000}
@@ -146,7 +146,7 @@ html.chat-open,html.chat-open body{overflow:hidden}
 .lgo{width:64px;height:64px;border-radius:14px;object-fit:cover;box-shadow:0 4px 16px #000a,0 0 0 1px #f0b42988}
 #chh .av img{width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .sla{font-size:11px;color:#bfe2ff;margin:2px 0 6px}
-@media print{#chat{display:none}.bar,.noprint,#top,#tabs{display:none!important}.cols>div{display:block!important}#b{min-width:1440px!important}@page{size:A3 landscape;margin:5mm}.w{padding:0}body{zoom:.72}}
+@media print{#chat{display:none}.bar,.noprint,#top,#tabs{display:none!important}.cols>div{display:block!important}#b{min-width:1480px!important}@page{size:A3 landscape;margin:5mm}.w{padding:0}body{zoom:.72}}
 
 /* ===== biblioteca de PDFs anexados ===== */
 .pdf-attachments{margin-top:10px;padding:10px;border:1px solid #ffffff2b;border-radius:12px;background:#00000018}
@@ -239,6 +239,7 @@ html.chat-open,html.chat-open body{overflow:hidden}
 <div class="frow"><span>Agente que vai do check-in para um voo: encerrar o check-in na hora do SLA</span><input type="checkbox" id="ftrim" checked style="width:30px;height:30px"></div>
 <div class="frow"><span>Não podem ir para o embarque (nomes separados por vírgula)</span><input type="text" id="fnoemb" value="LEITE, CRISTAL" style="width:100%"></div>
 <div class="frow"><span>CONECTIVIDADE (Touch Points) é sempre</span><input type="text" id="fconect" value="LUCAS" style="width:150px"></div>
+<div class="frow"><span>PDI (nomes autorizados, separados por vírgula)</span><input type="text" id="fpdi" placeholder="Ex.: ANA, PH, LUCAS" style="width:100%"></div>
 <p class="hint">Vale para qualquer turno. Os voos atualizam na hora; ao mudar os funcionários, toque em Lançar escala operacional.</p>
 <div class="btnrow"><button id="undo2">↩ Desfazer</button><button id="rst">Restaurar dados</button><button id="pdfb">⬇ Baixar PDF</button><button id="print">🖨 Imprimir</button></div></section>
 </div>
@@ -459,6 +460,23 @@ function cloudSaveEscalas(obj){
   const tarefas=Object.entries(obj||{}).map(([mes,dados])=>fbDb.collection('escalas').doc(mes).set({dados,atualizadoEm:firebase.firestore.FieldValue.serverTimestamp()},{merge:true}));
   return Promise.all(tarefas);
 }
+const ESCALA_PENDENTE_NUVEM_KEY='esc3_pending_cloud';
+function persistirEscalaImportadaNuvem(mes,dados){
+  const pendentes=ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{};
+  pendentes[mes]=cloudClone(dados);
+  ls.set(ESCALA_PENDENTE_NUVEM_KEY,pendentes);
+  if(!cloudReady||cloudApplying||!fbDb)return;
+  cloudSaveEscalas({[mes]:dados}).then(()=>{
+    const atuais=ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{};
+    if(cloudJson(atuais[mes])===cloudJson(dados))delete atuais[mes];
+    ls.set(ESCALA_PENDENTE_NUVEM_KEY,atuais);
+    const st=$('#st');
+    if(st&&st.textContent.startsWith('✅ Escala de '))st.textContent+=' · sincronizada com o Firebase';
+  }).catch(err=>{
+    const st=$('#st');
+    if(st)st.textContent+=' ⚠ A escala está salva neste navegador, mas a sincronização com o Firebase falhou; a nova versão ficará pendente e será reenviada na próxima conexão. '+(err&&err.message?err.message:'');
+  });
+}
 async function cloudSaveMalhas(obj){
   const col=fbDb.collection('malhas'),grupos=cloudMonths(obj),atuais=await col.get(),tarefas=[];
   // Substitui o documento mensal por inteiro. Com merge:true, dias removidos
@@ -527,7 +545,7 @@ const _lsSetOriginal=ls.set.bind(ls);
 ls.set=(k,v)=>{_lsSetOriginal(k,v);cloudQueueStorage(k,v)};
 function cloudSetConfigFields(){
   if(typeof CFG==='undefined')return;
-  const fields={ftrim:CFG.trim!==false,fsla1:CFG.sla1,fsla2:CFG.sla2,fnoemb:CFG.noemb,fconect:CFG.conect,dfrom:CFG.da,dfrom2:CFG.db,dto2:CFG.dc,efrom:CFG.ei,eto:CFG.ef,vfrom:CFG.vi,vto:CFG.vf};
+  const fields={ftrim:CFG.trim!==false,fsla1:CFG.sla1,fsla2:CFG.sla2,fnoemb:CFG.noemb,fconect:CFG.conect,fpdi:CFG.pdi||'',dfrom:CFG.da,dfrom2:CFG.db,dto2:CFG.dc,efrom:CFG.ei,eto:CFG.ef,vfrom:CFG.vi,vto:CFG.vf};
   Object.entries(fields).forEach(([id,value])=>{const el=$('#'+id);if(!el)return;if(el.type==='checkbox')el.checked=!!value;else if(value!=null)el.value=value});
 }
 function cloudBuildBoard(snapshot){const out={c:{},n:{},hl:{}};snapshot.forEach(doc=>{const d=doc.data();if(out[d.area]&&d.chave!=null)out[d.area][d.chave]=d.valor});return out}
@@ -547,6 +565,9 @@ function cloudWatchBoard(date){
 function cloudStopListeners(){[cloudUnsubEsc,cloudUnsubMalha,cloudUnsubCfg,cloudUnsubBoard].forEach(fn=>{try{fn&&fn()}catch(e){}});cloudUnsubEsc=cloudUnsubMalha=cloudUnsubCfg=cloudUnsubBoard=null;cloudBoardDate=null}
 function cloudApplyEscalas(snapshot){
   const data={};snapshot.forEach(doc=>{const v=doc.data();if(Array.isArray(v.dados))data[doc.id]=v.dados});
+  // Importação recente ainda pendente sempre vence uma cópia remota antiga.
+  const pendentes=ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{};
+  Object.entries(pendentes).forEach(([mes,dados])=>{if(Array.isArray(dados))data[mes]=dados});
   if(!Object.keys(data).length)return;
   cloudApplying=true;EMPS=data;cloudLocalRaw('emps3',data);selEmp();cardInfo();render();cloudApplying=false;
 }
@@ -568,6 +589,16 @@ async function cloudReadAndHydrate(){
   const [escSnap,malSnap,cfgDoc,quadSnap,metaDoc]=await Promise.all([
     fbDb.collection('escalas').get(),fbDb.collection('malhas').get(),fbDb.collection('configuracoes').doc('geral').get(),fbDb.collection('quadros').get(),fbDb.collection('meta').doc('status').get()
   ]);
+  // Reenvia primeiro as escalas recentemente importadas neste navegador.
+  const pendentesNuvem=ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{};
+  if(Object.keys(pendentesNuvem).length){
+    try{
+      await cloudSaveEscalas(pendentesNuvem);
+      ls.set(ESCALA_PENDENTE_NUVEM_KEY,{});
+    }catch(err){
+      cloudInfo('⚠ Há uma escala nova aguardando sincronização; mantendo a versão importada neste navegador.',true);
+    }
+  }
   const hasRemote=escSnap.size>0||malSnap.size>0||cfgDoc.exists||quadSnap.size>0||metaDoc.exists;
   if(!hasRemote){
     const localEmp=ls.get('emps3'),localMalha=ls.get('malha3'),localCfg=ls.get('cfg3');
@@ -594,7 +625,13 @@ async function cloudReadAndHydrate(){
     }
   }
   const [escalasNow,malhasNow,cfgNow]=await Promise.all([fbDb.collection('escalas').get(),fbDb.collection('malhas').get(),fbDb.collection('configuracoes').doc('geral').get()]);
-  if(escalasNow.size){const data={};escalasNow.forEach(doc=>{const v=doc.data();if(Array.isArray(v.dados))data[doc.id]=v.dados});if(Object.keys(data).length){EMPS=data;cloudLocalRaw('emps3',data)}}
+  if(escalasNow.size||Object.keys(ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{}).length){
+    const data={};
+    escalasNow.forEach(doc=>{const v=doc.data();if(Array.isArray(v.dados))data[doc.id]=v.dados});
+    const pendentes=ls.get(ESCALA_PENDENTE_NUVEM_KEY)||{};
+    Object.entries(pendentes).forEach(([mes,dados])=>{if(Array.isArray(dados))data[mes]=dados});
+    if(Object.keys(data).length){EMPS=data;cloudLocalRaw('emps3',data)}
+  }
   {const data={};malhasNow.forEach(doc=>Object.assign(data,cloudDecodeMalhaDays(doc.data().dias||{})));MALHA=data;cloudLocalRaw('malha3',data)}
   if(cfgNow.exists&&cfgNow.data().dados){CFG=Object.assign({},CFG0,cfgNow.data().dados);cloudLocalRaw('cfg3',CFG);cloudSetConfigFields()}
   selEmp();cardInfo();
@@ -1053,19 +1090,34 @@ function parse(rows){
     return{name:String(r[ix('COLABORADORES')]).trim(),guerra:ix('NOME DE GUERRA')<0?'':String(r[ix('NOME DE GUERRA')]||'').trim().toUpperCase(),func:N(r[ix('FUNCAO')]),ch:+r[ix('CH')]||210,cargo:N(r[ix('CARGO')]),days};});
 }
 function work(){
-  const dn=day(),W=[];
-  EMP.forEach(e=>{const t=norm(e.days[dn]);if(inWin(t))W.push(Object.assign({},e,{i:t,f:addH(t,e.ch)}))});
+  const dn=day(),W=[],funcoesOperacionais=new Set(['FOR_CHECKIN','FOR_EMBARQUE','FOR_LL','FOR_LOJA','FOR_HCC']);
+  EMP.forEach(e=>{if(!funcoesOperacionais.has(String(e.func||'').toUpperCase()))return;const t=norm(e.days[dn]);if(inWin(t))W.push(Object.assign({},e,{i:t,f:addH(t,e.ch)}))});
   const cnt={};W.forEach(e=>{e.sn=e.guerra||e.name.split(' ')[0];cnt[e.sn]=(cnt[e.sn]||0)+1});
   W.forEach(e=>{if(cnt[e.sn]>1&&!e.guerra)e.sn+=' '+((e.name.split(' ')[1]||'')[0]||'')+'.'});
   const c2={};W.forEach(e=>{c2[e.sn]=(c2[e.sn]||0)+1});
   W.forEach(e=>{if(c2[e.sn]>1&&!e.guerra)e.sn=e.name.split(' ').slice(0,2).join(' ')});
   return W.sort((a,b)=>a.i.localeCompare(b.i)||a.sn.localeCompare(b.sn));
 }
+function diasCobertosEscala(lista){
+  const dias=new Set();
+  (lista||[]).forEach(e=>Object.entries(e.days||{}).forEach(([d,v])=>{if(String(v||'').trim()&&Number(d)>=1&&Number(d)<=31)dias.add(Number(d))}));
+  return [...dias].sort((a,b)=>a-b);
+}
 function launch(vo){try{launch0(vo===1)}catch(e){$('#st').textContent='Erro ao lançar a escala: '+((e&&e.message)||e)}}
 function launch0(vo){
+  const falhaMes=ls.get('esc3_pdf_import_failed_month');
+  if(falhaMes===curMonth()){
+    $('#st').textContent='⚠ Não lancei a escala: a última tentativa de leitura do PDF de folgas não foi validada. A escala anterior foi preservada, mas está bloqueada para evitar que pessoas antigas sejam lançadas. Reimporte um PDF válido do mês '+mesTxt(curMonth())+'.';
+    return;
+  }
+  const diasPDF=diasCobertosEscala(EMP);
+  if(diasPDF.length&&!diasPDF.includes(+day())){
+    $('#st').textContent='⚠ Não lancei a escala de pessoas: o PDF carregado contém dados somente dos dias '+diasPDF[0]+' a '+diasPDF[diasPDF.length-1]+' de '+mesTxt(curMonth())+'. O dia '+day()+' não está coberto por esse arquivo. Importe a escala que contém essa data; os dados antigos não serão usados.';
+    return;
+  }
   const fl=faltas();
   if(fl.length===2){$('#st').textContent='⚠ Não lancei: faltam '+fl.join(' e ')+'. Envie os arquivos em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.';return}
-  const W=work();
+  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
   if(escOk()&&!W.length){$('#st').textContent='Nenhum colaborador com horário (entrada '+CFG.ei+' a '+CFG.ef+') no dia '+day()+'. Confira a data e os horários do painel ⚙.';return}
   if(!vo)UN.push(JSON.stringify(ST));
   const c={},n={},P=e=>e.i+'-'+e.f,isA=e=>/AUXILIAR/.test(e.cargo),rt=L=>{const k=L.length?(day()*5)%L.length:0;return L.slice(k).concat(L.slice(0,k))};
@@ -1080,24 +1132,26 @@ function launch0(vo){
     n['g'+g]=Math.max(DEF['g'+g],h)});
   const FX=fixoConect(),CK=W.filter(e=>e.func==='FOR_CHECKIN'&&!isA(e)&&!(FX&&nm2(e.sn)===FX.nome)),H=e=>+e.i.slice(0,2);
   const S=(id,R,a)=>Array.from({length:R},(_,r)=>[id,r,a]);
-  const dA=S('dom',DOM.length,0),dB=S('dom',DOM.length,1),tp=S('tp',TP.length,0).filter(x=>x[1]!==TP.indexOf('CONECTIVIDADE')),inn=S('in',IN.length,0);
+  const dA=S('dom',DOM.length,0),dB=S('dom',DOM.length,1),tp=S('tp',TP.length,0).filter(x=>x[1]!==0&&x[1]!==TP.indexOf('CONECTIVIDADE')),inn=S('in',IN.length,0);
   const pl=(L,sl,ov)=>L.forEach(e=>{const s=sl.shift()||(ov&&ov.shift());if(s){const p=s[0]+'.'+s[1]+'.'+s[2];c[p+'n']=e.sn;c[p+'i']=e.i;c[p+'f']=e.f}});
   pl(rt(CK.filter(e=>H(e)>=5&&H(e)<11)),dA,tp);
   pl(rt(CK.filter(e=>H(e)>=11&&H(e)<19)),dB,tp);
   pl(CK.filter(e=>H(e)<5||H(e)>=19),inn);
+  const PDI=fixoPdi();if(PDI){const r=0;c['tp.'+r+'.0n']=PDI.nome;c['tp.'+r+'.0i']=PDI.t;c['tp.'+r+'.0f']=addH(PDI.t,PDI.e.ch)}
   const AC={'321':'A321','328':'A320','32S':'A320','31R':'A320','78N':'B738'};
-  const VS=(malhaOk()?MALHA[$('#date').value]:[]).filter(v=>v[2]>=CFG.vi&&v[2]<=CFG.vf&&v[0]!=='4691'&&v[0]!=='3739');
+  let VS=(malhaOk()?MALHA[$('#date').value]:[]).filter(v=>v[2]>=CFG.vi&&v[2]<=CFG.vf&&v[0]!=='4691'&&v[0]!=='3739'&&!voosRemovidos().has(String(v[0]).replace(/\D/g,'')));
+  const manuais=new Set(voosManuaisRegistrados());if(vo&&manuais.size){const atuais=flights();atuais.forEach(f=>{const num=String(f.v||'').replace(/\D/g,'');if(num&&manuais.has(num)&&!VS.some(v=>String(v[0]).replace(/\D/g,'')===num)&&f.s)VS.push([num,f.d,f.s,f.a])});VS.sort((a,b)=>a[2].localeCompare(b[2]))}
   VS.forEach((v,i)=>{c[`vo.${i}.v`]='LA'+v[0];c[`vo.${i}.d`]=v[1];c[`vo.${i}.s`]=v[2];c[`vo.${i}.a`]=AC[v[3]]||v[3]});
   n.vo=Math.max(DEF.vo,VS.length);window._nv=VS.length;
   FXM='';{const r=TP.indexOf('CONECTIVIDADE');
     if(FX&&FX.t){c['tp.'+r+'.0n']=FX.nome;c['tp.'+r+'.0i']=FX.t;c['tp.'+r+'.0f']=addH(FX.t,FX.e.ch)}
     else if(FX)FXM=' ⚠ '+FX.nome+' (CONECTIVIDADE) está de folga/ausente'+(FX.off?' ('+FX.off+')':'')+': ficou em branco.';
-    else if(CFG.conect&&escOk())FXM=' ⚠ Não achei "'+CFG.conect+'" na escala para CONECTIVIDADE.'}
+    else if(CFG.conect&&escOk())FXM=' ⚠ Não achei "'+CFG.conect+'" na escala para CONECTIVIDADE.';const PDI=fixoPdi();if(!String(CFG.pdi||'').trim())FXM+=' ⚠ Configure os nomes autorizados para PDI no painel Arquivos e horários.';else if(!PDI)FXM+=' ⚠ Nenhum dos nomes autorizados para PDI está trabalhando nesta data.'}
   const M=t=>+t.slice(0,2)*60+ +t.slice(3,5),DU=e=>e.ch>=210?480:e.ch>=180?360:240,cov=(e,s)=>M(e.i)<=s&&s<=M(e.i)+DU(e);
   const AUXW=W.filter(isA),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isA(e)&&!isNoEmb(e));
   const f3=new Set(),DN=day(),SEC=[[0,2],[1,1],[2,1],[3,2],[4,2]],cn={},la={},WIN=[e=>mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db),e=>mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)];
   const plan=(d,L)=>{const used=new Set(),res={};
-    SEC.map((s,i)=>SEC[(i+d)%5]).forEach(s=>{res[s[0]]=[];for(let j=0;j<s[1];j++){const k=s[0];let P0=L.filter(e=>!used.has(e.name));if(k===0)P0=P0.filter(WIN[j]);if(k===1||k===2)P0=P0.filter(e=>mm(e.i)>=540&&mm(e.i)<=750);const o=P0.sort((a,b)=>(cn[a.name+'|'+k]||0)-(cn[b.name+'|'+k]||0)||(la[a.name+'|'+k]||0)-(la[b.name+'|'+k]||0)||a.name.localeCompare(b.name))[0];if(o){used.add(o.name);res[k].push(o)}}});return res};
+    SEC.map((s,i)=>SEC[(i+d)%5]).forEach(s=>{res[s[0]]=[];for(let j=0;j<s[1];j++){const k=s[0];let P0=L.filter(e=>!used.has(e.name));if(k===0)P0=P0.filter(WIN[j]);if(k===1||k===2)P0=P0.filter(e=>mm(e.i)>=540&&mm(e.i)<=750);if(k===3)P0=P0.filter(e=>mm(e.i)>=420&&mm(e.i)<=750);const o=P0.sort((a,b)=>(cn[a.name+'|'+k]||0)-(cn[b.name+'|'+k]||0)||(la[a.name+'|'+k]||0)-(la[b.name+'|'+k]||0)||a.name.localeCompare(b.name))[0];if(o){used.add(o.name);res[k].push(o)}}});return res};
   for(let d=1;d<DN;d++){const L=EMP.filter(e=>/AUXILIAR/.test(e.cargo)).map(e=>{const t=norm(e.days[d]);return inWin(t)?{name:e.name,i:t,ch:e.ch}:null}).filter(Boolean);
     const r=plan(d,L);for(const k in r)r[k].forEach(e=>{cn[e.name+'|'+k]=(cn[e.name+'|'+k]||0)+1;la[e.name+'|'+k]=d})}
   const rs=plan(DN,AUXW);SEC.forEach(s=>{const g=rs[s[0]]||[];c['dv.'+s[0]+'.v']=g.map(e=>e.sn+(s[0]===0?' ('+e.i+' - '+e.f+')':'')).join(' / ');if(s[0]<3)g.forEach(e=>f3.add(e))});
@@ -1112,7 +1166,7 @@ function launch0(vo){
       const b=pick(AG,s,new Set([a]),use,1,CFG.sla2);if(b){c[p+'a2']=b.sn;use[b.sn]=(use[b.sn]||0)+1}}}});
   [['a1'],['a2']].forEach(k=>VS.forEach((v,i)=>{const s=M(v[2]);if(s<780)return;
     const a=pick(AG,s,new Set(AG.filter(e=>U.has(e))),{},0,k[0]==='a1'?CFG.sla1:CFG.sla2);if(a){c[`vo.${i}.${k[0]}`]=a.sn;U.add(a)}}));
-  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]={p:f.p,g:f.g}});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];if(o.p)c['vo.'+m[1]+'.p']=o.p;if(o.g)c['vo.'+m[1]+'.g']=o.g}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();const coberturaPrioridade=garantirCoberturaPrioridadeLei();programarIntervalosAuxiliares();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
+  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
 }
 const V=(k,d)=>esc(ST.c[k]!=null?ST.c[k]:(d||''));
 const I=(k,d,c,nm)=>`<td${c?` class="${c}"`:''}><input data-k="${k}" value="${V(k,d)}"${nm?' list="ag"':''}></td>`;
@@ -1127,7 +1181,7 @@ function dyn(t,heads,cols,w,defs){
   const n=ST.n[t]!=null?ST.n[t]:DEF[t];
   let h=`<div class="tw"><table${t==='vo'?' class="vt"':''} style="width:${w.reduce((a,b)=>a+b,0)}px">${cg(w)}<tr>${heads.map(x=>`<th>${x}</th>`).join('')}</tr>`;
   for(let i=0;i<n;i++)h+='<tr>'+cols.map((c,j)=>I(`${t}.${i}.${c}`,defs&&defs[i]?defs[i][j]:'','',NK.test(c))).join('')+'</tr>';
-  return h+'</table></div>'+add(t);
+  return h+'</table></div>'+(t==='vo'?'<button class="add noprint" data-act="insertflight">＋ Inserir voo na ordem do STD</button>':add(t));
 }
 function lc(){
   const n=ST.n.lc!=null?ST.n.lc:DEF.lc;
@@ -1156,7 +1210,7 @@ function render(){
   h+=`<div class="ttl"><h1>ESCALA OPERACIONAL</h1></div><div class="cols">`;
   h+=`<div><h3>TOUCH POINTS</h3>${fixed('tp',TP,1,[84,84,51,51])}<h3>CHECK-IN INTERNACIONAL</h3>${fixed('in',IN,1,[84,84,51,51])}<h3>OPERAÇÃO PÁTIO</h3>${dyn('pt',['Auxiliar','Entrada','Intervalo','Saída'],['n','e','b','s'],[96,56,62,56])}</div>`;
   h+=`<div><h3>CHECK-IN DOMÉSTICO</h3>${fixed('dom',DOM,2,[84,90,42,42,90,42,42])}<h3>LOJA | LL | CGA</h3>${lc()}<h3 class="t">GAD</h3>${dyn('gad',['Agente','Horário'],['n','h'],[300,138])}<h3 class="t">APRENDIZES | COMPENSA HORA EXTRA</h3>${dyn('ap',['Aprendiz','Curso','Horário','Compensa hora extra'],['k','c','h','x2'],[90,90,90,168],APR)}</div>`;
-  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,30,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
+  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="removeflight">✖ Remover voo</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,54,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
   h+=`<div><h3>GUARDIÕES NA OPERAÇÃO | INTERVALOS</h3>${gd()}</div></div>`;
   if(!Object.keys(ST.c||{}).length)h=`<div class="noprint" style="background:#f0b429;color:#000;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:13px">Este dia ainda não foi lançado. Clique em <b>Lançar escala operacional</b> para montar o quadro com a escala de folga e a malha.</div>`+h;
   const fl0=faltas();if(fl0.length)h=`<div class="noprint" style="background:#ef4444;color:#fff;padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600">⚠ Faltam arquivos para esta data: ${fl0.map(esc).join(' e ')}. Envie em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.</div>`+h;
@@ -1164,13 +1218,16 @@ function render(){
   h+=`<details class="noprint"><summary>Folgas e ausências do dia (${OF.length}) — não entram na escala</summary>${OF.map(e=>`<span>${esc(e.guerra||e.name.split(' ')[0])}: ${esc(e.days[dn])}</span>`).join('')}</details>`;
   $('#b').innerHTML=h;paintAll();
 }
+function inserirSlotVoo(){const horario=prompt('Qual é o STD (horário de saída) do novo voo? Ex.: 11:30');if(horario==null)return;const m=String(horario).trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59){$('#st').textContent='Horário inválido. Informe no formato HH:MM.';return}const R=flights().filter(f=>f.v||f.s||f.d),novo={v:'',d:'',s:m[1].padStart(2,'0')+':'+m[2],a:'',p:'',g:'',a1:'',a2:'',x:''};let pos=R.findIndex(f=>f.s&&mm(f.s)>mm(novo.s));if(pos<0)pos=R.length;R.splice(pos,0,novo);setFlights(R);save();render();$('#st').textContent='Slot inserido na posição correta para STD '+novo.s+'. Preencha voo, destino, aeronave, POB e Gate.'}
 function save(){ls.set(key(),ST)}
 function load(){selEmp();cardInfo();const s=ls.get(key());ST=s&&s.c?s:{c:{},n:{}};render();if(cloudReady)cloudWatchBoard($('#date').value)}
-document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){ST.c[k]=e.target.value;save();paint(e.target)}});
-document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='hl'){HLMODE=!HLMODE;render()}});
+document.addEventListener('focusin',e=>{if(e.target&&e.target.dataset&&e.target.dataset.k)e.target.__valorAnteriorCelula=e.target.value});
+document.addEventListener('change',e=>{const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;if(k==='dv.3.v'){const valid=String(e.target.value||'').split(' / ').filter(t=>{const a=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return a&&isAux(a)&&mm(a.i)>=420&&mm(a.i)<=750});e.target.value=valid.join(' / ');ST.c[k]=e.target.value}atualizarRemocoesPorEdicao(k,e.target.__valorAnteriorCelula,e.target.value);save()});
+document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){ST.c[k]=e.target.value;const m=k.match(/^vo\.\d+\.v$/);if(m&&e.target.value){liberarVooRemovido(e.target.value);registrarVooManual(e.target.value)}save();paint(e.target)}});
+document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='insertflight'){inserirSlotVoo()}else if(a==='removeflight'){const num=prompt('Informe o número do voo que deseja remover. Ex.: LA3519 ou 3519');if(num!==null&&num.trim())removerVooPorNumero(num)}else if(a==='hl'){HLMODE=!HLMODE;render()}});
 document.addEventListener('pointerdown',e=>{if(!HLMODE)return;const k=e.target.dataset&&e.target.dataset.k;if(k&&/^vo\./.test(k)){e.preventDefault();ST.hl=ST.hl||{};if(ST.hl[k])delete ST.hl[k];else ST.hl[k]=1;save();paint(e.target)}},true);
 document.addEventListener('click',e=>{const t=e.target.dataset.add;if(t){ST.n[t]=(ST.n[t]!=null?ST.n[t]:DEF[t])+1;save();render()}});
-$('#go').onclick=()=>launch(0);
+$('#go').onclick=()=>launch(Object.keys(ST.c||{}).length?1:0);
 $('#clearScale').onclick=()=>{
   const data=$('#date').value;
   if(!data){$('#st').textContent='Selecione uma data antes de limpar a escala.';return}
@@ -1243,7 +1300,7 @@ function replaceInSector(idx,name){
   const key='dv.'+idx+'.v',T=(ST.c[key]||'').split(' / ').filter(Boolean),pos=T.findIndex(t=>nm2(tokName(t))===nm2(name));if(pos<0)return null;
   const W=work(),used=new Set();for(let i=0;i<5;i++)(ST.c['dv.'+i+'.v']||'').split(' / ').forEach(t=>used.add(nm2(tokName(t))));
   let pool=W.filter(e=>isAux(e)&&!used.has(nm2(e.sn)));
-  if(idx===0)pool=pool.filter(e=>pos===0?(mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db)):(mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)));
+  if(idx===0)pool=pool.filter(e=>pos===0?(mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db)):(mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)));if(idx===3)pool=pool.filter(e=>mm(e.i)>=420&&mm(e.i)<=750);
   pool.sort((a,b)=>hsg(a)-hsg(b));const p=pool[0];
   if(p){T[pos]=p.sn+(idx===0?' ('+p.i+' - '+p.f+')':'');ST.c[key]=T.join(' / ');return p.sn}
   T.splice(pos,1);if(T.length)ST.c[key]=T.join(' / ');else delete ST.c[key];return ''}
@@ -1258,11 +1315,11 @@ function smartReplace(t){
   const nova=(nao&&!fl&&!sec&&emb)?addNoEmb(nm.n):false,pre=nova?'📌 Regra salva: '+nm.n+' não vai mais para o embarque (você pode editar no painel ⚙).\n':'';
   UN.push(JSON.stringify(ST));
   if(!sec||fl||emb&&!sec){
-    const r=replaceInFlights(nm.n,fl?fl[1]:null);
+    marcarPessoaRemovida(nm.n);const r=replaceInFlights(nm.n,fl?fl[1]:null);
     if(!r.hit){UN.pop();return pre+nm.n+' não está '+(fl?'no voo LA'+fl[1]:'em nenhum voo do quadro')+'. Nada foi alterado.'}
     save();render();const A=audit();
     return pre+'✅ '+nm.n+' saiu de '+r.hit+' posição(ões) '+(fl?'do voo LA'+fl[1]:'na Operação Embarque')+' e entraram outras pessoas:\n• '+r.out.join('\n• ')+(A.length?'\n🔎 Atenção: '+A.slice(0,3).join('; '):'')+'\n(↩ Desfazer reverte)'}
-  const p=replaceInSector(sec[1],nm.n);
+  marcarPessoaRemovida(nm.n);const p=replaceInSector(sec[1],nm.n);
   if(p==null){UN.pop();return nm.n+' não está em '+sec[2]+'. Nada foi alterado.'}
   save();render();
   return p?'✅ Tirei '+nm.n+' de '+sec[2]+' e coloquei '+p+'.\n(↩ Desfazer reverte)':'✅ Tirei '+nm.n+' de '+sec[2]+', mas não há outro auxiliar que atenda a regra de entrada desse setor hoje. Ficou sem ninguém; você pode escolher alguém manualmente.\n(↩ Desfazer reverte)'}
@@ -1408,7 +1465,7 @@ function clause(c){
     const nameTxt=R.replace(/\s+(DO|DA|DE|NO|NA|EM)\s+(QUADRO|ESCALA|VOO|SETOR|DESEMBARQUE|AF|ACOPLAG|AVSEC|LOJA|LL|CGA|GAD|PATIO).*$/,'').replace(/\bCOMO\b.*$/,'');
     const n=resolve(nameTxt);if(!n)return {err:'Não achei "'+nameTxt.replace(/^(O|A|OS|AS)\s+/,'')+'" no quadro.'};
     if(fl&&fld){const i=flights().findIndex(f=>f.v&&f.v.replace(/\D/g,'')===fl[1]);if(i<0)return {err:'Voo '+fl[1]+' não encontrado.'};return {ops:[{op:'set',k:'vo.'+i+'.'+fld,v:''}],msg:'Tirei '+n+' do voo LA'+fl[1]+'.'}}
-    if(sec)return {fn:()=>rmDv(sec[1],n),msg:'Tirei '+n+' de '+sec[2]+'.',chk:true};
+    if(sec)return {fn:()=>{marcarPessoaRemovida(n);return rmDv(sec[1],n)},msg:'Tirei '+n+' de '+sec[2]+'.',chk:true};
     return {ops:[{op:'remove',n}],msg:'Tirei '+n+' de todo o quadro.'}}
   // adicionar
   if(/\bVOO\b/.test(R)&&!/\bAGENTE|AUXILIAR\b/.test(R)){const tm=R.match(/\b(\d{1,2})[:H](\d{2})\b/),ds=R.replace(/[\d:H]+/g,' ').match(/\b([A-Z]{3})\b/g);
@@ -1448,8 +1505,8 @@ function paint(el){const k=el.dataset&&el.dataset.k;if(!k||!/^vo\./.test(k))retu
 function paintAll(){document.querySelectorAll('.vt input[data-k]').forEach(paint)}
 let HLMODE=false,VMSG='';
 const hsg=e=>{let x=day()*131;for(const ch of e.name)x=(x*31+ch.charCodeAt(0))%9973;return x};
-function lancarAux(){
-  const W=work(),AUX=W.filter(e=>isAux(e)&&!isNoEmb(e)),R=flights().map((f,i)=>({f,i})).filter(r=>r.f.v&&r.f.s&&Number.isFinite(mm(r.f.s))).sort((x,y)=>mm(x.f.s)-mm(y.f.s)||x.i-y.i);
+function lancarAux(somentePendentes=false,silencioso=false){
+  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn)),AUX=W.filter(e=>isAux(e)&&!isNoEmb(e)),R=flights().map((f,i)=>({f,i})).filter(r=>r.f.v&&r.f.s&&Number.isFinite(mm(r.f.s))).sort((x,y)=>mm(x.f.s)-mm(y.f.s)||x.i-y.i);
   if(!R.length)return 'Não há voos no quadro. Lance a escala primeiro.';
   if(!AUX.length)return 'Nenhum auxiliar elegível na escala hoje.';
   const tk=i=>(ST.c['dv.'+i+'.v']||'').split(' / ').filter(Boolean),
@@ -1480,13 +1537,21 @@ function lancarAux(){
       return true;
     });
   };
-  UN.push(JSON.stringify(ST));
-  // Limpa as atribuições anteriores antes de recalcular todos os voos do dia.
-  R.forEach(({i})=>{delete ST.c['vo.'+i+'.x']});
-  const tarefas=R.map(r=>({r,opts:elegiveis(r)}));
+  const alvos=somentePendentes?R.filter(r=>!r.f.x):R;
+  if(!alvos.length)return 'Todos os voos já possuem auxiliar.';
+  if(!silencioso)UN.push(JSON.stringify(ST));
+  // No modo automático, preserva os auxiliares já definidos e completa somente os vazios.
+  if(!somentePendentes)R.forEach(({i})=>{delete ST.c['vo.'+i+'.x']});
+  const tarefas=alvos.map(r=>({r,opts:elegiveis(r)}));
   // Primeiro trata os voos com menos opções para não consumir o único auxiliar capaz de cobri-los.
   tarefas.sort((a,b)=>a.opts.length-b.opts.length||mm(a.r.f.s)-mm(b.r.f.s)||a.r.i-b.r.i);
   const atribuicoes=new Map(AUX.map(e=>[nm2(e.sn),[]])),contagem=new Map(AUX.map(e=>[nm2(e.sn),0]));
+  if(somentePendentes)R.filter(r=>r.f.x).forEach(r=>{
+    const n=nm2(r.f.x);if(atribuicoes.has(n)){
+      atribuicoes.get(n).push({r,std:mm(r.f.s)});
+      contagem.set(n,(contagem.get(n)||0)+1);
+    }
+  });
   let choquesForcados=0,semAux=0;
   for(const tarefa of tarefas){
     const {r,opts}=tarefa,s=mm(r.f.s),g=gateInfo(r);
@@ -1527,7 +1592,7 @@ function lancarAux(){
     (semGate?'. '+semGate+' voo(s) sem Gate; foram distribuídos por horário e equilíbrio até o Gate ser preenchido':' (distribuição equilibrada por disponibilidade, Gate e horário)')+
     (choquesForcados?'. Atenção: '+choquesForcados+' atribuição(ões) exigiram compartilhar auxiliar em horários sobrepostos porque não havia outro auxiliar elegível para aquele Gate/horário':'')+
     (semAux?'. '+semAux+' voo(s) sem auxiliar: não existe pessoa elegível que já esteja no turno pelo menos 60 minutos antes do STD e permaneça disponível até a saída'+(semNomes.length?': '+semNomes.join(', '):''):'')+'.';
-  VMSG=m;save();render();return m;
+  VMSG=m;if(!silencioso){save();render()}return m;
 }
 const noEmbSet=()=>new Set(String(CFG.noemb||'').split(/[,;\n]+/).map(s=>nm2(s)).filter(Boolean));
 const isNoEmb=e=>{const S=noEmbSet();return S.has(nm2(e.sn))||S.has(nm2(e.guerra||''))};
@@ -1538,6 +1603,7 @@ let FXM='';
 function fixoConect(){const q=nm2(CFG.conect||'');if(!q||!escOk())return null;
   const e=EMP.find(x=>nm2(x.guerra||x.name.split(' ')[0])===q)||EMP.find(x=>nm2(x.name.split(' ')[0])===q);if(!e)return null;
   const v=e.days[day()],t=norm(v);return {e,nome:nm2(e.guerra||e.name.split(' ')[0]),t,off:t?'':String(v||'')}}
+function fixoPdi(){if(!escOk())return null;const permitidos=String(CFG.pdi||'').split(/[,;\n]+/).map(nm2).filter(Boolean),W=work();for(const q of permitidos){const e=W.find(x=>nm2(x.sn)===q||nm2(x.guerra||'')===q||nm2(x.name)===q||nm2(x.name.split(' ')[0])===q);if(e)return {e,nome:e.sn,t:e.i}}return null}
 function trimCheckin(){
   if(CFG.trim===false)return 0;
   const arr={};flights().forEach(f=>{if(!f.v||!f.s)return;[['a1',CFG.sla1],['a2',CFG.sla2]].forEach(a=>{const n=nm2(f[a[0]]);if(!n)return;const A=mm(f.s)-a[1];if(arr[n]==null||A<arr[n])arr[n]=A})});
@@ -1545,7 +1611,7 @@ function trimCheckin(){
   let k=0;sl.forEach(s=>{const p=s[0]+'.'+s[1]+'.'+s[2],n=nm2(ST.c[p+'n']);if(!n||arr[n]==null)return;const i=ST.c[p+'i'],f=ST.c[p+'f'];if(!i||!f)return;
     const A=arr[n];if(A>mm(i)&&A<mm(f)){ST.c[p+'f']=hm(A);k++}});return k}
 function fixarNaoEmbarqueEmPosicao(){
-  const W=work();
+  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
   W.filter(e=>isNoEmb(e)&&!isAux(e)).forEach(e=>{
     const nome=nm2(e.sn);
     let jaAlocado=false;
@@ -1574,7 +1640,7 @@ function fixarNaoEmbarqueEmPosicao(){
   });
 }
 function garantirCoberturaPrioridadeLei(){
-  const W=work(),FX=fixoConect(),bloqueado=FX?nm2(FX.nome):'';
+  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn)),FX=fixoConect(),bloqueado=FX?nm2(FX.nome):'';
   const emOutroSetor=nome=>['loja','ll','cga','gad','pt'].some(tipo=>{
     const total=nrows(tipo==='loja'||tipo==='ll'||tipo==='cga'?'lc':tipo);
     for(let r=0;r<total;r++)if(nm2(ST.c[tipo+'.'+r+'.n'])===nm2(nome))return true;
@@ -1627,7 +1693,7 @@ function garantirCoberturaPrioridadeLei(){
   return cobertura>=alvoFim;
 }
 function programarIntervalosAuxiliares(){
-  const W=work(),itens=[],janelasPorAuxiliar=new Map();
+  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn)),itens=[],janelasPorAuxiliar=new Map();
 
   // PRIORIDADE ABSOLUTA: primeiro são considerados os voos já atribuídos.
   // O auxiliar precisa estar livre desde 60 min antes do STD e até 15 min
@@ -1690,39 +1756,88 @@ function audit(){
   (c['dv.0.v']||'').split(' / ').filter(Boolean).forEach((t,j)=>{const m=t.match(/\((\d{1,2}:\d{2}) - /);if(!m)return;const s=norm(m[1]);
     if(j===0&&s<CFG.da)P.push('DESEMBARQUE 1ª parte: '+tokName(t)+' entra às '+s+' (o mínimo é '+CFG.da+')');
     if(j===1&&(s<CFG.db||s>CFG.dc))P.push('DESEMBARQUE 2ª parte: '+tokName(t)+' entra às '+s+' (o certo é entre '+CFG.db+' e '+CFG.dc+')')});
-  const dup={};[0,1,2,3,4].forEach(i=>(c['dv.'+i+'.v']||'').split(' / ').filter(Boolean).forEach(n=>{n=nm2(tokName(n));if(dup[n]!=null&&dup[n]!==i)P.push(n+' está em dois setores de auxiliares');dup[n]=i}));
+  (c['dv.3.v']||'').split(' / ').filter(Boolean).forEach(t=>{const nome=tokName(t),e=W.find(x=>nm2(x.sn)===nm2(nome));if(!e||!isAux(e)||mm(e.i)<420||mm(e.i)>750)P.push(nome+' não pode ficar em ACOPLAGENS: entrada precisa ser entre 07:00 e 12:30')});const dup={};[0,1,2,3,4].forEach(i=>(c['dv.'+i+'.v']||'').split(' / ').filter(Boolean).forEach(n=>{n=nm2(tokName(n));if(dup[n]!=null&&dup[n]!==i)P.push(n+' está em dois setores de auxiliares');dup[n]=i}));
   const bad=new Set();Object.keys(c).filter(NK2).forEach(k=>String(c[k]).split(' / ').forEach(n=>{n=nm2(tokName(n));if(off[n]&&!ok.has(n))bad.add(n+' ('+off[n]+')')}));
   bad.forEach(n=>P.push(n+' está de folga/ausente mas aparece no quadro'));
   return P}
 function say(w,t){const d=document.createElement('div');d.className='m '+w+(t==='Pensando…'?' typing':'');d.textContent=t;$('#msgs').appendChild(d);$('#msgs').scrollTop=1e6;return d}
+function voosRemovidos(){return new Set(lerMetaLista('__removedFlightNumbers').map(v=>String(v).replace(/\D/g,'')))}
+function marcarVooRemovido(numero){const num=String(numero||'').replace(/\D/g,'');if(!num)return;const R=voosRemovidos();R.add(num);gravarMetaLista('__removedFlightNumbers',[...R])}
+function liberarVooRemovido(numero){const num=String(numero||'').replace(/\D/g,'');if(!num)return;const R=voosRemovidos();R.delete(num);gravarMetaLista('__removedFlightNumbers',[...R])}
+function removerVooPorNumero(numero){const q=String(numero||'').replace(/\D/g,'');if(!q){$('#st').textContent='Informe o número do voo.';return}const R=flights(),i=R.findIndex(f=>String(f.v||'').replace(/\D/g,'')===q);if(i<0){$('#st').textContent='Voo '+numero+' não encontrado na escala atual.';return}marcarVooRemovido(q);delRow('vo',i);save();render();$('#st').textContent='Voo LA'+q+' removido. Ao lançar a escala, ele continuará removido.'}
 function flights(){const R=[];for(let i=0;i<nrows('vo');i++){const f={};VC.forEach(k=>f[k]=ST.c['vo.'+i+'.'+k]||'');R.push(f)}return R}
 function setFlights(R){Object.keys(ST.c).forEach(k=>{if(k.startsWith('vo.'))delete ST.c[k]});R.forEach((f,i)=>VC.forEach(k=>{if(f[k])ST.c['vo.'+i+'.'+k]=String(f[k])}));ST.n.vo=Math.max(DEF.vo,R.length)}
 function delRow(t,i){const P=PFX[t];if(!P||!(i>=0))return;const c={};
   for(const k in ST.c){const m=k.match(/^([a-z]+)\.(\d+)\.(.+)$/);if(m&&P.includes(m[1])){const r=+m[2];if(r===i)continue;c[m[1]+'.'+(r>i?r-1:r)+'.'+m[3]]=ST.c[k]}else c[k]=ST.c[k]}
   ST.c=c;ST.n[t]=Math.max(1,nrows(t)-1)}
 const NK2=k=>/(^|\.)(n|a1|a2|x|k)$/.test(k)||/^(tp|in|dom)\.\d+\.\dn$/.test(k)||/^dv\.\d+\.v$/.test(k);
+
+function lerMetaLista(chave){
+  try{
+    const valor=ST&&ST.c&&ST.c[chave];
+    const lista=valor?JSON.parse(valor):[];
+    return Array.isArray(lista)?lista.map(nm2).filter(Boolean):[];
+  }catch(e){return[]}
+}
+function gravarMetaLista(chave,lista){
+  ST.c=ST.c||{};
+  const valores=[...new Set((lista||[]).map(nm2).filter(Boolean))];
+  if(valores.length)ST.c[chave]=JSON.stringify(valores);
+  else delete ST.c[chave];
+}
+function nomesRemovidosManualmente(){return new Set(lerMetaLista('__manualRemovedNames'))}
+function pessoaRemovidaManualmente(nome){return nomesRemovidosManualmente().has(nm2(nome))}
+function marcarPessoaRemovida(nome){
+  const s=nomesRemovidosManualmente();if(nome)s.add(nm2(nome));gravarMetaLista('__manualRemovedNames',[...s]);
+}
+function liberarPessoaRemovida(nome){
+  const s=nomesRemovidosManualmente();s.delete(nm2(nome));gravarMetaLista('__manualRemovedNames',[...s]);
+}
+function registrarVooManual(numero){
+  const num=String(numero||'').replace(/\D/g,'');if(!num)return;
+  ST.manualFlightNumbers=ST.manualFlightNumbers||[];
+  if(!ST.manualFlightNumbers.includes(num))ST.manualFlightNumbers.push(num);
+  const atuais=new Set(lerMetaLista('__manualFlightNumbers'));atuais.add(num);
+  gravarMetaLista('__manualFlightNumbers',[...atuais]);
+}
+function voosManuaisRegistrados(){
+  return [...new Set([...(ST.manualFlightNumbers||[]),...lerMetaLista('__manualFlightNumbers')].map(v=>String(v).replace(/\D/g,'')).filter(Boolean))];
+}
+function nomesDaCelula(k,valor){
+  if(!valor)return[];
+  if(/^dv\.\d+\.v$/.test(k))return String(valor).split(' / ').map(tokName).map(nm2).filter(Boolean);
+  return [nm2(valor)].filter(Boolean);
+}
+function atualizarRemocoesPorEdicao(k,anterior,atual){
+  if(!/(^|\.)(n|a1|a2|x)$/.test(k)&&!/^dv\.\d+\.v$/.test(k))return;
+  const antes=nomesDaCelula(k,anterior),depois=nomesDaCelula(k,atual),removidos=nomesRemovidosManualmente();
+  antes.filter(n=>!depois.includes(n)).forEach(n=>removidos.add(n));
+  depois.forEach(n=>removidos.delete(n));
+  gravarMetaLista('__manualRemovedNames',[...removidos]);
+}
+
 const nm2=s=>String(s==null?'':s).trim().toUpperCase();
 function winTxt(n){const w=work().find(e=>nm2(e.sn)===nm2(n));return w?' ('+w.i+' - '+w.f+')':''}
 const tokName=t=>String(t).replace(/\s*\(.*\)\s*$/,'').trim(),tokSuf=t=>(String(t).match(/\s*\(.*\)\s*$/)||[''])[0];
 function mapNames(f){let n=0;for(const k of Object.keys(ST.c)){if(!NK2(k))continue;const T=/^dv\./.test(k)?String(ST.c[k]).split(' / '):[ST.c[k]];
   const dvk=/^dv\./.test(k),O=T.map(t=>{const b=dvk?tokName(t):t,r=f(b);if(r!==b)n++;return r==null||r===''?r:(dvk?r+(k==='dv.0.v'&&r!==b?winTxt(r):tokSuf(t)):r)}).filter(t=>t!=null&&t!=='');if(O.length)ST.c[k]=O.join(' / ');else delete ST.c[k]}return n}
 const SECI={desembarque:0,afpista:1,afcheckin:2,acoplagens:3,avsec:4};
-function addAux(o){const nome=nm2(o.n);if(!nome)return 0;let k=0;
+function addAux(o){const nome=nm2(o.n);if(!nome)return 0;liberarPessoaRemovida(nome);let k=0;
   const sk=N(o.sector||'').replace(/[^A-Z]/g,'').toLowerCase();
-  if(sk&&SECI[sk]!=null){const e=work().find(x=>nm2(x.sn)===nome);if((SECI[sk]===1||SECI[sk]===2)&&(!e||mm(e.i)<540||mm(e.i)>750)){FAILS.push(nome+' não pode ir para AF PISTA/AF CHECKIN: entrada fora de 09:00–12:30');}else{const key='dv.'+SECI[sk]+'.v',T=(ST.c[key]||'').split(' / ').filter(Boolean);if(!T.some(x=>nm2(tokName(x))===nome))T.push(nome+(SECI[sk]===0?' ('+winTxt(nome)+')':''));ST.c[key]=T.join(' / ');k++}}
+  if(sk&&SECI[sk]!=null){const e=work().find(x=>nm2(x.sn)===nome);if(((SECI[sk]===1||SECI[sk]===2)&&(!e||mm(e.i)<540||mm(e.i)>750))||(SECI[sk]===3&&(!e||mm(e.i)<420||mm(e.i)>750))){FAILS.push(SECI[sk]===3?nome+' não pode ir para ACOPLAGENS: entrada fora de 07:00–12:30':nome+' não pode ir para AF PISTA/AF CHECKIN: entrada fora de 09:00–12:30');}else{const key='dv.'+SECI[sk]+'.v',T=(ST.c[key]||'').split(' / ').filter(Boolean);if(!T.some(x=>nm2(tokName(x))===nome))T.push(nome+(SECI[sk]===0?' ('+winTxt(nome)+')':''));ST.c[key]=T.join(' / ');k++}}
   if(o.patio!==false){let i=0;const n=nrows('pt');while(i<n&&ST.c['pt.'+i+'.n'])i++;if(i>=n)ST.n.pt=n+1;
     ST.c['pt.'+i+'.n']=nome;if(o.e)ST.c['pt.'+i+'.e']=o.e;if(o.s)ST.c['pt.'+i+'.s']=o.s;k++}return k}
 function apply(ops){let k=0;(Array.isArray(ops)?ops:[]).forEach(o=>{try{
-  if(o.op==='set'&&typeof o.k==='string'){if(o.v===''||o.v==null)delete ST.c[o.k];else if(o.k==='dv.1.v'||o.k==='dv.2.v'){const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&isAux(e)&&mm(e.i)>=540&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ')}else ST.c[o.k]=String(o.v);k++}
+  if(o.op==='set'&&typeof o.k==='string'){const anterior=ST.c[o.k];if(o.v===''||o.v==null)delete ST.c[o.k];else if(o.k==='dv.1.v'||o.k==='dv.2.v'||o.k==='dv.3.v'){const min=o.k==='dv.3.v'?420:540;const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&isAux(e)&&mm(e.i)>=min&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ')}else ST.c[o.k]=String(o.v);atualizarRemocoesPorEdicao(o.k,anterior,ST.c[o.k]);k++}
   else if(o.op==='addrow'&&DEF[o.t]!=null){ST.n[o.t]=nrows(o.t)+1;k++}
   else if(o.op==='delrow'&&PFX[o.t]){delRow(o.t,+o.i);k++}
-  else if(o.op==='addflight'&&o.f){const R=flights().filter(f=>f.v||f.s||f.d),f=Object.assign({},o.f);if(f.v&&!/^LA/i.test(f.v))f.v='LA'+f.v;
-    let p=R.findIndex(x=>x.s&&f.s&&x.s>f.s);if(p<0)p=R.length;R.splice(p,0,f);setFlights(R);k++}
-  else if(o.op==='replace'&&o.from&&o.to){const q=mapNames(t=>nm2(t)===nm2(o.from)?nm2(o.to):t);if(!q)FAILS.push(o.from+' não aparece no quadro');k+=q}
+  else if(o.op==='addflight'&&o.f){const R=flights().filter(f=>f.v||f.s||f.d),f=Object.assign({},o.f);if(f.v&&!/^LA/i.test(f.v))f.v='LA'+f.v;liberarVooRemovido(f.v);
+    let p=R.findIndex(x=>x.s&&f.s&&x.s>f.s);if(p<0)p=R.length;R.splice(p,0,f);setFlights(R);registrarVooManual(f.v);k++}
+  else if(o.op==='replace'&&o.from&&o.to){marcarPessoaRemovida(o.from);liberarPessoaRemovida(o.to);const q=mapNames(t=>nm2(t)===nm2(o.from)?nm2(o.to):t);if(!q)FAILS.push(o.from+' não aparece no quadro');k+=q}
   else if(o.op==='swap'&&o.a&&o.b){k+=mapNames(t=>nm2(t)===nm2(o.a)?nm2(o.b):nm2(t)===nm2(o.b)?nm2(o.a):t)}
-  else if(o.op==='remove'&&o.n){const q=mapNames(t=>nm2(t)===nm2(o.n)?null:t);if(!q)FAILS.push(o.n+' não aparece no quadro');k+=q}
+  else if(o.op==='remove'&&o.n){marcarPessoaRemovida(o.n);const q=mapNames(t=>nm2(t)===nm2(o.n)?null:t);if(!q)FAILS.push(o.n+' não aparece no quadro');k+=q}
   else if(o.op==='addaux'){k+=addAux(o)}
-  else if(o.op==='delflight'){const R=flights(),q=String(o.v||'').replace(/\D/g,''),i=q?R.findIndex(f=>f.v.replace(/\D/g,'')===q):+o.i;if(i>=0&&i<R.length){delRow('vo',i);k++}else FAILS.push('voo '+(o.v||o.i)+' não encontrado')}
+  else if(o.op==='delflight'){const R=flights(),q=String(o.v||'').replace(/\D/g,''),i=q?R.findIndex(f=>f.v.replace(/\D/g,'')===q):+o.i;if(i>=0&&i<R.length){marcarVooRemovido(R[i].v);delRow('vo',i);k++}else FAILS.push('voo '+(o.v||o.i)+' não encontrado')}
   else FAILS.push('operação desconhecida: '+(o&&o.op))
 }catch(e){FAILS.push(String((e&&e.message)||e))}});return k}
 function folgasMes(){return EMP.map(e=>{const R=[];let p=null;for(let d=1;d<=30;d++){const v=e.days[d],c=v&&!norm(v)?v:'';
@@ -1750,7 +1865,7 @@ CHAVES DO QUADRO (valor = texto da célula; linhas começam em 0):
 - Pátio: pt.<i>.n (auxiliar) .e (entrada) .b (intervalo) .s (saída). Loja/LL/CGA: loja.<i>.n/.h, ll.<i>.n/.h, cga.<i>.n/.h (h = "07:00-15:00"). GAD: gad.<i>.n/.h. Aprendizes: ap.<i>.k/.c/.h/.x2.
 - Divisão de auxiliares: dv.0.v DESEMBARQUE (dois turnos com o horário COMPLETO do turno de cada auxiliar conforme a lista de pessoas de hoje; 1ª parte: auxiliar que ENTRA a partir das ${CFG.da} (antes disso nunca); 2ª parte: auxiliar que ENTRA entre ${CFG.db} e ${CFG.dc}; ex.: 'JOAO (11:30 - 17:30) / ERINALDO (16:00 - 22:00)'), dv.1.v AF PISTA, dv.2.v AF CHECKIN, dv.3.v ACOPLAGENS, dv.4.v AVSEC (vários nomes separados por " / ").
 - Guardiões: g210.L.<i>.n|e|b, g210.R.<i>.n|e|b (também g180 e g120): n agente, e entrada ("06:30-14:30"), b intervalo (hora que o responsável define).
-REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; quem está em Loja, LL e CGA nunca sobe para o embarque; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; REGRA OBRIGATÓRIA: AF PISTA e AF CHECKIN só podem receber auxiliares com entrada entre 09:00 e 12:30 (inclusive); ACOPLAGENS pode receber também quem entra às 07:00; não coloque auxiliares com entrada antes de 09:00 ou depois de 12:30 em AF PISTA/AF CHECKIN; DESEMBARQUE e AVSEC permanecem com as regras atuais; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele; exige pelo menos 60 minutos entre a entrada do auxiliar e o STD, pois STD é a hora de saída; distribua todos os voos entre os auxiliares elegíveis com divisão justa, priorizando Gate iguais/próximos e horários próximos para manter o auxiliar perto dos seus voos; evite sobreposição em Gates distantes quando houver outro auxiliar elegível; para voos no mesmo conjunto de Gates próximos, o mesmo auxiliar pode atender mais de um voo; nos voos das 16:00 às 17:59, priorize auxiliares que entram entre 11:30 e 12:30, se elegíveis); a partir dos voos com STD 13:00 os agentes 1 e 2 não se repetem entre voos; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
+REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; quem está em Loja, LL e CGA nunca sobe para o embarque; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; PDI só pode ser ocupado por um destes nomes autorizados: ${CFG.pdi||'NÃO CONFIGURADO'} (escolha quem estiver trabalhando no dia); só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; REGRA OBRIGATÓRIA: AF PISTA e AF CHECKIN só podem receber auxiliares com entrada entre 09:00 e 12:30 (inclusive); ACOPLAGENS só pode receber auxiliares com entrada entre 07:00 e 12:30 (inclusive); não coloque auxiliares com entrada antes de 09:00 ou depois de 12:30 em AF PISTA/AF CHECKIN; DESEMBARQUE e AVSEC permanecem com as regras atuais; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele; exige pelo menos 60 minutos entre a entrada do auxiliar e o STD, pois STD é a hora de saída; distribua todos os voos entre os auxiliares elegíveis com divisão justa, priorizando Gate iguais/próximos e horários próximos para manter o auxiliar perto dos seus voos; evite sobreposição em Gates distantes quando houver outro auxiliar elegível; para voos no mesmo conjunto de Gates próximos, o mesmo auxiliar pode atender mais de um voo; nos voos das 16:00 às 17:59, priorize auxiliares que entram entre 11:30 e 12:30, se elegíveis); a partir dos voos com STD 13:00 os agentes 1 e 2 não se repetem entre voos; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
 COMPORTAMENTO: o usuário pode pedir VÁRIAS alterações numa só mensagem (separadas por vírgula, 'e', ponto ou linhas): leia tudo, resolva cada item e devolva TODAS as ops juntas, na ordem certa; no reply liste item por item o que foi feito e o que não deu. Seja inteligente e proativa: se uma troca pedida criar um problema (ex.: repetir agente depois das 13h, deixar setor incompleto, escalar quem folga), já corrija na mesma resposta com ops extras e explique, ou proponha a melhor alternativa. Para contagens e perguntas sobre folgas, use as ESTATÍSTICAS acima, nunca estime. Se for só pergunta, responda completo e claro no "reply" e use ops=[]. Se pedirem para adicionar/colocar alguém (inclusive auxiliares), faça — escolha entre quem trabalha hoje e não está alocado, e se o usuário citar um nome específico use esse nome mesmo que esteja fora da lista (avise no reply se for de folga). Se pedirem melhorias ou revisão, audite o quadro inteiro, aplique as correções com ops e liste no reply o que mudou e o que não dá para resolver. Use nomes curtos em maiúsculas.
 ESTADO ATUAL (JSON, só células preenchidas): ${JSON.stringify(c)}
 NÚMERO DE LINHAS ATUAL: ${JSON.stringify(Object.assign({},DEF,ST.n))}
@@ -1816,7 +1931,7 @@ $('#voz').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRec
 try{new MutationObserver(()=>document.querySelectorAll('.m.typing').forEach(e=>{if(e.textContent!=='Pensando…')e.classList.remove('typing')})).observe($('#msgs'),{childList:true,subtree:true,characterData:true})}catch(e){}
 $('#chips').onclick=e=>{const d=e.target.dataset||{};if(d.a==='audit'){say('u','Auditar a escala');const A=audit();say('a',A.length?'Encontrei '+A.length+' ponto(s):\n• '+A.join('\n• ')+'\n\nQuer que eu corrija? É só dizer "corrija tudo".':'Tudo certo: nenhum problema encontrado no quadro atual.')}else if(d.q){$('#msg').value=d.q;send()}};
 /* ===== horários configuráveis ===== */
-const CFG0={ei:'06:00',ef:'17:30',vi:'06:00',vf:'23:00',da:'10:00',db:'16:00',dc:'17:30',noemb:'LEITE, CRISTAL',conect:'LUCAS',sla1:60,sla2:90,trim:true};
+const CFG0={ei:'06:00',ef:'17:30',vi:'06:00',vf:'23:00',da:'10:00',db:'16:00',dc:'17:30',noemb:'LEITE, CRISTAL',conect:'LUCAS',pdi:'',sla1:60,sla2:90,trim:true};
 let CFG=Object.assign({},CFG0,ls.get('cfg3')||{});
 const inWin=t=>!!t&&t>=CFG.ei&&t<=CFG.ef,fx=()=>CFG.ei+'–'+CFG.ef;
 /* ===== leitura de PDF (pdf.js embutido) ===== */
@@ -1830,8 +1945,27 @@ async function readPdfPages(f,prog){
     for(let n=1;n<=doc.numPages;n++){
       if(prog&&(n===1||n%3===0||n===doc.numPages))prog(n,doc.numPages);
       const page=await doc.getPage(n),tc=await page.getTextContent(),W=[];
-      tc.items.forEach(it=>{const str=it.str;if(!str||!str.trim())return;const x=it.transform[4],y=it.transform[5],w=it.width||0,L=str.length,re=/\S+/g;let m;
-        while((m=re.exec(str)))W.push({t:m[0],x0:x+m.index/L*w,x1:x+(m.index+m[0].length)/L*w,y})});
+      const canvas=document.createElement('canvas'),ctx=canvas.getContext('2d'),medidas=new Map();
+      tc.items.forEach(it=>{
+        const str=String(it.str||'');if(!str.trim())return;
+        const x=Number(it.transform&&it.transform[4])||0,y=Number(it.transform&&it.transform[5])||0,total=Number(it.width)||0;
+        const estilo=tc.styles&&tc.styles[it.fontName]||{},fontePx=Math.max(1,Math.hypot(Number(it.transform&&it.transform[2])||0,Number(it.transform&&it.transform[3])||0));
+        let larguras=null,soma=0;
+        if(ctx&&str.length){
+          const chave=(estilo.fontFamily||'sans-serif')+'|'+fontePx+'|'+str;
+          if(medidas.has(chave))larguras=medidas.get(chave);
+          else{
+            try{ctx.font=fontePx+'px '+(estilo.fontFamily||'sans-serif');larguras=[];for(const ch of str){const w=ctx.measureText(ch).width||1;larguras.push(w);soma+=w}if(!soma)larguras=null;else{larguras={valores:larguras,total:soma};medidas.set(chave,larguras)}}catch(err){larguras=null}
+          }
+        }
+        if(larguras&&larguras.valores)soma=larguras.total;
+        const posicao=idx=>{
+          if(larguras&&larguras.valores){let a=0;for(let j=0;j<idx;j++)a+=larguras.valores[j];return total*(a/soma)}
+          return total*(idx/Math.max(str.length,1));
+        };
+        const re=/\S+/g;let m;
+        while((m=re.exec(str))){const ini=posicao(m.index),fim=posicao(m.index+m[0].length);W.push({t:m[0],x0:x+ini,x1:x+fim,y})}
+      });
       P.push(W);
     }
   } finally {
@@ -1841,11 +1975,15 @@ async function readPdfPages(f,prog){
   return P;
 }
 const grp=W=>{
-  // PDF.js pode devolver pequenas diferenças de coordenada entre células da mesma linha.
-  // Usamos a tolerância de 2,5 pt da versão anterior e comparamos com a primeira
-  // coordenada da linha para nunca juntar duas linhas por efeito de encadeamento.
-  const TOLERANCIA_LINHA=2.5;
-  const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];let cur=null,anchorY=null;
+  // Agrupa pela linha de base real. O espaçamento muda muito entre PDFs:
+  // alguns têm linhas de aproximadamente 3,5 pt; outros, 8–9 pt.
+  // Uma tolerância fixa grande pode misturar duas pessoas em arquivos compactos.
+  const S=W.slice().sort((a,b)=>b.y-a.y||a.x0-b.x0),R=[];
+  const ys=[...new Set(S.map(w=>Number(w.y).toFixed(2)))].map(Number).sort((a,b)=>b-a);
+  const gaps=ys.slice(1).map((y,i)=>Math.abs(ys[i]-y)).filter(g=>g>2.5).sort((a,b)=>a-b);
+  const separacaoLinha=gaps.length?gaps[0]:4;
+  const TOLERANCIA_LINHA=Math.max(.8,Math.min(2.3,separacaoLinha*.38));
+  let cur=null,anchorY=null;
   S.forEach(w=>{if(anchorY==null||Math.abs(w.y-anchorY)>TOLERANCIA_LINHA){cur=[];R.push(cur);anchorY=w.y}cur.push(w)});
   R.forEach(r=>r.sort((a,b)=>a.x0-b.x0));return R;
 };
@@ -1853,17 +1991,28 @@ const CGS=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS'
 const FOLGA_RE=/^(?:\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*|FOLGA|D)$/i;
 function diaCabecalho(t){const v=String(t||'').trim().replace(/[.,:;]$/,'');if(!/^\d{1,2}$/.test(v))return 0;const n=+v;return n>=1&&n<=31?n:0}
 function encontrarCabecalhoDias(rows){
-  let best=null,bestCount=0;
+  // A tabela pode trazer somente parte do mês (ex.: dias 14 a 31).
+  // Exigir 20 colunas descartava essa estrutura e impedia a leitura do PDF novo.
+  const candidatos=[];
   for(const r of rows){
     const mapa=new Map();
     r.forEach(w=>{const d=diaCabecalho(w.t);if(d&&!mapa.has(d))mapa.set(d,w)});
-    if(mapa.size>bestCount){bestCount=mapa.size;best={row:r,byDay:mapa};}
+    if(mapa.size<12)continue;
+    const cols=[...mapa.entries()].map(([day,w])=>({day,x:(w.x0+w.x1)/2,x0:w.x0,x1:w.x1})).sort((a,b)=>a.x-b.x);
+    const dias=cols.map(c=>c.day);
+    if(!dias.every((d,i)=>i===0||d>dias[i-1]))continue;
+    const consecutivos=dias.slice(1).filter((d,i)=>d===dias[i]+1).length;
+    if(consecutivos<Math.max(9,Math.ceil((dias.length-1)*.70)))continue;
+    const diffs=cols.slice(1).map((v,i)=>v.x-cols[i].x).filter(v=>v>0).sort((a,b)=>a-b);
+    if(!diffs.length)continue;
+    const pitch=diffs[Math.floor(diffs.length/2)];
+    const regulares=diffs.filter(d=>d>=pitch*.55&&d<=pitch*1.65).length;
+    if(regulares/diffs.length<.75)continue;
+    candidatos.push({row:r,cols,pitch,left:cols[0].x-pitch*.62,right:cols[cols.length-1].x+pitch*.62,dayStart:dias[0],dayEnd:dias[dias.length-1]});
   }
-  if(!best||bestCount<20)return null;
-  const cols=[...best.byDay.entries()].map(([day,w])=>({day,x:(w.x0+w.x1)/2,x0:w.x0,x1:w.x1})).sort((a,b)=>a.x-b.x);
-  const diffs=cols.slice(1).map((v,i)=>v.x-cols[i].x).filter(v=>v>0).sort((a,b)=>a-b);
-  const pitch=diffs.length?diffs[Math.floor(diffs.length/2)]:18;
-  return {row:best.row,cols,pitch,left:cols[0].x-pitch*.62,right:cols[cols.length-1].x+pitch*.62};
+  if(!candidatos.length)return null;
+  candidatos.sort((a,b)=>b.cols.length-a.cols.length);
+  return candidatos[0];
 }
 function detectarFuncao(row){
   const ordered=row.slice().sort((a,b)=>a.x0-b.x0);
@@ -1885,100 +2034,187 @@ function detectarFuncao(row){
   return null;
 }
 function textoFolga(t){
-  const s=String(t||'').trim().toUpperCase();
-  if(FOLGA_RE.test(s))return s;
-  const m=s.match(/(?:\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*)/g);
-  return m&&m.length===1?m[0]:'';
+  const s=String(t||'').trim().toUpperCase().replace(/[–—]/g,'-');
+  // Aceita qualquer código alfabético curto que esteja dentro da grade de dias.
+  // Assim, códigos novos do RH (por exemplo INSS, T_CRM e T_SECAP) não somem.
+  if(/^\d{1,2}:\d{2}[A-Z]?$/.test(s))return s;
+  if(/^[A-Z][A-Z0-9_]{0,15}$/.test(s))return s;
+  if(s==='-')return s;
+  return '';
 }
 function contarDiasPreenchidos(days){return Object.keys(days||{}).reduce((n,d)=>n+(String(days[d]||'').trim()?1:0),0)}
+function nomeEscalaCompativel(a,b){
+  const normal=s=>N(s).replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const x=normal(a),y=normal(b),compactoX=x.replace(/ /g,''),compactoY=y.replace(/ /g,'');
+  if(!compactoX||!compactoY)return false;
+  if(compactoX===compactoY)return true;
+  const menor=compactoX.length<=compactoY.length?compactoX:compactoY;
+  const maior=compactoX.length<=compactoY.length?compactoY:compactoX;
+  const palavras=(compactoX.length<=compactoY.length?x:y).split(' ').filter(Boolean);
+  // Alguns PDFs truncam o final do nome na borda da célula. Aceita prefixo
+  // de pelo menos 3 palavras e 14 caracteres; a chamada sempre exige candidato único.
+  return menor.length>=14&&palavras.length>=3&&maior.startsWith(menor)&&menor.length/maior.length>=.68;
+}
 function inserirRegistroEscala(out,registro){
   const bp=String(registro.bp||'').trim();
-  const key=bp?'BP:'+bp:'NOME:'+N(registro.name);
-  const anterior=out[key];
+  let key=bp?'BP:'+bp:'NOME:'+N(registro.name),anterior=out[key],chaveAnterior=key;
+  // Relaciona uma linha simplificada sem BP à linha completa da mesma pessoa,
+  // sem permitir que um BP diferente seja fundido.
+  if(!anterior){
+    const candidatas=Object.keys(out).filter(k=>{
+      const e=out[k];
+      if(bp)return k.startsWith('NOME:')&&nomeEscalaCompativel(e.name,registro.name);
+      return k.startsWith('BP:')&&nomeEscalaCompativel(e.name,registro.name);
+    });
+    if(candidatas.length===1){chaveAnterior=candidatas[0];anterior=out[chaveAnterior];key=bp?'BP:'+bp:chaveAnterior;delete out[chaveAnterior]}
+  }
   if(!anterior){out[key]=registro;return}
-  const qtdAntiga=contarDiasPreenchidos(anterior.days),qtdNova=contarDiasPreenchidos(registro.days);
-  const principal=qtdNova>qtdAntiga?registro:anterior;
-  const complementar=principal===registro?anterior:registro;
-  const days={};
-  for(let d=1;d<=31;d++)days[d]=String(principal.days?.[d]||complementar.days?.[d]||'');
+  const days={...(anterior.days||{})};
+  for(let d=1;d<=31;d++){
+    const novo=String(registro.days&&registro.days[d]||'').trim();
+    if(novo)days[d]=novo;
+    else if(days[d]==null)days[d]='';
+  }
+  const nomeAnt=String(anterior.name||''),nomeNovo=String(registro.name||''),simplificado=!!registro.__auxiliarSimplificado;
   out[key]={
-    ...complementar,
-    ...principal,
-    bp:bp||anterior.bp||registro.bp||'',
-    name:(String(principal.name||'').length>=String(complementar.name||'').length)?principal.name:complementar.name,
-    guerra:principal.guerra||complementar.guerra||'',
+    ...anterior,...registro,
+    bp:simplificado?(anterior.bp||''):(bp||anterior.bp||registro.bp||''),
+    name:(simplificado?nomeAnt:(nomeNovo.length>=nomeAnt.length?nomeNovo:nomeAnt)),
+    guerra:simplificado?(anterior.guerra||''):(registro.guerra||anterior.guerra||''),
+    nomeGuerraTexto:simplificado?(anterior.nomeGuerraTexto||''):(registro.nomeGuerraTexto||anterior.nomeGuerraTexto||''),
+    turno:simplificado?(anterior.turno||''):(registro.turno||anterior.turno||''),
+    cargo:simplificado?(anterior.cargo||registro.cargo||''):(registro.cargo||anterior.cargo||''),
+    cargoOriginal:simplificado?(anterior.cargoOriginal||anterior.cargo||registro.cargoOriginal||''):(registro.cargoOriginal||anterior.cargoOriginal||''),
+    func:simplificado?(anterior.func||registro.func||'FOR_EMBARQUE'):(registro.func||anterior.func||''),
+    ch:simplificado?(Number(anterior.ch)||180):(Number(registro.ch)||Number(anterior.ch)||180),
+    jornada:simplificado?(anterior.jornada||''):(registro.jornada||anterior.jornada||''),
+    obs:simplificado?(anterior.obs||''):(registro.obs||anterior.obs||''),
+    __auxiliarSimplificado:simplificado&&!String(anterior.bp||'').trim(),
     days
   };
 }
-function parseEscalaPDF(P,out){
-  let total=0,layoutAnterior=null;
+function parseEscalaPDF(P,out,nomeArquivo=''){
+  let total=0,layoutAnterior=null,basicoAnterior=false;
   const TERMOS_CARGO=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER']);
   const IGNORAR_ALIAS=new Set(['FIXO','FICO','FOLGUISTA','LOJA']);
-  // Os PDFs FAN não usam sempre a mesma grafia: existem 0900-1700_BR,
-  // 0900_1700_BR, 11:00-1700_BR, 1200-2000 e jornadas sem o sufixo _BR.
   const RE_JORNADA=/^(?:\d{3,4}[-_]\d{3,4}|\d{1,2}:\d{2}[-_](?:\d{3,4}|\d{1,2}:\d{2}))(?:_BR)?$/i;
-  const RE_JORNADA_FLEX=/^(?:\d{3,4}|\d{1,2}:\d{2})[-_](?:\d{3,4}|\d{1,2}:\d{2})(?:_BR)?$/i;
   const RE_NOME=/^[A-Z][A-Z.'-]*$/;
-  const RE_DIA=/\d{1,2}:\d{2}[A-Z]?|T_[A-Z0-9]+|FPA|FRD?|FA|FE|FC|EP|AB|DM|LG|LM|IT|LC|T\d*/gi;
+  const arquivoAux=/AUXILIAR/.test(N(nomeArquivo));
+  const textoCompleto=P.map(pg=>pg.map(w=>N(w.t)).join(' ')).join(' ');
+  const matrizAux=arquivoAux||(/AUX/.test(textoCompleto)&&/PISTA/.test(textoCompleto)&&!P.some(pg=>pg.some(w=>N(w.t).startsWith('FOR_'))));
+  const valorDia=(w,lay)=>{
+    const raw=String(w&&w.t||'').trim(),valor=textoFolga(raw);if(!valor)return null;
+    const cx=(Number(w.x0)+Number(w.x1))/2;if(cx<lay.left||cx>lay.right)return null;
+    let col=null,dist=Infinity;
+    lay.cols.forEach(c=>{const d=Math.abs(c.x-cx);if(d<dist){dist=d;col=c}});
+    return col&&dist<=lay.pitch*.82?{day:col.day,value:valor}:null;
+  };
+  const diasDaLinha=(r,lay)=>{
+    const days={};r.forEach(w=>{const v=valorDia(w,lay);if(v)days[v.day]=v.value});return days;
+  };
   P.forEach(W=>{
     const R=grp(W),encontrado=encontrarCabecalhoDias(R);
     let lay=encontrado||layoutAnterior;if(!lay)return;
-    const cabecalho=R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>N(w.t)==='CARGO'))||[];
+    const cabecalho=R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>N(w.t)==='CARGO'))||
+      R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>diaCabecalho(w.t)))||[];
     const colabH=cabecalho.find(w=>N(w.t).includes('COLABORADOR'));
-    const chH=cabecalho.find(w=>N(w.t)==='CH');
+    const funcH=cabecalho.find(w=>N(w.t)==='FUNCAO'),turnoH=cabecalho.find(w=>N(w.t)==='TURNO'),chH=cabecalho.find(w=>N(w.t)==='CH');
+    const bpH=cabecalho.find(w=>N(w.t)==='BP'),cargoH=cabecalho.find(w=>N(w.t)==='CARGO');
+    const detalhado=!!funcH||!!bpH||R.some(r=>r.some(w=>detectarFuncao(r)));
     if(encontrado){
-      lay=Object.assign({},encontrado,{nameMin:colabH?colabH.x0-encontrado.pitch*2.2:encontrado.left-encontrado.pitch*2.2,
+      lay=Object.assign({},encontrado,{
+        nameMin:colabH?colabH.x0-encontrado.pitch*1.2:encontrado.left-encontrado.pitch*1.2,
         nameMax:encontrado.cols[0].x-encontrado.pitch*.70,
-        chCenter:chH?(chH.x0+chH.x1)/2:null});
+        chCenter:chH?(chH.x0+chH.x1)/2:null,
+        funcCenter:funcH?(funcH.x0+funcH.x1)/2:null,
+        turnoCenter:turnoH?(turnoH.x0+turnoH.x1)/2:null,
+        bpCenter:bpH?(bpH.x0+bpH.x1)/2:null,
+        cargoCenter:cargoH?(cargoH.x0+cargoH.x1)/2:null
+      });
       layoutAnterior=lay;
+      basicoAnterior=!detalhado&&matrizAux;
     }
-    const nameMin=lay.nameMin!=null?lay.nameMin:(colabH?colabH.x0-lay.pitch*2.2:lay.left-lay.pitch*2.2);
-    const nameMax=lay.nameMax!=null?lay.nameMax:lay.cols[0].x-lay.pitch*.70;
+    const nomeMin=lay.nameMin!=null?lay.nameMin:(colabH?colabH.x0-lay.pitch*1.2:lay.left-lay.pitch*1.2);
+    const nomeMax=lay.nameMax!=null?lay.nameMax:lay.cols[0].x-lay.pitch*.70;
     const chCenter=lay.chCenter!=null?lay.chCenter:(chH?(chH.x0+chH.x1)/2:null);
+    const modoBasico=!detalhado&&(basicoAnterior||matrizAux);
+    if(modoBasico){
+      let pendente=[],pendenteY=null;
+      const headerY=lay.row.reduce((s,w)=>s+w.y,0)/Math.max(1,lay.row.length);
+      R.forEach(r=>{
+        if(r===lay.row)return;
+        const ry=r.reduce((s,w)=>s+w.y,0)/Math.max(1,r.length);
+        if(ry>=headerY)return;
+        const nomes=r.filter(w=>Number(w.x1)<lay.left&&RE_NOME.test(N(w.t))&&!/^COLABORADOR/.test(N(w.t)))
+          .sort((a,b)=>a.x0-b.x0).map(w=>String(w.t).trim());
+        const days=diasDaLinha(r,lay),temDias=Object.keys(days).length>0;
+        if(nomes.length){
+          if(temDias){
+            const name=nomes.join(' ').replace(/\s+/g,' ').trim();
+            if(name.length>=5){inserirRegistroEscala(out,{name,bp:'',guerra:'',func:'FOR_EMBARQUE',ch:180,cargo:'AUXILIAR DESPACHO PISTA',turno:'',jornada:'',obs:'',days,__auxiliarSimplificado:true});total++}
+            pendente=[];pendenteY=null;
+          }else{
+            if(pendenteY!=null&&Math.abs(ry-pendenteY)>16)pendente=[];
+            pendente=pendente.concat(nomes);pendenteY=ry;
+          }
+        }else if(temDias&&pendente.length&&pendenteY!=null&&Math.abs(ry-pendenteY)<=16){
+          const name=pendente.join(' ').replace(/\s+/g,' ').trim();
+          if(name.length>=5){inserirRegistroEscala(out,{name,bp:'',guerra:'',func:'FOR_EMBARQUE',ch:180,cargo:'AUXILIAR DESPACHO PISTA',turno:'',jornada:'',obs:'',days,__auxiliarSimplificado:true});total++}
+          pendente=[];pendenteY=null;
+        }
+      });
+      return;
+    }
     R.forEach(r=>{
       if(r===lay.row)return;
-      const info=detectarFuncao(r);if(!info)return;
-      // Busca primeiro a jornada completa; se o PDF dividir ou variar a grafia,
-      // usa qualquer célula com padrão de horário antes da primeira coluna de dias.
-      const antesDosDias=r.filter(w=>w.x0>=nameMin&&w.x0<lay.left+lay.pitch*.35);
-      let jornada=antesDosDias.filter(w=>RE_JORNADA_FLEX.test(String(w.t||'').trim())||RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
-      if(!jornada)jornada=antesDosDias.filter(w=>/^\d{1,2}:?\d{2}[-_]\d{2,4}(?:_BR)?$/i.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0];
-      const limiteNome=jornada?jornada.x0-.2:nameMax;
-      const bpW=r.find(w=>/^\d{6,9}$/.test(String(w.t||'').trim()));
+      const info=detectarFuncao(r);
+      let funcaoLinha=info?info.func:'';
+      if(!funcaoLinha&&lay.funcCenter!=null){
+        const candidatosFuncao=r.filter(w=>{
+          const token=N(w.t),center=(Number(w.x0)+Number(w.x1))/2;
+          return /^[A-Z][A-Z0-9_-]{1,15}$/.test(token)&&!CGS.has(token)&&Math.abs(center-lay.funcCenter)<=Math.max(lay.pitch*2.2,12);
+        }).sort((a,b)=>Math.abs((a.x0+a.x1)/2-lay.funcCenter)-Math.abs((b.x0+b.x1)/2-lay.funcCenter));
+        if(candidatosFuncao.length)funcaoLinha=N(candidatosFuncao[0].t);
+      }
+      if(!funcaoLinha)return;
+      const antesDosDias=r.filter(w=>w.x0>=nomeMin&&w.x0<lay.left+lay.pitch*.35);
+      const jornadaW=antesDosDias.filter(w=>RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0]||null;
+      const limiteNome=jornadaW?jornadaW.x0-.2:nomeMax;
+      const bpW=r.find(w=>/^\d{6,9}$/.test(String(w.t||'').trim())&&(lay.bpCenter==null||Math.abs((w.x0+w.x1)/2-lay.bpCenter)<=lay.pitch*1.8));
       const bp=bpW?String(bpW.t).trim():'';
       const chList=r.filter(w=>/^(120|180|210)$/.test(String(w.t||'').trim()));
-      let ch=210;
+      let ch=180;
       if(chList.length){const pick=chCenter==null?chList[0]:chList.reduce((a,b)=>Math.abs((a.x0+a.x1)/2-chCenter)<Math.abs((b.x0+b.x1)/2-chCenter)?a:b);ch=+pick.t}
-      // O nome é a coluna COLABORADORES, entre o cabeçalho e a jornada/OBS.
-      // Quando a jornada não vem no PDF, o limite é inferido pelo início da malha diária.
+      const turnoList=r.filter(w=>/^(MANHA|TARDE|NOITE|MADRUGADA)$/.test(N(w.t)));
+      let turno='';
+      if(turnoList.length){const pick=lay.turnoCenter==null?turnoList[0]:turnoList.reduce((a,b)=>Math.abs((a.x0+a.x1)/2-lay.turnoCenter)<Math.abs((b.x0+b.x1)/2-lay.turnoCenter)?a:b);turno=String(pick.t).trim().toUpperCase()}
       const nameTokens=r.filter(w=>{
         const token=N(w.t),x0=Number(w.x0);
-        return x0>=nameMin&&x0<limiteNome&&RE_NOME.test(token)&&!CGS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+        return x0>=nomeMin&&x0<limiteNome&&RE_NOME.test(token)&&!CGS.has(token)&&!['AFASTADO','AFASTADA','AFASTAMENTO'].includes(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
       }).sort((a,b)=>a.x0-b.x0);
       const name=nameTokens.map(w=>String(w.t).trim()).join(' ').replace(/\s+/g,' ').trim();
       if(!name||name.length<3)return;
       const cargoEnd=Math.max(0,...r.filter(w=>TERMOS_CARGO.has(N(w.t))).map(w=>Number(w.x1)||0));
+      const cargoTokens=r.filter(w=>{
+        const token=N(w.t),x0=Number(w.x0),x1=Number(w.x1);
+        return RE_NOME.test(token)&&!!bpW&&x0>=bpW.x1-.2&&x1<=cargoEnd+.8;
+      }).sort((a,b)=>a.x0-b.x0);
+      let cargo=cargoTokens.map(w=>String(w.t).trim()).join(' ').replace(/\s+/g,' ').trim();
+      if(!cargo){const allText=r.map(w=>N(w.t)).join(' ');cargo=/\bAUXILIAR\b/.test(allText)?'AUXILIAR DESPACHO PISTA':'AGENTE AEROPORTO'}
       const aliases=r.filter(w=>{
         const token=N(w.t),center=(Number(w.x0)+Number(w.x1))/2;
-        return center>cargoEnd+.5&&center<nameMin&&RE_NOME.test(token)&&!CGS.has(token)&&!IGNORAR_ALIAS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+        return center>cargoEnd+.5&&center<nomeMin&&RE_NOME.test(token)&&!CGS.has(token)&&!IGNORAR_ALIAS.has(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
       }).sort((a,b)=>a.x0-b.x0);
-      const guerra=aliases.map(w=>String(w.t).trim()).join(' ').trim();
-      const allText=r.map(w=>N(w.t)).join(' '),aux=/\bAUXILIAR\b|\bAUX\b/.test(allText);
-      const days={};for(let d=1;d<=31;d++)days[d]='';
-      r.forEach(w=>{
-        const cx=(w.x0+w.x1)/2;if(cx<lay.left||cx>lay.right)return;
-        const raw=String(w.t||'').trim();if(!raw)return;
-        const matches=[];RE_DIA.lastIndex=0;let m;
-        while((m=RE_DIA.exec(raw)))matches.push({v:m[0].toUpperCase(),pos:m.index+m[0].length/2});
-        if(!matches.length){const v=textoFolga(raw);if(v)matches.push({v,pos:raw.length/2})}
-        matches.forEach(mt=>{
-          const pos=w.x0+(mt.pos/Math.max(raw.length,1))*(w.x1-w.x0);
-          let col=lay.cols[0],dist=Infinity;lay.cols.forEach(c=>{const d=Math.abs(c.x-pos);if(d<dist){dist=d;col=c}});
-          if(dist<=lay.pitch*.8)days[col.day]=mt.v;
-        });
-      });
-      if(!contarDiasPreenchidos(days))return;
-      inserirRegistroEscala(out,{name,bp,guerra,func:info.func,ch,cargo:aux?'AUXILIAR DESPACHO PISTA':'AGENTE AEROPORTO',days});
+      const nomeGuerraTexto=aliases.map(w=>String(w.t).trim()).join(' ').trim();
+      const guerra=aliases.filter(w=>!IGNORAR_ALIAS.has(N(w.t))).map(w=>String(w.t).trim()).join(' ').trim();
+      const aux=/\bAUXILIAR\b|\bAUX\b/i.test(cargo);
+      const days=diasDaLinha(r,lay);
+      if(!Object.keys(days).length&&!bp)return;
+      const obsW=jornadaW?r.filter(w=>w.x0>jornadaW.x1&&w.x0<lay.left):[];
+      const observacoesStatus=r.filter(w=>['AFASTADO','AFASTADA','AFASTAMENTO'].includes(N(w.t))&&w.x0>=nomeMin&&w.x0<lay.left);
+      const obs=[...obsW,...observacoesStatus].map(w=>String(w.t||'').trim()).filter((t,i,a)=>t&&(['AFASTADO','AFASTADA','AFASTAMENTO'].includes(N(t))||!textoFolga(t))&&a.indexOf(t)===i).join(' ').trim();
+      let func=String(funcaoLinha||'').toUpperCase().replace(/FOR_CGA\b/,'FOR_HCC').replace(/FOR_CHECK-IN\b/,'FOR_CHECKIN');
+      inserirRegistroEscala(out,{name,bp,guerra,nomeGuerraTexto,func,ch,cargo:aux?cargo:'AGENTE AEROPORTO',cargoOriginal:cargo,turno,jornada:jornadaW?String(jornadaW.t).trim():'',obs,days});
       total++;
     });
   });
@@ -2042,35 +2278,42 @@ function cardInfo(){const e=$('#fescst'),m=$('#fmalst'),ms=Object.keys(EMPS).sor
   if(e)e.textContent=ms.length?'Carregado: '+ms.map(k=>mesTxt(k)+' ('+EMPS[k].length+' pessoas)').join(' · '):'Nenhuma escala carregada';
   const ds=Object.keys(MALHA).filter(malhaCheio).sort();
   if(m)m.textContent=ds.length?'Carregado: '+ds.length+' dias, de '+dataBR(ds[0])+' a '+dataBR(ds[ds.length-1])+' ('+ds.reduce((s,k)=>s+MALHA[k].length,0)+' saídas)':'Nenhuma malha carregada'}
+function completarMetadadosEscalaBasica(registros,mes){
+  const lista=(registros||[]).map(e=>({...e,days:{...(e.days||{})}}));
+  const base=((EMPS&&EMPS[mes])||(ls.get('emps3')||{})[mes]||[]).filter(e=>/AUXILIAR/i.test(String(e.cargo||'')));
+  const completos=lista.filter(e=>!e.__auxiliarSimplificado);
+  const simples=lista.filter(e=>e.__auxiliarSimplificado);
+  simples.forEach(e=>{
+    let candidatos=completos.filter(c=>nomeEscalaCompativel(c.name,e.name)&&/AUXILIAR/i.test(String(c.cargo||'')));
+    if(candidatos.length!==1)candidatos=base.filter(c=>nomeEscalaCompativel(c.name,e.name));
+    if(candidatos.length===1){
+      const c=candidatos[0];
+      completos.push({...c,...e,name:c.name||e.name,bp:c.bp||'',guerra:c.guerra||'',nomeGuerraTexto:c.nomeGuerraTexto||'',func:c.func||'FOR_EMBARQUE',ch:Number(c.ch)||180,cargo:c.cargo||e.cargo,cargoOriginal:c.cargoOriginal||c.cargo||e.cargo,turno:c.turno||'',jornada:c.jornada||'',obs:c.obs||'',days:{...(e.days||{})}});
+    }else completos.push({...e,name:e.name,func:'FOR_EMBARQUE',ch:180,cargo:'AUXILIAR DESPACHO PISTA',days:{...(e.days||{})}});
+  });
+  const dedup={};completos.forEach(e=>inserirRegistroEscala(dedup,e));
+  return Object.values(dedup).map(e=>{const x={...e};delete x.__auxiliarSimplificado;return x});
+}
 function mesclarEscalasExistentes(mes,novos){
-  // Os arquivos GERAL, AUXILIARES, HCC, LL e LOJA podem ser enviados juntos
-  // ou em seleções separadas. Nunca descartamos os grupos já importados do mês.
-  const base=Array.isArray(EMPS[mes])?EMPS[mes]:[];
+  // A importação atual é a fonte oficial do mês.
+  // Não reutiliza colaboradores nem dias salvos de PDFs/planilhas anteriores.
+  // Quando vários arquivos forem selecionados juntos, combina somente os dados
+  // encontrados nesses arquivos, sem completar lacunas com a escala antiga.
   const resultado=[];
   const nomeKey=e=>N(e&&e.name||'');
-  base.forEach(e=>{
-    // Remove resíduos de importações antigas que salvaram TURNO como nome.
-    if(!e||nomeKey(e).split(/\s+/).filter(Boolean).length<2)return;
-    resultado.push({...e,days:{...(e.days||{})}});
-  });
   (novos||[]).forEach(novo=>{
     if(!novo||nomeKey(novo).split(/\s+/).filter(Boolean).length<2)return;
     const bp=String(novo.bp||'').trim();
     let i=-1;
     if(bp){
       i=resultado.findIndex(e=>String(e.bp||'').trim()===bp);
-      // Compatibilidade com versões antigas que ainda não gravavam o BP.
       if(i<0)i=resultado.findIndex(e=>!String(e.bp||'').trim()&&nomeKey(e)===nomeKey(novo));
     }else{
       i=resultado.findIndex(e=>nomeKey(e)===nomeKey(novo));
     }
     if(i<0){resultado.push({...novo,days:{...(novo.days||{})}});return;}
-    const antigo=resultado[i],days={};
-    for(let d=1;d<=31;d++){
-      // O PDF que acabou de entrar tem prioridade; o anterior completa apenas lacunas.
-      days[d]=String((novo.days&&novo.days[d])||(antigo.days&&antigo.days[d])||'');
-    }
-    resultado[i]={...antigo,...novo,bp:bp||antigo.bp||'',guerra:novo.guerra||antigo.guerra||'',days};
+    const atual=resultado[i],days={...(atual.days||{}),...(novo.days||{})};
+    resultado[i]={...atual,...novo,bp:bp||atual.bp||'',guerra:novo.guerra||atual.guerra||'',days};
   });
   return resultado;
 }
@@ -2078,15 +2321,74 @@ function setEsc(mes,all){
   const combinada=mesclarEscalasExistentes(mes,all);
   EMPS[mes]=combinada;
   const U=ls.get('emps3')||{};U[mes]=combinada;ls.set('emps3',U);
+  if(ls.get('esc3_pdf_import_failed_month')===mes)ls.set('esc3_pdf_import_failed_month',null);
   selEmp();cardInfo();render();
-  $('#st').textContent='✅ Escala de folga de '+mesTxt(mes)+' carregada: '+combinada.length+' colaboradores únicos'+(curMonth()===mes?'; '+work().length+' trabalham no dia selecionado ('+fx()+'). Toque em Lançar escala operacional.':'. Escolha uma data de '+mesTxt(mes)+' para usá-la.')
+  const setores=[['Check-in','FOR_CHECKIN'],['Embarque','FOR_EMBARQUE'],['LL','FOR_LL'],['HCC/CGA','FOR_HCC'],['Loja','FOR_LOJA']];
+  const funcoesOperacionais=new Set(['FOR_CHECKIN','FOR_EMBARQUE','FOR_LL','FOR_LOJA','FOR_HCC']);
+  const resumo=setores.map(([nome,codigo])=>nome+': '+combinada.filter(e=>e.func===codigo&&!/AUXILIAR/i.test(String(e.cargo||''))).length).join(' · ')+' · Auxiliares: '+combinada.filter(e=>e.func==='FOR_EMBARQUE'&&/AUXILIAR/i.test(String(e.cargo||''))).length+' · Situações não escaláveis: '+combinada.filter(e=>!funcoesOperacionais.has(String(e.func||'').toUpperCase())).length;
+  const dias=diasCobertosEscala(combinada);
+  const cobertura=dias.length?'dias '+dias[0]+' a '+dias[dias.length-1]+' de '+mesTxt(mes):'nenhum dia identificado';
+  let mensagem='✅ Escala de folga importada e validada: '+combinada.length+' registros. '+resumo+'. Cobertura do PDF: '+cobertura+'.';
+  if(curMonth()===mes){
+    if(dias.length&&!dias.includes(+day()))mensagem+=' ⚠ A data selecionada ('+day()+'/'+mes.split('-')[1]+') não está coberta pelo PDF; o sistema bloqueará o lançamento de pessoas nesse dia.';
+    else mensagem+=' Pessoas com horário no dia selecionado: '+work().length+'.';
+  }else mensagem+=' Selecione uma data de '+mesTxt(mes)+' para usá-la.';
+  $('#st').textContent=mensagem;
+  persistirEscalaImportadaNuvem(mes,combinada);
+}
+function chaveRegistroEscala(e){const bp=String(e&&e.bp||'').trim();return bp?'BP:'+bp:'NOME:'+N(e&&e.name||'')}
+function fonteTemRegistroDaBase(registro,base){
+  const bp=String(registro&&registro.bp||'').trim();
+  if(bp)return base.some(e=>String(e.bp||'').trim()===bp);
+  const candidatas=base.filter(e=>nomeEscalaCompativel(e.name,registro&&registro.name));
+  return candidatas.length===1;
+}
+function consolidarFontesEscala(fontes,complementares={}){
+  const todos=(fontes||[]).filter(f=>Array.isArray(f.registros));
+  const candidatos=todos.map(f=>{
+    const funcoes=new Set(f.registros.map(e=>String(e.func||'').toUpperCase()).filter(v=>/^FOR_/.test(v)));
+    return {...f,quantidadeFuncoes:funcoes.size,funcoes:[...funcoes]};
+  }).filter(f=>f.quantidadeFuncoes>=4&&f.registros.length>=20);
+  let autoritativa=null;
+  if(candidatos.length){
+    candidatos.sort((a,b)=>{
+      const ta=Number(a.file&&a.file.lastModified)||0,tb=Number(b.file&&b.file.lastModified)||0;
+      return tb-ta||b.registros.length-a.registros.length||b.index-a.index;
+    });
+    autoritativa=candidatos[0];
+  }
+  const ordenadas=todos.slice().sort((a,b)=>{
+    const ta=Number(a.file&&a.file.lastModified)||0,tb=Number(b.file&&b.file.lastModified)||0;
+    return ta&&tb&&ta!==tb?ta-tb:a.index-b.index;
+  });
+  const resultado={};
+  if(autoritativa){
+    const base=autoritativa.registros;
+    // O roster do PDF com os setores consolidados define quem continua ativo.
+    // Os demais arquivos só complementam dias/metadados de quem também aparece
+    // nessa lista. Dentro desse limite, a data mais recente do arquivo prevalece.
+    ordenadas.forEach(f=>f.registros.forEach(e=>{
+      if(fonteTemRegistroDaBase(e,base))inserirRegistroEscala(resultado,e);
+    }));
+  }else{
+    // Quando os arquivos são separados por setor, todos os PDFs selecionados
+    // formam a importação atual. O arquivo mais recente prevalece nos dias repetidos.
+    ordenadas.forEach(f=>f.registros.forEach(e=>inserirRegistroEscala(resultado,e)));
+  }
+  Object.values(complementares||{}).forEach(e=>{
+    if(!autoritativa||fonteTemRegistroDaBase(e,autoritativa.registros))inserirRegistroEscala(resultado,e);
+  });
+  return {registros:Object.values(resultado),autoritativa};
 }
 $('#fesc').onchange=async e=>{
-  const fs=[...e.target.files];
+  const fs=[...e.target.files].map((file,index)=>({file,index})).sort((a,b)=>{const ta=Number(a.file.lastModified)||0,tb=Number(b.file.lastModified)||0;return ta&&tb&&ta!==tb?ta-tb:a.index-b.index}).map(x=>x.file);
   if(!fs.length)return;
-  const out={};let mes=null;const falhasAnexo=[],pdfsSemLinhas=[];
+  // Se a nova leitura falhar, o mês não poderá ser lançado usando a escala antiga.
+  ls.set('esc3_pdf_import_failed_month',curMonth());
+  const complementares={};let mes=null;const fontesPdf=[],falhasAnexo=[],pdfsSemLinhas=[],pdfsParciais=[];
   try{
-    for(const f of fs){
+    for(let indice=0;indice<fs.length;indice++){
+      const f=fs[indice];
       $('#st').textContent='Preparando '+f.name+'…';
       if(ehArquivoPdf(f)){
         try{await salvarAnexoPdf(f)}catch(err){falhasAnexo.push(f.name)}
@@ -2095,18 +2397,28 @@ $('#fesc').onchange=async e=>{
       $('#st').textContent='Lendo '+f.name+'…';
       const r=await readAny(f,(n,t)=>{$('#st').textContent='Lendo '+f.name+' — página '+n+' de '+t+'…'});
       if(r.pdf){
-        const totalLidos=parseEscalaPDF(r.pdf,out);
+        const dadosArquivo={},totalLidos=parseEscalaPDF(r.pdf,dadosArquivo,f.name),registros=Object.values(dadosArquivo);
         if(!totalLidos)pdfsSemLinhas.push(f.name);
+        const funcoes=new Set(registros.map(x=>String(x.func||'').toUpperCase()).filter(v=>/^FOR_/.test(v)));
+        if(funcoes.size>=3&&registros.length<20)pdfsParciais.push(f.name+' ('+registros.length+' registros, '+funcoes.size+' funções)');
+        fontesPdf.push({file:f,index:indice,registros,totalLidos,funcoes:[...funcoes]});
         const textoCabecalho=r.pdf.slice(0,4).map(pg=>grp(pg).slice(0,24).map(row=>row.map(w=>w.t).join(' ')).join('\n')).join('\n');
         mes=mes||detMesArquivo(f.name)||detMes(textoCabecalho);
         if(!totalLidos)$('#st').textContent='PDF lido ('+r.pdf.length+' página(s)), procurando a tabela de colaboradores e dias…';
       }else{
-        r.sheets.forEach(rows=>{parse(rows).forEach(x=>{out[x.name]=x});mes=mes||detMesRows(rows)});
+        r.sheets.forEach(rows=>{parse(rows).forEach(x=>{inserirRegistroEscala(complementares,x)});mes=mes||detMesRows(rows)});
         mes=mes||detMesArquivo(f.name);
       }
     }
-    const all=Object.values(out);
-    if(!all.length||!all.reduce((s,x)=>s+Object.values(x.days).filter(v=>norm(v)).length,0))
+    if(pdfsSemLinhas.length){
+      throw new Error('A leitura não foi completa. Não identifiquei colaboradores em: '+pdfsSemLinhas.join(', ')+'. A importação foi cancelada para evitar uma escala parcial ou antiga.');
+    }
+    if(pdfsParciais.length){
+      throw new Error('A leitura parece incompleta nos arquivos: '+pdfsParciais.join(', ')+'. Foram detectadas poucas linhas para PDFs com vários setores. Confira a qualidade/estrutura do arquivo antes de lançar.');
+    }
+    const consolidacao=consolidarFontesEscala(fontesPdf,complementares);
+    const all=completarMetadadosEscalaBasica(consolidacao.registros,mes||curMonth());
+    if(!all.length||!all.reduce((s,x)=>s+Object.values(x.days).filter(v=>String(v||'').trim()).length,0))
       throw new Error('Não encontrei os colaboradores e os dias de folga. Confira se o PDF tem texto selecionável e uma tabela com nomes, códigos de folga e dias do mês. Se possível, envie a planilha original em Excel (.xlsx).');
     if(!mes){
       PEND=all;$('#emonw').hidden=false;
@@ -2114,11 +2426,11 @@ $('#fesc').onchange=async e=>{
       cardInfo();await renderAnexosPdf();e.target.value='';return;
     }
     setEsc(mes,all);
-    if(pdfsSemLinhas.length)$('#st').textContent+=' Atenção: não identifiquei colaboradores nestes PDFs: '+pdfsSemLinhas.join(', ')+'. Confira se foram selecionados os arquivos corretos.';
+    if(consolidacao.autoritativa)$('#st').textContent+=' PDF consolidado usado como lista oficial de pessoas; arquivos adicionais só complementaram registros presentes nele.';
     if(falhasAnexo.length)$('#st').textContent+=' Atenção: a escala foi importada, mas não consegui guardar na lista estes anexos: '+falhasAnexo.join(', ')+'.';
     await renderAnexosPdf();
   }catch(x){
-    $('#st').textContent='⚠ '+((x&&x.message)||'Não consegui ler a escala de folga.')+(falhasAnexo.length?' Não foi possível guardar: '+falhasAnexo.join(', ')+'.':'');
+    $('#st').textContent='⚠ '+((x&&x.message)||'Não consegui ler a escala de folga.')+' A escala anterior foi preservada, mas o lançamento do mês '+mesTxt(curMonth())+' ficou bloqueado até uma leitura válida.'+(falhasAnexo.length?' Não foi possível guardar: '+falhasAnexo.join(', ')+'.':'');
     await renderAnexosPdf();
   }
   e.target.value='';
@@ -2171,13 +2483,13 @@ $('#fmal').onchange=async e=>{
   finally{e.target.value='';await renderAnexosMalhaPdf()}
 };
 /* ===== filtros de horário editáveis ===== */
-$('#ftrim').checked=CFG.trim!==false;$('#fsla1').value=CFG.sla1;$('#fsla2').value=CFG.sla2;$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;{const l=document.querySelector('#top .lg');if(l)l.innerHTML='<img src="'+LOGOSRC+'" alt="">';const av=document.querySelector('#chh .av');if(av)av.innerHTML='<img src="'+LOGOSRC+'" alt="">'}$('#dfrom').value=CFG.da;$('#dfrom2').value=CFG.db;$('#dto2').value=CFG.dc;$('#efrom').value=CFG.ei;$('#eto').value=CFG.ef;$('#vfrom').value=CFG.vi;$('#vto').value=CFG.vf;
+$('#ftrim').checked=CFG.trim!==false;$('#fsla1').value=CFG.sla1;$('#fsla2').value=CFG.sla2;$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi||'';{const l=document.querySelector('#top .lg');if(l)l.innerHTML='<img src="'+LOGOSRC+'" alt="">';const av=document.querySelector('#chh .av');if(av)av.innerHTML='<img src="'+LOGOSRC+'" alt="">'}$('#dfrom').value=CFG.da;$('#dfrom2').value=CFG.db;$('#dto2').value=CFG.dc;$('#efrom').value=CFG.ei;$('#eto').value=CFG.ef;$('#vfrom').value=CFG.vi;$('#vto').value=CFG.vf;
 ['efrom','eto','vfrom','vto'].forEach(id=>$('#'+id).addEventListener('change',()=>{
   const g=i=>$('#'+i).value;if(g('efrom'))CFG.ei=g('efrom');if(g('eto'))CFG.ef=g('eto');if(g('vfrom'))CFG.vi=g('vfrom');if(g('vto'))CFG.vf=g('vto');ls.set('cfg3',CFG);
   if(id[0]==='v'){if(Object.keys(ST.c||{}).length){launch(1);$('#st').textContent='Voos de '+CFG.vi+' até '+CFG.vf+': '+window._nv+' voos (o resto da escala foi mantido).'}else launch(0)}
   else{render();$('#st').textContent='Funcionários de '+CFG.ei+' até '+CFG.ef+': '+work().length+' no dia selecionado. Toque em Lançar escala operacional para aplicar.'}}));
 ['dfrom','dfrom2','dto2'].forEach(id=>$('#'+id).addEventListener('change',()=>{const g=i=>$('#'+i).value;if(g('dfrom'))CFG.da=g('dfrom');if(g('dfrom2'))CFG.db=g('dfrom2');if(g('dto2'))CFG.dc=g('dto2');ls.set('cfg3',CFG);$('#st').textContent='Desembarque: 1ª parte entra a partir de '+CFG.da+'; 2ª parte entra de '+CFG.db+' até '+CFG.dc+'. Toque em Lançar escala operacional para aplicar.'}));
-['fnoemb','fconect'].forEach(id=>$('#'+id).addEventListener('change',()=>{CFG.noemb=$('#fnoemb').value.toUpperCase();CFG.conect=$('#fconect').value.toUpperCase().trim();$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;ls.set('cfg3',CFG);$('#st').textContent='Regras salvas. Toque em Lançar escala operacional para aplicar.'}));
+['fnoemb','fconect','fpdi'].forEach(id=>$('#'+id).addEventListener('change',()=>{CFG.noemb=$('#fnoemb').value.toUpperCase();CFG.conect=$('#fconect').value.toUpperCase().trim();CFG.pdi=$('#fpdi').value.toUpperCase().trim();$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi;ls.set('cfg3',CFG);$('#st').textContent='Regras salvas. Toque em Lançar escala operacional para aplicar.'}));
 $('#ftrim').addEventListener('change',()=>{CFG.trim=$('#ftrim').checked;ls.set('cfg3',CFG);$('#st').textContent='Ajuste do check-in '+(CFG.trim?'ligado':'desligado')+'. Toque em Lançar escala operacional para aplicar.'});
 ['fsla1','fsla2'].forEach(id=>$('#'+id).addEventListener('change',()=>{const a=parseInt($('#fsla1').value,10),b=parseInt($('#fsla2').value,10);if(a>=0)CFG.sla1=a;if(b>=0)CFG.sla2=b;ls.set('cfg3',CFG);if(Object.keys(ST.c||{}).length){launch(1);$('#st').textContent='SLA: agente 1 chega '+CFG.sla1+' min antes do voo e agente 2 '+CFG.sla2+' min antes. Agentes dos voos refeitos.'}else $('#st').textContent='SLA salvo: agente 1 '+CFG.sla1+' min, agente 2 '+CFG.sla2+' min antes do voo.'}));
 /* ===== cabeçalho e abas (celular) ===== */
