@@ -1115,6 +1115,16 @@ const addH=(t,ch)=>{const p=t.split(':').map(Number);return String((p[0]+(ch>=21
 const day=()=>new Date($('#date').value+'T12:00').getDate();
 const key=()=>'esc3:'+$('#date').value;
 const TP=['PDI 1','FILTER Regular 1','FILTER Regular 2','FILTER Regular 3','FILTER HVC HUB','ENCERRAMENTO 1','ENCERRAMENTO 2','BRS Fila','CAPTAÇÃO Bag','MONTAGEM Inter','CONECTIVIDADE'];
+// Faixas obrigatórias de cobertura por posição. Os horários da posição são fixos;
+// o funcionário selecionado precisa estar escalado durante toda a faixa.
+const TP_REQUIRED_WINDOWS=Object.freeze({
+  0:{i:'07:00',f:'15:00'},
+  1:{i:'06:30',f:'11:00'},
+  2:{i:'11:00',f:'15:00'},
+  3:{i:'15:00',f:'21:30'},
+  5:{i:'11:00',f:'17:00'},
+  6:{i:'17:00',f:'18:50'}
+});
 const IN=['PROFILE','FILTER','PREMIUM','PREMIUM','BAG DROP','BAG DROP','PRIORIDADE','OUTROS SERVIÇOS'];
 const DOM=['CAPTAÇÃO Bag','OUTROS SERVIÇOS','PRIORIDADE LEI','PRIORIDADE LEI','OUTROS SERVIÇOS','FIXO SBD','SBD','SBD','SBD','BAG DROP','BAG DROP','BAG DROP','ACESSO PREMIUM','ACESSO PREMIUM','ACESSO PREMIUM','ACESSO PREMIUM','ACESSO PREMIUM'];
 const APR=[['ALLAN','TERÇA CURSO','08:00 - 12:00'],['GEANA e CAROL','QUINTA CURSO','11:30 - 15:30'],['GABY','TERÇA CURSO','12:30 - 16:30'],['MIGUEL','TERÇA CURSO','13:00 - 17:00'],['ANDRESSA','QUINTA CURSO','14:00 - 18:00']];
@@ -1147,6 +1157,60 @@ function work(){
   W.forEach(e=>{if(c2[e.sn]>1&&!e.guerra)e.sn=e.name.split(' ').slice(0,2).join(' ')});
   return W.sort((a,b)=>a.i.localeCompare(b.i)||a.sn.localeCompare(b.sn));
 }
+function tpCobreFaixa(pessoa,linha){
+  const faixa=TP_REQUIRED_WINDOWS[Number(linha)];
+  return !!(pessoa&&faixa&&horaValidaVoo(faixa.i)&&horaValidaVoo(faixa.f)&&
+    mm(pessoa.i)<=mm(faixa.i)&&mm(pessoa.f)>=mm(faixa.f));
+}
+function janelaTP(linha){return TP_REQUIRED_WINDOWS[Number(linha)]||null}
+function montarCoberturaTouchPoints(W,conectividade){
+  const c={},usados=new Set(),faltas=[];
+  // Mantém as faixas visíveis mesmo quando não existe pessoa elegível.
+  Object.entries(TP_REQUIRED_WINDOWS).forEach(([r,faixa])=>{
+    const base='tp.'+r+'.0';c[base+'i']=faixa.i;c[base+'f']=faixa.f;
+  });
+  const podeUsar=p=>p&&!pessoaRemovidaManualmente(p.sn)&&(!conectividade||nm2(p.sn)!==nm2(conectividade.nome));
+
+  // PDI só recebe um dos nomes autorizados e precisa cobrir 07:00–15:00.
+  const permitidos=String(CFG.pdi||'').split(/[,;\n]+/).map(nm2).filter(Boolean);
+  const pdi=W.filter(p=>podeUsar(p)&&permitidos.some(q=>[p.sn,p.guerra,p.name,p.name&&p.name.split(' ')[0]].some(v=>nm2(v)===q))&&tpCobreFaixa(p,0))
+    .sort((a,b)=>Math.abs(mm(a.i)-mm('07:00'))-Math.abs(mm(b.i)-mm('07:00'))||a.sn.localeCompare(b.sn))[0];
+  if(pdi){c['tp.0.0n']=pdi.sn;usados.add(nm2(pdi.sn));}
+  else faltas.push('PDI 1 (07:00–15:00)');
+
+  // Os cinco postos restantes são preenchidos por correspondência de horários.
+  // O algoritmo tenta maximizar a quantidade de postos cobertos sem repetir nomes.
+  const linhas=[1,2,3,5,6];
+  const slots=linhas.map(r=>{
+    const faixa=TP_REQUIRED_WINDOWS[r];
+    const candidatos=W.filter(p=>podeUsar(p)&&p.func==='FOR_CHECKIN'&&!/AUXILIAR/i.test(String(p.cargo||''))&&tpCobreFaixa(p,r));
+    candidatos.sort((a,b)=>{
+      const fit=p=>Math.abs(mm(p.i)-mm(faixa.i))*2+Math.abs(mm(p.f)-mm(faixa.f));
+      return fit(a)-fit(b)||a.sn.localeCompare(b.sn);
+    });
+    // Rotação determinística por dia para não favorecer sempre o mesmo nome.
+    if(candidatos.length>1){const giro=(Number(day())*17+r*11)%candidatos.length;candidatos.push(...candidatos.splice(0,giro));}
+    return {r,candidatos};
+  }).sort((a,b)=>a.candidatos.length-b.candidatos.length||a.r-b.r);
+  const donoPorNome=new Map(),escolhidosPorLinha=new Map();
+  function alocar(slot,visitados){
+    for(const pessoa of slot.candidatos){
+      const nome=nm2(pessoa.sn);if(usados.has(nome)||visitados.has(nome))continue;
+      visitados.add(nome);const atual=donoPorNome.get(nome);
+      if(!atual||alocar(atual,visitados)){
+        donoPorNome.set(nome,slot);escolhidosPorLinha.set(slot.r,pessoa);return true;
+      }
+    }
+    return false;
+  }
+  slots.forEach(slot=>alocar(slot,new Set()));
+  linhas.forEach(r=>{
+    const pessoa=escolhidosPorLinha.get(r);
+    if(pessoa){c['tp.'+r+'.0n']=pessoa.sn;usados.add(nm2(pessoa.sn));}
+    else faltas.push(TP[r]+' ('+TP_REQUIRED_WINDOWS[r].i+'–'+TP_REQUIRED_WINDOWS[r].f+')');
+  });
+  return {c,usados,faltas};
+}
 function diasCobertosEscala(lista){
   const dias=new Set();
   (lista||[]).forEach(e=>Object.entries(e.days||{}).forEach(([d,v])=>{if(String(v||'').trim()&&Number(d)>=1&&Number(d)<=31)dias.add(Number(d))}));
@@ -1170,6 +1234,7 @@ function launch0(vo){
   if(escOk()&&!W.length){$('#st').textContent='Nenhum colaborador com horário (entrada '+CFG.ei+' a '+CFG.ef+') no dia '+day()+'. Confira a data e os horários do painel ⚙.';return}
   if(!vo)UN.push(JSON.stringify(ST));
   const c={},n={},P=e=>e.i+'-'+e.f,isA=e=>/AUXILIAR/.test(e.cargo),rt=L=>{const k=L.length?(day()*5)%L.length:0;return L.slice(k).concat(L.slice(0,k))};
+  const FX=fixoConect(),coberturaTP=montarCoberturaTouchPoints(W,FX);Object.assign(c,coberturaTP.c);
   const aux=W.filter(isA);
   aux.forEach((e,i)=>{c[`pt.${i}.n`]=e.sn;c[`pt.${i}.e`]=e.i;c[`pt.${i}.s`]=e.f});n.pt=Math.max(DEF.pt,aux.length);
   let m=0;
@@ -1179,14 +1244,13 @@ function launch0(vo){
     const L=W.filter(e=>(e.ch>=210?'210':e.ch>=180?'180':'120')===g),h=Math.ceil(L.length/2);
     L.forEach((e,i)=>{const s=i<h?'L':'R',j=i<h?i:i-h;c[`g${g}.${s}.${j}.n`]=e.sn;c[`g${g}.${s}.${j}.e`]=P(e)});
     n['g'+g]=Math.max(DEF['g'+g],h)});
-  const FX=fixoConect(),CK=W.filter(e=>e.func==='FOR_CHECKIN'&&!isA(e)&&!(FX&&nm2(e.sn)===FX.nome)),H=e=>+e.i.slice(0,2);
+  const reservadosTP=coberturaTP.usados,CK=W.filter(e=>e.func==='FOR_CHECKIN'&&!isA(e)&&!reservadosTP.has(nm2(e.sn))&&(FX&&nm2(e.sn)===FX.nome?false:true)),H=e=>+e.i.slice(0,2);
   const S=(id,R,a)=>Array.from({length:R},(_,r)=>[id,r,a]);
-  const dA=S('dom',DOM.length,0),dB=S('dom',DOM.length,1),tp=S('tp',TP.length,0).filter(x=>x[1]!==0&&x[1]!==TP.indexOf('CONECTIVIDADE')),inn=S('in',IN.length,0);
+  const dA=S('dom',DOM.length,0),dB=S('dom',DOM.length,1),tp=S('tp',TP.length,0).filter(x=>x[1]!==0&&x[1]!==TP.indexOf('CONECTIVIDADE')&&!TP_REQUIRED_WINDOWS[x[1]]),inn=S('in',IN.length,0);
   const pl=(L,sl,ov)=>L.forEach(e=>{const s=sl.shift()||(ov&&ov.shift());if(s){const p=s[0]+'.'+s[1]+'.'+s[2];c[p+'n']=e.sn;c[p+'i']=e.i;c[p+'f']=e.f}});
   pl(rt(CK.filter(e=>H(e)>=5&&H(e)<11)),dA,tp);
   pl(rt(CK.filter(e=>H(e)>=11&&H(e)<19)),dB,tp);
   pl(CK.filter(e=>H(e)<5||H(e)>=19),inn);
-  const PDI=fixoPdi();if(PDI){const r=0;c['tp.'+r+'.0n']=PDI.nome;c['tp.'+r+'.0i']=PDI.t;c['tp.'+r+'.0f']=addH(PDI.t,PDI.e.ch)}
   const AC={'321':'A321','328':'A320','32S':'A320','31R':'A320','78N':'B738'};
   let VS=(malhaOk()?MALHA[$('#date').value]:[]).filter(v=>v[2]>=CFG.vi&&v[2]<=CFG.vf&&v[0]!=='4691'&&v[0]!=='3739'&&!voosRemovidos().has(String(v[0]).replace(/\D/g,'')));
   const manuais=new Set(voosManuaisRegistrados());if(vo&&manuais.size){const atuais=flights();atuais.forEach(f=>{const num=String(f.v||'').replace(/\D/g,'');if(num&&manuais.has(num)&&!VS.some(v=>String(v[0]).replace(/\D/g,'')===num)&&f.s)VS.push([num,f.d,f.s,f.a])});VS.sort((a,b)=>a[2].localeCompare(b[2]))}
@@ -1195,7 +1259,9 @@ function launch0(vo){
   FXM='';{const r=TP.indexOf('CONECTIVIDADE');
     if(FX&&FX.t){c['tp.'+r+'.0n']=FX.nome;c['tp.'+r+'.0i']=FX.t;c['tp.'+r+'.0f']=addH(FX.t,FX.e.ch)}
     else if(FX)FXM=' ⚠ '+FX.nome+' (CONECTIVIDADE) está de folga/ausente'+(FX.off?' ('+FX.off+')':'')+': ficou em branco.';
-    else if(CFG.conect&&escOk())FXM=' ⚠ Não achei "'+CFG.conect+'" na escala para CONECTIVIDADE.';const PDI=fixoPdi();if(!String(CFG.pdi||'').trim())FXM+=' ⚠ Configure os nomes autorizados para PDI no painel Arquivos e horários.';else if(!PDI)FXM+=' ⚠ Nenhum dos nomes autorizados para PDI está trabalhando nesta data.'}
+    else if(CFG.conect&&escOk())FXM=' ⚠ Não achei "'+CFG.conect+'" na escala para CONECTIVIDADE.';
+    if(!String(CFG.pdi||'').trim())FXM+=' ⚠ Configure os nomes autorizados para PDI no painel Arquivos e horários.'}
+  const TPM=coberturaTP.faltas.length?' ⚠ TOUCH POINTS sem cobertura integral: '+coberturaTP.faltas.join('; ')+'.':'';
   const M=t=>+t.slice(0,2)*60+ +t.slice(3,5),DU=e=>e.ch>=210?480:e.ch>=180?360:240,cov=(e,s)=>M(e.i)<=s&&s<=M(e.i)+DU(e);
   const AUXW=W.filter(isA),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isA(e)&&!isNoEmb(e));
   const f3=new Set(),DN=day(),SEC=[[0,2],[1,1],[2,1],[3,2],[4,2]],cn={},la={},WIN=[e=>mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db),e=>mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)];
@@ -1215,7 +1281,7 @@ function launch0(vo){
       const b=pick(AG,s,new Set([a]),use,1,CFG.sla2);if(b){c[p+'a2']=b.sn;use[b.sn]=(use[b.sn]||0)+1}}}});
   [['a1'],['a2']].forEach(k=>VS.forEach((v,i)=>{const s=M(v[2]);if(s<780)return;
     const a=pick(AG,s,new Set(AG.filter(e=>U.has(e))),{},0,k[0]==='a1'?CFG.sla1:CFG.sla2);if(a){c[`vo.${i}.${k[0]}`]=a.sn;U.add(a)}}));
-  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
+  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+TPM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
 }
 const V=(k,d)=>esc(ST.c[k]!=null?ST.c[k]:(d||''));
 const I=(k,d,c,nm)=>`<td${c?` class="${c}"`:''}><input data-k="${k}" value="${V(k,d)}"${nm?' list="ag"':''}></td>`;
@@ -1300,12 +1366,17 @@ document.addEventListener('change',e=>{
       if(!resultado.a1||!resultado.a2)$('#st').textContent=resultado.mensagem;
     }
   }
-  const nomeSlot=k.match(/^(?:tp|in|dom|loja|ll|cga|gad|pt|g\d+)\..*\.n$/);
+  const nomeSlot=/^(?:(?:tp|in|dom)\.\d+\.\dn|(?:loja|ll|cga|gad|pt|g\d+)\..*\.n)$/.test(k);
   if(nomeSlot&&ST.c[k]){
-    const pessoa=resolverAgenteEscalado(ST.c[k]);
-    if(pessoa){ST.c[k]=pessoa.sn;e.target.value=pessoa.sn;atualizarHorarioFuncionarioNoQuadro(pessoa.sn)}
-    else{
-      const anterior=String(e.target.__valorAnteriorCelula||'');
+    const pessoa=resolverAgenteEscalado(ST.c[k]),tpM=k.match(/^tp\.(\d+)\.0n$/),tpW=tpM&&janelaTP(tpM[1]);
+    const anterior=String(e.target.__valorAnteriorCelula||'');
+    if(pessoa&&tpW&&!tpCobreFaixa(pessoa,tpM[1])){
+      if(anterior){ST.c[k]=anterior;e.target.value=anterior}else{delete ST.c[k];e.target.value=''}
+      $('#st').textContent='⚠ '+pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'). Escolha alguém que trabalhe durante toda a faixa.';
+    }else if(pessoa){
+      ST.c[k]=pessoa.sn;e.target.value=pessoa.sn;atualizarHorarioFuncionarioNoQuadro(pessoa.sn);
+      if(tpW){const base='tp.'+tpM[1]+'.0';const ini=document.querySelector('[data-k="'+base+'i"]'),fim=document.querySelector('[data-k="'+base+'f"]');if(ini)ini.value=tpW.i;if(fim)fim.value=tpW.f;}
+    }else{
       if(anterior){ST.c[k]=anterior;e.target.value=anterior;atualizarHorarioFuncionarioNoQuadro(anterior)}
       else{delete ST.c[k];e.target.value=''}
       $('#st').textContent='⚠ Funcionário não encontrado como trabalhando na data selecionada. Confira o PDF diário de folgas e tente novamente.';
@@ -1693,12 +1764,15 @@ let FXM='';
 function fixoConect(){const q=nm2(CFG.conect||'');if(!q||!escOk())return null;
   const e=EMP.find(x=>nm2(x.guerra||x.name.split(' ')[0])===q)||EMP.find(x=>nm2(x.name.split(' ')[0])===q);if(!e)return null;
   const v=e.days[day()],t=norm(v);return {e,nome:nm2(e.guerra||e.name.split(' ')[0]),t,off:t?'':String(v||'')}}
-function fixoPdi(){if(!escOk())return null;const permitidos=String(CFG.pdi||'').split(/[,;\n]+/).map(nm2).filter(Boolean),W=work();for(const q of permitidos){const e=W.find(x=>nm2(x.sn)===q||nm2(x.guerra||'')===q||nm2(x.name)===q||nm2(x.name.split(' ')[0])===q);if(e)return {e,nome:e.sn,t:e.i}}return null}
+function fixoPdi(){if(!escOk())return null;const permitidos=String(CFG.pdi||'').split(/[,;\n]+/).map(nm2).filter(Boolean),W=work();for(const q of permitidos){const e=W.find(x=>(nm2(x.sn)===q||nm2(x.guerra||'')===q||nm2(x.name)===q||nm2(x.name.split(' ')[0])===q)&&tpCobreFaixa(x,0));if(e)return {e,nome:e.sn,t:'07:00'}}return null}
 function trimCheckin(){
   if(CFG.trim===false)return 0;
   const arr={};flights().forEach(f=>{if(!f.v||!f.s)return;[['a1',CFG.sla1],['a2',CFG.sla2]].forEach(a=>{const n=nm2(f[a[0]]);if(!n)return;const A=mm(f.s)-a[1];if(arr[n]==null||A<arr[n])arr[n]=A})});
   const sl=[];TP.forEach((_,r)=>sl.push(['tp',r,0]));IN.forEach((_,r)=>sl.push(['in',r,0]));DOM.forEach((_,r)=>{sl.push(['dom',r,0]);sl.push(['dom',r,1])});
-  let k=0;sl.forEach(s=>{const p=s[0]+'.'+s[1]+'.'+s[2],n=nm2(ST.c[p+'n']);if(!n||arr[n]==null)return;const i=ST.c[p+'i'],f=ST.c[p+'f'];if(!i||!f)return;
+  let k=0;sl.forEach(s=>{const p=s[0]+'.'+s[1]+'.'+s[2],n=nm2(ST.c[p+'n']);if(!n||arr[n]==null)return;
+    // As faixas obrigatórias dos Touch Points representam cobertura da posição e não podem ser encurtadas.
+    if(s[0]==='tp'&&TP_REQUIRED_WINDOWS[Number(s[1])])return;
+    const i=ST.c[p+'i'],f=ST.c[p+'f'];if(!i||!f)return;
     const A=arr[n];if(A>mm(i)&&A<mm(f)){ST.c[p+'f']=hm(A);k++}});return k}
 function fixarNaoEmbarqueEmPosicao(){
   const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
@@ -1731,7 +1805,7 @@ function fixarNaoEmbarqueEmPosicao(){
 }
 function garantirCoberturaPrioridadeLei(){
   const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn)),FX=fixoConect(),bloqueado=FX?nm2(FX.nome):'';
-  const emOutroSetor=nome=>['loja','ll','cga','gad','pt'].some(tipo=>{
+  const emOutroSetor=nome=>[0,1,2,3,5,6].some(r=>nm2(ST.c['tp.'+r+'.0n'])===nm2(nome))||['loja','ll','cga','gad','pt'].some(tipo=>{
     const total=nrows(tipo==='loja'||tipo==='ll'||tipo==='cga'?'lc':tipo);
     for(let r=0;r<total;r++)if(nm2(ST.c[tipo+'.'+r+'.n'])===nm2(nome))return true;
     return false;
@@ -1978,7 +2052,8 @@ function atualizarHorarioFuncionarioNoQuadro(nome){
   const ini=e?e.i:'',fim=e?e.f:'',faixa=e?e.i+'-'+e.f:'';
   Object.keys(ST.c).forEach(k=>{
     if(/^(?:tp|in|dom)\.\d+\.\d+n$/.test(k)&&nm2(ST.c[k])===alvo){
-      const base=k.slice(0,-1);ST.c[base+'i']=ini;ST.c[base+'f']=fim;
+      const base=k.slice(0,-1),m=k.match(/^tp\.(\d+)\.0n$/),w=m&&janelaTP(m[1]);
+      ST.c[base+'i']=w?w.i:ini;ST.c[base+'f']=w?w.f:fim;
     }
     let m=k.match(/^(?:loja|ll|cga|gad)\.\d+\.n$/);
     if(m&&nm2(ST.c[k])===alvo)ST.c[k.slice(0,-1)+'h']=faixa;
@@ -2009,6 +2084,7 @@ function audit(){
     compromissos.push({nome,inicio:j.inicio,fim:j.fim,indice:i,voo:f.v});
   }));
   const seen={};F.filter(f=>f.s>='13:00').forEach(f=>['a1','a2'].forEach(k=>{const n=nm2(f[k]);if(n){if(seen[n])P.push(n+' repetido nos voos '+seen[n]+' e '+f.v+' (a partir das 13h não pode)');else seen[n]=f.v}}));
+  Object.entries(TP_REQUIRED_WINDOWS).forEach(([r,faixa])=>{const base='tp.'+r+'.0',nome=c[base+'n'],p=W.find(e=>nm2(e.sn)===nm2(nome));if(!nome)P.push(TP[Number(r)]+' sem cobertura ('+faixa.i+'–'+faixa.f+')');else if(!p||!tpCobreFaixa(p,r))P.push(TP[Number(r)]+' ('+nome+') não cobre integralmente '+faixa.i+'–'+faixa.f);if(c[base+'i']!==faixa.i||c[base+'f']!==faixa.f)P.push(TP[Number(r)]+' está com horário diferente da faixa obrigatória '+faixa.i+'–'+faixa.f)});
   [['DESEMBARQUE',2],['AF PISTA',1],['AF CHECKIN',1],['ACOPLAGENS',2],['AVSEC',2]].forEach((s,i)=>{const T=(c['dv.'+i+'.v']||'').split(' / ').filter(Boolean);
     if(T.length<s[1])P.push(s[0]+' com '+T.length+' de '+s[1]+' auxiliar(es)');if(T.length>s[1])P.push(s[0]+' com '+T.length+' (o certo são '+s[1]+')')});
   const f3=new Set([1,2].flatMap(i=>(c['dv.'+i+'.v']||'').split(' / ').filter(Boolean).map(t=>nm2(tokName(t)))));
@@ -2069,7 +2145,7 @@ function nomesDaCelula(k,valor){
   return [nm2(valor)].filter(Boolean);
 }
 function atualizarRemocoesPorEdicao(k,anterior,atual){
-  if(!/(^|\.)(n|a1|a2|x)$/.test(k)&&!/^dv\.\d+\.v$/.test(k))return;
+  if(!/(^|\.)(n|a1|a2|x)$/.test(k)&&!/^(?:tp|in|dom)\.\d+\.\dn$/.test(k)&&!/^dv\.\d+\.v$/.test(k))return;
   const antes=nomesDaCelula(k,anterior),depois=nomesDaCelula(k,atual),removidos=nomesRemovidosManualmente();
   antes.filter(n=>!depois.includes(n)).forEach(n=>removidos.add(n));
   depois.forEach(n=>removidos.delete(n));
@@ -2088,8 +2164,9 @@ function mapNames(f){
       const b=dvk?tokName(t):t,bruto=f(b);
       let r=bruto;
       if(bruto!=null&&bruto!==''&&nm2(bruto)!==nm2(b)){
-        const pessoa=resolverAgenteEscalado(bruto);
-        if(pessoa){r=pessoa.sn;nomesNovos.add(pessoa.sn)}
+        const pessoa=resolverAgenteEscalado(bruto),tpM=k.match(/^tp\.(\d+)\.0n$/),tpW=tpM&&janelaTP(tpM[1]);
+        if(pessoa&&tpW&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); mantive o funcionário anterior.');r=b}
+        else if(pessoa){r=pessoa.sn;nomesNovos.add(pessoa.sn)}
         else{FAILS.push(String(bruto)+' não está trabalhando nesta data; a substituição foi deixada sem funcionário.');r=null}
       }
       if(nm2(r)!==nm2(b))n++;
@@ -2122,15 +2199,16 @@ function addAux(o){const nome=nm2(o.n);if(!nome)return 0;liberarPessoaRemovida(n
     ST.c['pt.'+i+'.n']=nome;if(o.e)ST.c['pt.'+i+'.e']=o.e;if(o.s)ST.c['pt.'+i+'.s']=o.s;k++}return k}
 function apply(ops){let k=0;(Array.isArray(ops)?ops:[]).forEach(o=>{try{
   if(o.op==='set'&&typeof o.k==='string'){
-    const anterior=ST.c[o.k],slotVoo=o.k.match(/^vo\.(\d+)\.(a1|a2)$/),slotNome=o.k.match(/^(?:tp|in|dom|loja|ll|cga|gad|pt|g\d+)\..*\.n$/);
+    const anterior=ST.c[o.k],slotVoo=o.k.match(/^vo\.(\d+)\.(a1|a2)$/),slotNome=/^(?:(?:tp|in|dom)\.\d+\.\dn|(?:loja|ll|cga|gad|pt|g\d+)\..*\.n)$/.test(o.k);
     if(o.v===''||o.v==null)delete ST.c[o.k];
     else if(slotVoo){
       const validacao=validarAgenteNoVoo(String(o.v),Number(slotVoo[1]),slotVoo[2]);
       if(!validacao.ok){FAILS.push('Não atribuí '+o.v+' ao voo: '+validacao.motivo+'.');return}
       ST.c[o.k]=validacao.pessoa.sn;
     }else if(slotNome){
-      const pessoa=resolverAgenteEscalado(String(o.v));
+      const pessoa=resolverAgenteEscalado(String(o.v)),tpM=o.k.match(/^tp\.(\d+)\.0n$/),tpW=tpM&&janelaTP(tpM[1]);
       if(!pessoa){FAILS.push(String(o.v)+' não está trabalhando nesta data; o horário não foi alterado.');return}
+      if(tpW&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); a troca foi cancelada.');return}
       ST.c[o.k]=pessoa.sn;atualizarHorarioFuncionarioNoQuadro(pessoa.sn);
     }else if(o.k==='dv.1.v'||o.k==='dv.2.v'||o.k==='dv.3.v'){
       const min=o.k==='dv.3.v'?420:540;const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&isAux(e)&&mm(e.i)>=min&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ');
@@ -2169,6 +2247,7 @@ AUDITORIA AUTOMÁTICA DO QUADRO ATUAL (problemas detectados): ${audit().join('; 
 CHAVES DO QUADRO (valor = texto da célula; linhas começam em 0):
 - Voos: vo.<i>.<campo>, campos v(voo, ex. LA3503) d(destino) s(STD HH:MM) a(aeronave) p(POB) g(gate) a1(agente 1) a2(agente 2) x(auxiliar).
 - Touch points: tp.<r>.0n (agente) tp.<r>.0i (início) tp.<r>.0f (fim); rótulos das linhas: ${JSON.stringify(TP)}. Check-in internacional: in.<r>.0n/0i/0f; rótulos: ${JSON.stringify(IN)}.
+  - COBERTURA FIXA DE TOUCH POINTS: PDI 1 = 07:00–15:00; FILTER Regular 1 = 06:30–11:00; FILTER Regular 2 = 11:00–15:00; FILTER Regular 3 = 15:00–21:30; ENCERRAMENTO 1 = 11:00–17:00; ENCERRAMENTO 2 = 17:00–18:50. Esses horários são da POSIÇÃO e não podem ser substituídos pelo turno completo do funcionário. Só escolha alguém cuja jornada real cubra a faixa inteira; não repita a pessoa em duas faixas que se sobreponham. Se não houver pessoa elegível, deixe o nome em branco e sinalize a falta de cobertura; nunca preencha automaticamente com alguém que entra às 11:00 se não cobrir a faixa inteira.
 - Check-in doméstico: dom.<r>.0n/0i/0f (agente 1) e dom.<r>.1n/1i/1f (agente 2); rótulos: ${JSON.stringify(DOM)}.
 - Pátio: pt.<i>.n (auxiliar) .e (entrada) .b (intervalo) .s (saída). Loja/LL/CGA: loja.<i>.n/.h, ll.<i>.n/.h, cga.<i>.n/.h (h = "07:00-15:00"). GAD: gad.<i>.n/.h. Aprendizes: ap.<i>.k/.c/.h/.x2.
 - Divisão de auxiliares: dv.0.v DESEMBARQUE (dois turnos com o horário COMPLETO do turno de cada auxiliar conforme a lista de pessoas de hoje; 1ª parte: auxiliar que ENTRA a partir das ${CFG.da} (antes disso nunca); 2ª parte: auxiliar que ENTRA entre ${CFG.db} e ${CFG.dc}; ex.: 'JOAO (11:30 - 17:30) / ERINALDO (16:00 - 22:00)'), dv.1.v AF PISTA, dv.2.v AF CHECKIN, dv.3.v ACOPLAGENS, dv.4.v AVSEC (vários nomes separados por " / ").
