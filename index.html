@@ -238,6 +238,9 @@ html.chat-open,html.chat-open body{overflow:hidden}
 <div class="frow"><span>SLA no embarque (minutos antes do voo)</span><span>Agente 1</span><input type="number" id="fsla1" min="0" max="240" value="60" style="width:80px"><span>Agente 2</span><input type="number" id="fsla2" min="0" max="240" value="90" style="width:80px"></div>
 <div class="frow"><span>Agente que vai do check-in para um voo: encerrar o check-in na hora do SLA</span><input type="checkbox" id="ftrim" checked style="width:30px;height:30px"></div>
 <div class="frow"><span>Não podem ir para o embarque (nomes separados por vírgula)</span><input type="text" id="fnoemb" value="LEITE, CRISTAL" style="width:100%"></div>
+<div class="frow"><span>Funcionários novatos (não podem ser Agente 1 ou 2)</span><input type="text" id="fnovatos" placeholder="Ex.: NOME, NOME DE GUERRA" style="width:100%"></div>
+<div class="frow"><span>Funcionários com chave (prioridade como Agente 1 ou 2)</span><input type="text" id="fchave" placeholder="Ex.: NOME, NOME DE GUERRA" style="width:100%"></div>
+<p class="hint">Informe nomes de guerra/apelidos ou nomes completos, separados por vírgula. Novatos não serão escalados nos voos. Quem tem chave terá prioridade nos slots de Agente 1 e 2; se não houver chave disponível, o sistema completa com outro agente elegível.</p>
 <div class="frow"><span>CONECTIVIDADE (Touch Points) é sempre</span><input type="text" id="fconect" value="LUCAS" style="width:150px"></div>
 <div class="frow"><span>PDI (nomes autorizados, separados por vírgula)</span><input type="text" id="fpdi" placeholder="Ex.: ANA, PH, LUCAS" style="width:100%"></div>
 <p class="hint">Vale para qualquer turno. Os voos atualizam na hora; ao mudar os funcionários, toque em Lançar escala operacional.</p>
@@ -545,7 +548,7 @@ const _lsSetOriginal=ls.set.bind(ls);
 ls.set=(k,v)=>{_lsSetOriginal(k,v);cloudQueueStorage(k,v)};
 function cloudSetConfigFields(){
   if(typeof CFG==='undefined')return;
-  const fields={ftrim:CFG.trim!==false,fsla1:CFG.sla1,fsla2:CFG.sla2,fnoemb:CFG.noemb,fconect:CFG.conect,fpdi:CFG.pdi||'',dfrom:CFG.da,dfrom2:CFG.db,dto2:CFG.dc,efrom:CFG.ei,eto:CFG.ef,vfrom:CFG.vi,vto:CFG.vf};
+  const fields={ftrim:CFG.trim!==false,fsla1:CFG.sla1,fsla2:CFG.sla2,fnoemb:CFG.noemb,fnovatos:CFG.novatos||'',fchave:CFG.chave||'',fconect:CFG.conect,fpdi:CFG.pdi||'',dfrom:CFG.da,dfrom2:CFG.db,dto2:CFG.dc,efrom:CFG.ei,eto:CFG.ef,vfrom:CFG.vi,vto:CFG.vf};
   Object.entries(fields).forEach(([id,value])=>{const el=$('#'+id);if(!el)return;if(el.type==='checkbox')el.checked=!!value;else if(value!=null)el.value=value});
 }
 function cloudBuildBoard(snapshot){const out={c:{},n:{},hl:{},aliases:{}};snapshot.forEach(doc=>{const d=doc.data();if(out[d.area]&&d.chave!=null)out[d.area][d.chave]=d.valor});return out}
@@ -1275,7 +1278,7 @@ function launch0(vo){
     if(!String(CFG.pdi||'').trim())FXM+=' ⚠ Configure os nomes autorizados para PDI no painel Arquivos e horários.'}
   const TPM=coberturaTP.faltas.length?' ⚠ TOUCH POINTS sem cobertura integral: '+coberturaTP.faltas.join('; ')+'.':'';
   const M=t=>+t.slice(0,2)*60+ +t.slice(3,5),DU=e=>e.ch>=210?480:e.ch>=180?360:240,cov=(e,s)=>M(e.i)<=s&&s<=M(e.i)+DU(e);
-  const AUXW=W.filter(isA),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isA(e)&&!isNoEmb(e));
+  const AUXW=W.filter(isA),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isA(e)&&!isNoEmb(e)&&!isNovato(e));
   const f3=new Set(),DN=day(),SEC=[[0,2],[1,1],[2,1],[3,2],[4,2]],cn={},la={},WIN=[e=>mm(e.i)>=mm(CFG.da)&&mm(e.i)<mm(CFG.db),e=>mm(e.i)>=mm(CFG.db)&&mm(e.i)<=mm(CFG.dc)];
   const plan=(d,L)=>{const used=new Set(),res={};
     SEC.map((s,i)=>SEC[(i+d)%5]).forEach(s=>{res[s[0]]=[];for(let j=0;j<s[1];j++){const k=s[0];let P0=L.filter(e=>!used.has(e.name));if(k===0)P0=P0.filter(WIN[j]);if(k===1||k===2)P0=P0.filter(e=>mm(e.i)>=540&&mm(e.i)<=750);if(k===3)P0=P0.filter(e=>mm(e.i)>=420&&mm(e.i)<=750);const o=P0.sort((a,b)=>(cn[a.name+'|'+k]||0)-(cn[b.name+'|'+k]||0)||(la[a.name+'|'+k]||0)-(la[b.name+'|'+k]||0)||a.name.localeCompare(b.name))[0];if(o){used.add(o.name);res[k].push(o)}}});return res};
@@ -1484,7 +1487,7 @@ function auxRules(){const tk=i=>(ST.c['dv.'+i+'.v']||'').split(' / ').filter(Boo
   tk(0).forEach(t=>{const m=t.match(/\((\d{1,2}):(\d{2})\s*-\s*(\d{1,2}):(\d{2})\)/);win[nm2(tokName(t))]=m?[+m[1]*60+ +m[2],+m[3]*60+ +m[4]]:[0,1440]});
   return e=>s=>{const n=nm2(e.sn);if(full.has(n))return false;if(win[n]&&s>=win[n][0]&&s<=win[n][1])return false;return mm(e.i)+60<=s&&s<=mm(e.i)+dur(e)}}
 function replaceInFlights(name,only){
-  const n=nm2(name),F=flights(),W=work(),LJ=lojaNames(),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isAux(e)&&!isNoEmb(e)&&!LJ.has(nm2(e.sn))),AX=W.filter(e=>isAux(e)&&!isNoEmb(e)),ok=auxRules();
+  const n=nm2(name),F=flights(),W=work(),LJ=lojaNames(),AG=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isAux(e)&&!isNoEmb(e)&&!isNovato(e)&&!LJ.has(nm2(e.sn))),AX=W.filter(e=>isAux(e)&&!isNoEmb(e)),ok=auxRules();
   const use={},ux={};
   F.forEach(f=>{if(!f.v)return;['a1','a2'].forEach(k=>{const v=nm2(f[k]);if(v&&v!==n)use[v]=(use[v]||0)+1});const x=nm2(f.x);if(x&&x!==n)ux[x]=(ux[x]||0)+1});
   const out=[];let hit=0;
@@ -1570,7 +1573,7 @@ function qaNova(t){
   if(/\b(ESTA|FOI|FICOU|ESTAO|TA)\b.*\b(CORRET\w*|CERT[OA]S?|OK|CONFERID\w*|REVISAD\w*|ERRAD\w*|VALID\w*)\b|\b(TEM|HA|EXISTE)\b.*\b(ERRO\w*|PROBLEMA\w*|FALHA\w*)\b|\b(CONFERE|CONFIRA|CONFERIR|REVISA|REVISAR|VERIFICA|VERIFIQUE|VERIFICAR|VALIDA|VALIDE)\b|\bTUDO (CERTO|OK|CERTINHO)\b/.test(x))return verificar();
   if(/\b(ARQUIVO\w*|MALHA CARREGAD\w*|ESCALA CARREGAD\w*|DADOS CARREGAD\w*|FALTA ALGUM\w*)\b/.test(x)){const fl=faltas();return 'Arquivos carregados:\n• Escala de folga: '+$('#fescst').textContent.replace(/^Carregado: /,'')+'\n• Malha de voos: '+$('#fmalst').textContent.replace(/^Carregado: /,'')+'\nPara '+dataBR($('#date').value)+': '+(fl.length?'⚠ falta '+fl.join(' e ')+'.':'✅ tem escala de folga e malha.')}
   if(/\bSLA\b/.test(x))return 'SLA no embarque: o agente 1 precisa estar '+CFG.sla1+' min antes do STD do voo e o agente 2 '+CFG.sla2+' min antes. Exemplo: voo 14:00 → agente 1 às '+hmm(840-CFG.sla1)+' e agente 2 às '+hmm(840-CFG.sla2)+'. (Editável em ⚙ Arquivos e horários.)';
-  if(/\b(QUEM|QUAIS)\b.*\bNAO (PODE|PODEM)\b|\bPROIBID\w*\b/.test(x)&&/(EMBARQUE|VOO)/.test(x))return 'Não podem ir para o embarque: '+(CFG.noemb||'ninguém')+'. Também não sobe para o embarque quem está em Loja, LL e CGA.';
+  if(/\b(QUEM|QUAIS)\b.*\bNAO (PODE|PODEM)\b|\bPROIBID\w*\b/.test(x)&&/(EMBARQUE|VOO)/.test(x))return 'Não podem ir para o embarque: '+([CFG.noemb,CFG.novatos].filter(Boolean).join(', ')||'ninguém')+'. Também não sobe para o embarque quem está em Loja, LL e CGA.';
   if(/\bCONECTIVIDADE\b/.test(x)&&/\b(QUEM|QUAL|SEMPRE|ESTA)\b/.test(x)){const FX=fixoConect();return 'CONECTIVIDADE é sempre '+(CFG.conect||'—')+'.'+(FX?(FX.t?' Hoje ele entra às '+FX.t+'.':' Hoje ele está de folga/ausente'+(FX.off?' ('+FX.off+')':'')+', então o campo fica em branco.'):'')}
   if(/\bDESEMBARQUE\b/.test(x)&&/\b(REGRA|HORARIO|ENTRA|PARTE)\b/.test(x))return 'Desembarque tem 2 partes. 1ª parte: auxiliar que entra a partir das '+CFG.da+' (antes disso nunca). 2ª parte: auxiliar que entra entre '+CFG.db+' e '+CFG.dc+'. Hoje: '+(ST.c['dv.0.v']||'—')+'.';
   if(/\b(QUEM|QUAIS)\b.*\b(LIVRE|LIVRES|DISPONIVEL|DISPONIVEIS|SOBRANDO|SEM POSICAO|SEM LUGAR)\b|\bSOBROU\b/.test(x)){const L=livres();if(!escOk())return '⚠ Não tenho a escala de folga de '+mesTxt(curMonth())+' carregada.';
@@ -1797,7 +1800,11 @@ function lancarAux(somentePendentes=false,silencioso=false){
   VMSG=m;if(!silencioso){save();render()}return m;
 }
 const noEmbSet=()=>new Set(String(CFG.noemb||'').split(/[,;\n]+/).map(s=>nm2(s)).filter(Boolean));
-const isNoEmb=e=>{const S=noEmbSet();return S.has(nm2(e.sn))||S.has(nm2(e.guerra||''))};
+const isNoEmb=e=>{const S=noEmbSet();return !!e&&(S.has(nm2(e.sn))||S.has(nm2(e.guerra||''))||S.has(nm2(e.name||'')))};
+function nomesConfigurados(campo){return new Set(String(CFG[campo]||'').split(/[,;\n]+/).map(s=>N(s)).filter(Boolean))}
+function pessoaEstaNaListaConfigurada(e,campo){if(!e)return false;const S=nomesConfigurados(campo),ids=[e.sn,e.guerra,e.name].map(N).filter(Boolean);return ids.some(v=>S.has(v))}
+const isNovato=e=>pessoaEstaNaListaConfigurada(e,'novatos');
+const isChave=e=>pessoaEstaNaListaConfigurada(e,'chave');
 function addNoEmb(n){const S=noEmbSet();if(S.has(nm2(n)))return false;CFG.noemb=(CFG.noemb?CFG.noemb+', ':'')+nm2(n);ls.set('cfg3',CFG);const i=$('#fnoemb');if(i)i.value=CFG.noemb;return true}
 function lojaNames(){const s=new Set(),n=nrows('lc');['loja','ll','cga'].forEach(t=>{for(let i=0;i<n;i++){const v=ST.c[t+'.'+i+'.n'];if(v)s.add(nm2(v))}});return s}
 const hm=m=>String(Math.floor(m/60)).padStart(2,'0')+':'+String(m%60).padStart(2,'0');
@@ -2027,6 +2034,7 @@ function candidatoAgenteVoo(nome,indice,role,f,reservas){
   if(!e)return {ok:false,motivo:'não está trabalhando na data selecionada'};
   if(!['FOR_EMBARQUE','FOR_CHECKIN'].includes(String(e.func||'').toUpperCase())||isAux(e))
     return {ok:false,motivo:'não pertence ao grupo de agentes elegíveis'};
+  if(isNovato(e))return {ok:false,motivo:'está cadastrado como novato e não pode ir para o embarque'};
   if(isNoEmb(e)||lojaNames().has(nm2(e.sn)))
     return {ok:false,motivo:'não está autorizado para o embarque'};
   if(pessoaRemovidaManualmente(e.sn))
@@ -2043,53 +2051,104 @@ function candidatoAgenteVoo(nome,indice,role,f,reservas){
     return {ok:false,motivo:'está em uma posição de check-in durante o período do SLA'};
   return {ok:true,pessoa:e,janela:j};
 }
-function escolherAgenteParaVoo(indice,role,f,reservas,uso){
+function listarAgentesElegiveisParaVoo(indice,role,f,reservas,uso,apenasChave){
+  const outro=role==='a1'?'a2':'a1',jaNoOutro=nm2(f&&f[outro]||'');
   const pool=work().filter(e=>{
     if(!['FOR_EMBARQUE','FOR_CHECKIN'].includes(String(e.func||'').toUpperCase()))return false;
-    if(isAux(e)||isNoEmb(e)||lojaNames().has(nm2(e.sn))||pessoaRemovidaManualmente(e.sn))return false;
-    return agenteCobreVoo(e,f,role)&&!conflitoComReservas(e.sn,janelaAgenteVoo(f,role),reservas)&&
-      !conflitoCheckinDoAgente(e.sn,janelaAgenteVoo(f,role).inicio,janelaAgenteVoo(f,role).fim);
+    if(isAux(e)||isNoEmb(e)||isNovato(e)||lojaNames().has(nm2(e.sn))||pessoaRemovidaManualmente(e.sn))return false;
+    if(apenasChave&&!isChave(e))return false;
+    if(jaNoOutro&&nm2(e.sn)===jaNoOutro)return false;
+    const j=janelaAgenteVoo(f,role);
+    return agenteCobreVoo(e,f,role)&&!conflitoComReservas(e.sn,j,reservas)&&
+      !conflitoCheckinDoAgente(e.sn,j.inicio,j.fim);
   });
-  const rotacao=(Number(day())*37)%Math.max(1,pool.length);
   pool.sort((a,b)=>
+    Number(isChave(b))-Number(isChave(a))||
     (uso[nm2(a.sn)]||0)-(uso[nm2(b.sn)]||0)||
     (a.func==='FOR_EMBARQUE'?0:1)-(b.func==='FOR_EMBARQUE'?0:1)||
     (mm(a.i)+dur(a))-(mm(b.i)+dur(b))||
     a.sn.localeCompare(b.sn)
   );
-  if(pool.length>1)return pool[rotacao%pool.length];
-  return pool[0]||null;
+  return pool;
+}
+function escolherAgenteParaVoo(indice,role,f,reservas,uso,apenasChave){
+  // A lista já vem ordenada pelo menor número de voos atribuídos; isso
+  // distribui as pessoas com chave em vez de concentrá-las em um único voo.
+  return listarAgentesElegiveisParaVoo(indice,role,f,reservas,uso,!!apenasChave)[0]||null;
+}
+function existeAgenteComChaveElegivel(indice,role,f,reservas){
+  return work().some(e=>isChave(e)&&candidatoAgenteVoo(e.sn,indice,role,f,reservas).ok);
 }
 function atribuirAgentesVoo(indice){
   const F=flights(),f=F[Number(indice)];
   if(!f||!horaValidaVoo(f.s))return {a1:'',a2:'',mensagem:'Informe um STD válido para atribuir os agentes.'};
-  const reservas=[],uso={};
-  // Os demais voos são compromissos já existentes e não serão alterados
-  // ao incluir apenas um novo voo.
-  F.forEach((outro,j)=>{
-    if(j===Number(indice)||!outro.v||!horaValidaVoo(outro.s))return;
-    ['a1','a2'].forEach(role=>{
-      if(outro[role])registrarReservaAgente(outro[role],janelaAgenteVoo(outro,role),reservas,uso);
-    });
-  });
-  ['a1','a2'].forEach(role=>{
-    const atual=f[role],validacao=atual?candidatoAgenteVoo(atual,Number(indice),role,f,reservas):{ok:false};
-    let escolhido=validacao.ok?validacao.pessoa:escolherAgenteParaVoo(Number(indice),role,f,reservas,uso);
-    f[role]=escolhido?escolhido.sn:'';
-    if(escolhido)registrarReservaAgente(escolhido.sn,janelaAgenteVoo(f,role),reservas,uso);
-  });
-  setFlights(F);
-  trimCheckin();
-  return {a1:f.a1,a2:f.a2,mensagem:(f.a1&&f.a2)?'Agente 1 e Agente 2 atribuídos respeitando SLA e disponibilidade.':'Não havia agentes suficientes disponíveis para preencher os dois slots; o campo sem cobertura ficou em branco.'};
+  // Recalcula o quadro completo para que a prioridade de funcionários com
+  // chave seja distribuída entre os voos, não apenas entre os dois slots do novo voo.
+  distribuirTodosAgentesVoos();
+  const atualizado=flights()[Number(indice)]||f;
+  return {a1:atualizado.a1||'',a2:atualizado.a2||'',mensagem:(atualizado.a1&&atualizado.a2)
+    ?'Agente 1 e Agente 2 atribuídos: funcionários com chave distribuídos primeiro entre os voos, respeitando SLA e disponibilidade.'
+    :'Não havia agentes elegíveis suficientes para preencher os dois slots; a prioridade de chave não bloqueou o preenchimento com outros agentes.'};
 }
 function distribuirTodosAgentesVoos(){
   const F=flights(),reservas=[],uso={};
-  const ordem=F.map((f,i)=>({f,i})).filter(x=>x.f.v&&horaValidaVoo(x.f.s))
+  const ordem=F.map((f,i)=>({f,i,anterior:{a1:f.a1||'',a2:f.a2||''}}))
+    .filter(x=>x.f.v&&horaValidaVoo(x.f.s))
     .sort((a,b)=>mm(a.f.s)-mm(b.f.s)||a.i-b.i);
-  ordem.forEach(({f,i})=>{
+  if(!ordem.length){setFlights(F);return}
+
+  // Libera as atribuições antigas para fazer uma primeira passagem global.
+  // Assim, uma segunda pessoa com chave no mesmo voo não consome a vaga
+  // que poderia receber o primeiro funcionário com chave de outro voo.
+  ordem.forEach(({f})=>{f.a1='';f.a2=''});
+
+  // Primeiro, conta quantos funcionários com chave podem atender cada voo.
+  // Voos sem chave e com menos opções são atendidos antes dos mais flexíveis.
+  const cobertura=ordem.map(item=>{
+    const p1=listarAgentesElegiveisParaVoo(item.i,'a1',item.f,[],{},true);
+    const p2=listarAgentesElegiveisParaVoo(item.i,'a2',item.f,[],{},true);
+    const nomes=new Set([...p1,...p2].map(e=>nm2(e.sn)));
+    const antigas=[item.anterior.a1,item.anterior.a2].map(resolverAgenteEscalado).filter(isChave);
+    const tinhaChave=antigas.some(e=>nomes.has(nm2(e.sn)));
+    return Object.assign({},item,{opcoesChave:nomes.size,tinhaChave,p1,p2});
+  }).sort((a,b)=>Number(a.tinhaChave)-Number(b.tinhaChave)||a.opcoesChave-b.opcoesChave||
+    mm(a.f.s)-mm(b.f.s)||a.i-b.i);
+
+  // PASSAGEM 1: tenta garantir exatamente um funcionário com chave por voo.
+  // Só reserva um segundo funcionário com chave depois de esta passagem
+  // ter tentado cobrir todos os voos em que exista alguém elegível.
+  cobertura.forEach(item=>{
+    const {f,i,anterior}=item;
+    const opcoes=['a1','a2'].map(role=>({role,pool:listarAgentesElegiveisParaVoo(i,role,f,reservas,uso,true)}))
+      .filter(x=>x.pool.length);
+    if(!opcoes.length)return;
+    const antigas=opcoes.filter(x=>isChave(resolverAgenteEscalado(anterior[x.role]))&&
+      x.pool.some(e=>nm2(e.sn)===nm2(anterior[x.role])));
+    const candidatas=antigas.length?antigas:opcoes;
+    candidatas.sort((a,b)=>a.pool.length-b.pool.length||
+      (a.role==='a1'?0:1)-(b.role==='a1'?0:1));
+    const alvo=candidatas[0],nomeAnterior=anterior[alvo.role];
+    const escolhido=(nomeAnterior&&alvo.pool.find(e=>nm2(e.sn)===nm2(nomeAnterior)))||
+      escolherAgenteParaVoo(i,alvo.role,f,reservas,uso,true);
+    if(!escolhido)return;
+    f[alvo.role]=escolhido.sn;
+    registrarReservaAgente(escolhido.sn,janelaAgenteVoo(f,alvo.role),reservas,uso);
+  });
+
+  // PASSAGEM 2: preenche todos os slots restantes. Funcionários com chave
+  // que sobraram continuam tendo prioridade; se não houver, usa qualquer
+  // outro agente elegível. A falta de chave nunca deixa um slot vazio.
+  ordem.forEach(({f,i,anterior})=>{
     ['a1','a2'].forEach(role=>{
-      const atual=f[role],validacao=atual?candidatoAgenteVoo(atual,i,role,f,reservas):{ok:false};
-      let escolhido=validacao.ok?validacao.pessoa:escolherAgenteParaVoo(i,role,f,reservas,uso);
+      if(f[role])return;
+      let escolhido=escolherAgenteParaVoo(i,role,f,reservas,uso,false);
+      // Se não houver outro candidato, tenta preservar a pessoa anterior,
+      // desde que ela continue cumprindo todas as regras e o SLA.
+      if(!escolhido&&anterior[role]){
+        const antigo=resolverAgenteEscalado(anterior[role]);
+        if(antigo&&listarAgentesElegiveisParaVoo(i,role,f,reservas,uso,false)
+          .some(e=>nm2(e.sn)===nm2(antigo.sn)))escolhido=antigo;
+      }
       f[role]=escolhido?escolhido.sn:'';
       if(escolhido)registrarReservaAgente(escolhido.sn,janelaAgenteVoo(f,role),reservas,uso);
     });
@@ -2136,11 +2195,12 @@ function atualizarHorarioFuncionarioNoQuadro(nome){
 function audit(){
   const P=[],c=ST.c,dn=day(),W=work(),ok=new Set(W.map(e=>nm2(e.sn))),off={};
   EMP.forEach(e=>{const v=e.days[dn];if(v&&!norm(v)){off[nm2(e.guerra||e.name.split(' ')[0])]=v;off[nm2(e.name)]=v}});
-  const F=flights().filter(f=>f.v),AGp=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isAux(e)&&!isNoEmb(e)),cobS=(L,s,sl)=>L.some(e=>mm(e.i)<=s-sl&&s<=mm(e.i)+dur(e)),AXp=W.filter(isAux),cob=(L,s)=>L.some(e=>mm(e.i)<=s&&s<=mm(e.i)+dur(e));
+  const F=flights().filter(f=>f.v),AGp=W.filter(e=>(e.func==='FOR_EMBARQUE'||e.func==='FOR_CHECKIN')&&!isAux(e)&&!isNoEmb(e)&&!isNovato(e)),cobS=(L,s,sl)=>L.some(e=>mm(e.i)<=s-sl&&s<=mm(e.i)+dur(e)),AXp=W.filter(isAux),cob=(L,s)=>L.some(e=>mm(e.i)<=s&&s<=mm(e.i)+dur(e));
   const hasX=F.some(f=>f.x);F.forEach(f=>{const s=mm(f.s);if(!f.a1)P.push(f.v+' ('+f.s+') sem agente 1');if(!f.a2)P.push(f.v+' ('+f.s+') sem agente 2');if(!f.x&&hasX&&cob(AXp,s))P.push(f.v+' ('+f.s+') sem auxiliar');if(f.a1&&f.a1===f.a2)P.push(f.v+': agente 1 e 2 iguais')});
   const NE=noEmbSet(),LJ=lojaNames(),emb=[];
   F.forEach(f=>['a1','a2','x'].forEach(k=>{const n=nm2(f[k]);if(!n)return;
-    if(NE.has(n))P.push(n+' não pode ir para o embarque (está no voo '+f.v+')');
+    const pessoa=W.find(x=>nm2(x.sn)===n);
+    if(NE.has(n)||isNovato(pessoa))P.push(n+' não pode ir para o embarque (bloqueado/novato; voo '+f.v+')');
     else if(LJ.has(n))P.push(n+' está em Loja/LL/CGA e não sobe para o embarque (voo '+f.v+')');
     if(k!=='x'){const A=mm(f.s)-(k==='a1'?CFG.sla1:CFG.sla2),e=W.find(x=>nm2(x.sn)===n);
       if(!e)P.push(n+' não está na escala de hoje para o voo '+f.v);else if(mm(e.i)>A||mm(f.s)>mm(e.i)+dur(e))P.push(n+' não cumpre o horário/SLA do '+(k==='a1'?'agente 1':'agente 2')+' do voo '+f.v+' (precisa estar às '+hm(A)+' e cobrir o STD '+f.s+')');
@@ -2337,7 +2397,7 @@ CHAVES DO QUADRO (valor = texto da célula; linhas começam em 0):
 - Pátio: pt.<i>.n (auxiliar) .e (entrada) .b (intervalo) .s (saída). Loja/LL/CGA: loja.<i>.n/.h, ll.<i>.n/.h, cga.<i>.n/.h (h = "07:00-15:00"). GAD: gad.<i>.n/.h. Aprendizes: ap.<i>.k/.c/.h/.x2.
 - Divisão de auxiliares: dv.0.v DESEMBARQUE (dois turnos com o horário COMPLETO do turno de cada auxiliar conforme a lista de pessoas de hoje; 1ª parte: auxiliar que ENTRA a partir das ${CFG.da} (antes disso nunca); 2ª parte: auxiliar que ENTRA entre ${CFG.db} e ${CFG.dc}; ex.: 'JOAO (11:30 - 17:30) / ERINALDO (16:00 - 22:00)'), dv.1.v AF PISTA, dv.2.v AF CHECKIN, dv.3.v ACOPLAGENS, dv.4.v AVSEC (vários nomes separados por " / ").
 - Guardiões: g210.L.<i>.n|e|b, g210.R.<i>.n|e|b (também g180 e g120): n agente, e entrada ("06:30-14:30"), b intervalo (hora que o responsável define).
-REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; quem está em Loja, LL e CGA nunca sobe para o embarque; funcionários bloqueados para embarque devem ser priorizados no CHECK-IN DOMÉSTICO, especialmente ACESSO PREMIUM e PRIORIDADE LEI, respeitando o expediente e sem duplicar nomes; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; PDI deve usar um dos nomes autorizados: ${CFG.pdi||'NÃO CONFIGURADO'}; escolha o nome que estiver trabalhando no dia e copie para PDI 1 o horário real de entrada e saída dele no PDF, sem impor horário fixo; se nenhum autorizado trabalhar, deixe em branco e avise; só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; REGRA OBRIGATÓRIA: AF PISTA e AF CHECKIN só podem receber auxiliares com entrada entre 09:00 e 12:30 (inclusive); ACOPLAGENS só pode receber auxiliares com entrada entre 07:00 e 12:30 (inclusive); não coloque auxiliares com entrada antes de 09:00 ou depois de 12:30 em AF PISTA/AF CHECKIN; DESEMBARQUE e AVSEC permanecem com as regras atuais; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele; exige pelo menos 60 minutos entre a entrada do auxiliar e o STD, pois STD é a hora de saída; distribua todos os voos entre os auxiliares elegíveis com divisão justa, priorizando Gate iguais/próximos e horários próximos para manter o auxiliar perto dos seus voos; evite sobreposição em Gates distantes quando houver outro auxiliar elegível; para voos no mesmo conjunto de Gates próximos, o mesmo auxiliar pode atender mais de um voo; nos voos das 16:00 às 17:59, priorize auxiliares que entram entre 11:30 e 12:30, se elegíveis); um mesmo agente pode atuar em mais de um voo no mesmo dia, inclusive após 13:00, desde que os períodos de SLA não se sobreponham; não permita voos simultâneos ou períodos de SLA conflitantes; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
+REGRAS DA ESCALA: SLA no embarque: o agente 1 precisa estar no embarque ${CFG.sla1} min antes do STD e o agente 2 ${CFG.sla2} min antes (voo 14:00 → agente 1 às ${hm(840-CFG.sla1)}, agente 2 às ${hm(840-CFG.sla2)}); um agente pode ficar no check-in e depois ir aos voos, saindo do check-in na hora do SLA; NUNCA no embarque: ${CFG.noemb}; NOVATOS que não podem embarcar: ${CFG.novatos||'nenhum configurado'}; quem está em Loja, LL e CGA nunca sobe para o embarque; FUNCIONÁRIOS COM CHAVE: ${CFG.chave||'nenhum configurado'}; priorize a DISTRIBUIÇÃO dos funcionários com chave: primeiro tente colocar um funcionário com chave em pelo menos um slot (Agente 1 OU Agente 2) de cada voo em que exista alguém elegível; distribua essas pessoas entre voos diferentes antes de colocar dois funcionários com chave no mesmo voo. Somente depois de tentar cobrir todos os voos com uma pessoa com chave, utilize uma segunda pessoa com chave no outro slot se ainda houver disponibilidade. Se faltar chave para algum voo, complete normalmente com outros agentes elegíveis; nunca deixe Agente 1 ou Agente 2 vazio apenas por falta de funcionário com chave; novatos não podem ser escolhidos como Agente 1 ou 2; funcionários bloqueados para embarque devem ser priorizados no CHECK-IN DOMÉSTICO, especialmente ACESSO PREMIUM e PRIORIDADE LEI, respeitando o expediente e sem duplicar nomes; CONECTIVIDADE (Touch Points) é sempre ${CFG.conect}; PDI deve usar um dos nomes autorizados: ${CFG.pdi||'NÃO CONFIGURADO'}; escolha o nome que estiver trabalhando no dia e copie para PDI 1 o horário real de entrada e saída dele no PDF, sem impor horário fixo; se nenhum autorizado trabalhar, deixe em branco e avise; só entra quem trabalha hoje com entrada entre ${CFG.ei} e ${CFG.ef}; quem está de folga/ausente não entra; voos sem madrugada (a partir do horário do campo "Voos a partir de") e sem LA4691 e LA3739; DESEMBARQUE tem 2 auxiliares (tarde e noite), ACOPLAGENS e AVSEC têm 2, AF PISTA e AF CHECKIN 1; REGRA OBRIGATÓRIA: AF PISTA e AF CHECKIN só podem receber auxiliares com entrada entre 09:00 e 12:30 (inclusive); ACOPLAGENS só pode receber auxiliares com entrada entre 07:00 e 12:30 (inclusive); não coloque auxiliares com entrada antes de 09:00 ou depois de 12:30 em AF PISTA/AF CHECKIN; DESEMBARQUE e AVSEC permanecem com as regras atuais; os auxiliares dos voos (x) só são colocados pelo botão 'Lançar auxiliares' (agrupa por Gate; não usa quem está em AF PISTA/AF CHECKIN nem o do DESEMBARQUE no horário dele; exige pelo menos 60 minutos entre a entrada do auxiliar e o STD, pois STD é a hora de saída; distribua todos os voos entre os auxiliares elegíveis com divisão justa, priorizando Gate iguais/próximos e horários próximos para manter o auxiliar perto dos seus voos; evite sobreposição em Gates distantes quando houver outro auxiliar elegível; para voos no mesmo conjunto de Gates próximos, o mesmo auxiliar pode atender mais de um voo; nos voos das 16:00 às 17:59, priorize auxiliares que entram entre 11:30 e 12:30, se elegíveis); um mesmo agente pode atuar em mais de um voo no mesmo dia, inclusive após 13:00, desde que os períodos de SLA não se sobreponham; não permita voos simultâneos ou períodos de SLA conflitantes; agente 1 e 2 do mesmo voo são pessoas diferentes; faça rodízio, não deixe sempre a mesma pessoa no mesmo setor.
 COMPORTAMENTO: o usuário pode pedir VÁRIAS alterações numa só mensagem (separadas por vírgula, 'e', ponto ou linhas): leia tudo, resolva cada item e devolva TODAS as ops juntas, na ordem certa; no reply liste item por item o que foi feito e o que não deu. Seja inteligente e proativa: se uma troca pedida criar um problema (ex.: repetir agente depois das 13h, deixar setor incompleto, escalar quem folga), já corrija na mesma resposta com ops extras e explique, ou proponha a melhor alternativa. Para contagens e perguntas sobre folgas, use as ESTATÍSTICAS acima, nunca estime. Se for só pergunta, responda completo e claro no "reply" e use ops=[]. Se pedirem para adicionar/colocar alguém (inclusive auxiliares), faça — escolha entre quem trabalha hoje e não está alocado, e se o usuário citar um nome específico use esse nome mesmo que esteja fora da lista (avise no reply se for de folga). Se pedirem melhorias ou revisão, audite o quadro inteiro, aplique as correções com ops e liste no reply o que mudou e o que não dá para resolver. Use nomes curtos em maiúsculas.
 ESTADO ATUAL (JSON, só células preenchidas): ${JSON.stringify(c)}
 NÚMERO DE LINHAS ATUAL: ${JSON.stringify(Object.assign({},DEF,ST.n))}
@@ -2403,7 +2463,7 @@ $('#voz').onclick=()=>{const SR=window.SpeechRecognition||window.webkitSpeechRec
 try{new MutationObserver(()=>document.querySelectorAll('.m.typing').forEach(e=>{if(e.textContent!=='Pensando…')e.classList.remove('typing')})).observe($('#msgs'),{childList:true,subtree:true,characterData:true})}catch(e){}
 $('#chips').onclick=e=>{const d=e.target.dataset||{};if(d.a==='audit'){say('u','Auditar a escala');const A=audit();say('a',A.length?'Encontrei '+A.length+' ponto(s):\n• '+A.join('\n• ')+'\n\nQuer que eu corrija? É só dizer "corrija tudo".':'Tudo certo: nenhum problema encontrado no quadro atual.')}else if(d.q){$('#msg').value=d.q;send()}};
 /* ===== horários configuráveis ===== */
-const CFG0={ei:'06:00',ef:'17:30',vi:'06:00',vf:'23:00',da:'10:00',db:'16:00',dc:'17:30',noemb:'LEITE, CRISTAL, EVELINE',conect:'LUCAS',pdi:'',sla1:60,sla2:90,trim:true};
+const CFG0={ei:'06:00',ef:'17:30',vi:'06:00',vf:'23:00',da:'10:00',db:'16:00',dc:'17:30',noemb:'LEITE, CRISTAL, EVELINE',novatos:'',chave:'',conect:'LUCAS',pdi:'',sla1:60,sla2:90,trim:true};
 let CFG=Object.assign({},CFG0,ls.get('cfg3')||{});
 // Migração conservadora: mantém os nomes já bloqueados e acrescenta Eveline.
 {
@@ -3022,13 +3082,13 @@ $('#fmal').onchange=async e=>{
   finally{e.target.value='';await renderAnexosMalhaPdf()}
 };
 /* ===== filtros de horário editáveis ===== */
-$('#ftrim').checked=CFG.trim!==false;$('#fsla1').value=CFG.sla1;$('#fsla2').value=CFG.sla2;$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi||'';{const l=document.querySelector('#top .lg');if(l)l.innerHTML='<img src="'+LOGOSRC+'" alt="">';const av=document.querySelector('#chh .av');if(av)av.innerHTML='<img src="'+LOGOSRC+'" alt="">'}$('#dfrom').value=CFG.da;$('#dfrom2').value=CFG.db;$('#dto2').value=CFG.dc;$('#efrom').value=CFG.ei;$('#eto').value=CFG.ef;$('#vfrom').value=CFG.vi;$('#vto').value=CFG.vf;
+$('#ftrim').checked=CFG.trim!==false;$('#fsla1').value=CFG.sla1;$('#fsla2').value=CFG.sla2;$('#fnoemb').value=CFG.noemb;$('#fnovatos').value=CFG.novatos||'';$('#fchave').value=CFG.chave||'';$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi||'';{const l=document.querySelector('#top .lg');if(l)l.innerHTML='<img src="'+LOGOSRC+'" alt="">';const av=document.querySelector('#chh .av');if(av)av.innerHTML='<img src="'+LOGOSRC+'" alt="">'}$('#dfrom').value=CFG.da;$('#dfrom2').value=CFG.db;$('#dto2').value=CFG.dc;$('#efrom').value=CFG.ei;$('#eto').value=CFG.ef;$('#vfrom').value=CFG.vi;$('#vto').value=CFG.vf;
 ['efrom','eto','vfrom','vto'].forEach(id=>$('#'+id).addEventListener('change',()=>{
   const g=i=>$('#'+i).value;if(g('efrom'))CFG.ei=g('efrom');if(g('eto'))CFG.ef=g('eto');if(g('vfrom'))CFG.vi=g('vfrom');if(g('vto'))CFG.vf=g('vto');ls.set('cfg3',CFG);
   if(id[0]==='v'){if(Object.keys(ST.c||{}).length){launch(1);$('#st').textContent='Voos de '+CFG.vi+' até '+CFG.vf+': '+window._nv+' voos (o resto da escala foi mantido).'}else launch(0)}
   else{render();$('#st').textContent='Funcionários de '+CFG.ei+' até '+CFG.ef+': '+work().length+' no dia selecionado. Toque em Lançar escala operacional para aplicar.'}}));
 ['dfrom','dfrom2','dto2'].forEach(id=>$('#'+id).addEventListener('change',()=>{const g=i=>$('#'+i).value;if(g('dfrom'))CFG.da=g('dfrom');if(g('dfrom2'))CFG.db=g('dfrom2');if(g('dto2'))CFG.dc=g('dto2');ls.set('cfg3',CFG);$('#st').textContent='Desembarque: 1ª parte entra a partir de '+CFG.da+'; 2ª parte entra de '+CFG.db+' até '+CFG.dc+'. Toque em Lançar escala operacional para aplicar.'}));
-['fnoemb','fconect','fpdi'].forEach(id=>$('#'+id).addEventListener('change',()=>{CFG.noemb=$('#fnoemb').value.toUpperCase();CFG.conect=$('#fconect').value.toUpperCase().trim();CFG.pdi=$('#fpdi').value.toUpperCase().trim();$('#fnoemb').value=CFG.noemb;$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi;ls.set('cfg3',CFG);$('#st').textContent='Regras salvas. Toque em Lançar escala operacional para aplicar.'}));
+['fnoemb','fnovatos','fchave','fconect','fpdi'].forEach(id=>$('#'+id).addEventListener('change',()=>{CFG.noemb=$('#fnoemb').value.toUpperCase();CFG.novatos=$('#fnovatos').value.toUpperCase().trim();CFG.chave=$('#fchave').value.toUpperCase().trim();CFG.conect=$('#fconect').value.toUpperCase().trim();CFG.pdi=$('#fpdi').value.toUpperCase().trim();$('#fnoemb').value=CFG.noemb;$('#fnovatos').value=CFG.novatos;$('#fchave').value=CFG.chave;$('#fconect').value=CFG.conect;$('#fpdi').value=CFG.pdi;ls.set('cfg3',CFG);$('#st').textContent='Regras salvas. Novatos não poderão ir aos voos e os funcionários com chave terão prioridade. Toque em Lançar escala operacional para aplicar.'}));
 $('#ftrim').addEventListener('change',()=>{CFG.trim=$('#ftrim').checked;ls.set('cfg3',CFG);$('#st').textContent='Ajuste do check-in '+(CFG.trim?'ligado':'desligado')+'. Toque em Lançar escala operacional para aplicar.'});
 ['fsla1','fsla2'].forEach(id=>$('#'+id).addEventListener('change',()=>{const a=parseInt($('#fsla1').value,10),b=parseInt($('#fsla2').value,10);if(a>=0)CFG.sla1=a;if(b>=0)CFG.sla2=b;ls.set('cfg3',CFG);if(Object.keys(ST.c||{}).length){launch(1);$('#st').textContent='SLA: agente 1 chega '+CFG.sla1+' min antes do voo e agente 2 '+CFG.sla2+' min antes. Agentes dos voos refeitos.'}else $('#st').textContent='SLA salvo: agente 1 '+CFG.sla1+' min, agente 2 '+CFG.sla2+' min antes do voo.'}));
 /* ===== cabeçalho e abas (celular) ===== */
