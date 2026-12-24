@@ -202,6 +202,21 @@ html.chat-open,html.chat-open body{overflow:hidden}
 #cloudInfo{padding:4px 14px 7px;color:#b9d6ff;font:11px system-ui,sans-serif}
 #cloudInfo.cloud-error{color:#fecaca}
 @media(max-width:760px){.auth-card{padding:22px}#cloudUser{max-width:110px}.cloud-account{gap:5px}}
+.manual-daily-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:end}
+.manual-daily-grid label{display:grid;gap:6px;min-width:0;color:#dbe6ff;font:600 12px system-ui,sans-serif}
+.manual-daily-grid label:first-child,.manual-daily-grid label:last-child{grid-column:1/-1}
+.manual-daily-grid input,.manual-daily-grid select{display:block;width:100%;min-width:0;height:48px;box-sizing:border-box;border:1px solid #ffffff44;border-radius:10px;background:#fff;color:#0a1230;font:600 16px system-ui,sans-serif;padding:0 10px}
+.manual-daily-grid input[type="time"]{width:100%;min-width:0;max-width:100%;padding:0 8px;font-size:16px;font-variant-numeric:tabular-nums;color-scheme:light;appearance:auto;-webkit-appearance:auto}
+.manual-daily-grid input[type="time"]::-webkit-date-and-time-value{text-align:left;min-width:0}
+.manual-daily-grid input[type="time"]::-webkit-calendar-picker-indicator{margin:0 2px 0 4px;opacity:1}
+.manual-daily-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
+.manual-daily-actions button,.manual-daily-item button{min-height:38px;padding:0 12px;border:1px solid #7aa2ff66;border-radius:9px;background:#2563eb;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}
+.manual-daily-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #ffffff22;border-radius:8px;margin-top:6px;color:#e6efff;font:12px/1.4 system-ui,sans-serif}
+.manual-daily-item button{min-height:30px;background:#7f1d1d;border-color:#ef444477}
+.pdf-audit-group{margin:8px 0}
+.pdf-audit-group strong{display:block;margin:4px 0;color:#dbeafe;font:700 11px system-ui,sans-serif}
+.pdf-audit-group span{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#fff;color:#000;border-radius:8px;padding:3px 7px;margin:2px;font:10px/1.35 Arial,sans-serif}
+@media(max-width:420px){.manual-daily-grid{grid-template-columns:minmax(0,1fr)}.manual-daily-grid label:first-child,.manual-daily-grid label:last-child{grid-column:auto}.manual-daily-grid input[type="time"]{width:100%;min-width:0}}
 
 </style></head>
 <body>
@@ -245,6 +260,18 @@ html.chat-open,html.chat-open body{overflow:hidden}
 <div class="frow"><span>PDI (nomes autorizados, separados por vírgula)</span><input type="text" id="fpdi" placeholder="Ex.: ANA, PH, LUCAS" style="width:100%"></div>
 <p class="hint">Vale para qualquer turno. Os voos atualizam na hora; ao mudar os funcionários, toque em Lançar escala operacional.</p>
 <div class="btnrow"><button id="undo2">↩ Desfazer</button><button id="rst">Restaurar dados</button><button id="pdfb">⬇ Baixar PDF</button><button id="excelb">⬇ Salvar Excel</button><button id="print">🖨 Imprimir</button></div></section>
+<section class="card" id="manualDailyCard">
+  <h4>Inclusão manual de funcionário — somente a data selecionada</h4>
+  <p class="hint">Use apenas quando o leitor não encontrar alguém. A inclusão fica salva somente no dia escolhido e não altera o PDF nem os outros dias do mês. Se o PDF marcar folga, férias ou ausência para a pessoa, a inclusão manual será bloqueada para evitar um furo na escala.</p>
+  <div class="manual-daily-grid">
+    <label>Nome completo ou nome de guerra<input id="manualStaffName" type="text" autocomplete="off" placeholder="Ex.: SAMUEL MOREIRA ou VAVA"></label>
+    <label>Função<select id="manualStaffRole"><option value="aux-pista">Auxiliar de despacho pista</option><option value="aux-servicos">Auxiliar de serviços gerais</option><option value="checkin">Agente de check-in</option><option value="embarque">Agente de embarque</option><option value="hcc">Agente HCC / CGA</option><option value="ll">Agente LL</option><option value="loja">Agente de loja</option></select></label>
+    <label>Entrada<input id="manualStaffStart" type="time" value="09:00"></label>
+    <label>Jornada<select id="manualStaffDuration"><option value="210">8 horas</option><option value="180" selected>6 horas</option><option value="120">4 horas</option></select></label>
+  </div>
+  <div class="manual-daily-actions"><button type="button" id="manualStaffAdd">＋ Adicionar somente neste dia</button><small id="manualStaffDate" class="hint" style="margin:0;align-self:center"></small></div>
+  <div id="manualDailyStaffList" aria-live="polite"></div>
+</section>
 </div>
 <div id="st"></div>
 </header>
@@ -1154,9 +1181,55 @@ function parse(rows){
     const days={};for(const d in dc){const v=r[dc[d]];const t=norm(v);days[d]=t&&typeof v!=='string'?t:String(v==null?'':v).trim()}
     return{name:String(r[ix('COLABORADORES')]).trim(),guerra:ix('NOME DE GUERRA')<0?'':String(r[ix('NOME DE GUERRA')]||'').trim().toUpperCase(),func:N(r[ix('FUNCAO')]),ch:+r[ix('CH')]||210,cargo:N(r[ix('CARGO')]),days};});
 }
+function funcionariosManuaisDoDia(){
+  try{
+    const bruto=ST&&ST.c&&ST.c.__manualDailyStaff;
+    const lista=typeof bruto==='string'?JSON.parse(bruto||'[]'):bruto;
+    return Array.isArray(lista)?lista.filter(e=>e&&String(e.name||'').trim()):[];
+  }catch(err){return[]}
+}
+function salvarFuncionariosManuaisDoDia(lista){
+  ST.c=ST.c||{};
+  const limpos=(lista||[]).filter(e=>e&&String(e.name||'').trim()).map(e=>({
+    name:String(e.name).trim(),guerra:String(e.guerra||'').trim(),func:String(e.func||'FOR_EMBARQUE').toUpperCase(),
+    ch:Number(e.ch)||180,cargo:String(e.cargo||'AGENTE AEROPORTO').toUpperCase(),i:String(e.i||''),f:String(e.f||''),manualDia:true
+  }));
+  if(limpos.length)ST.c.__manualDailyStaff=JSON.stringify(limpos);else delete ST.c.__manualDailyStaff;
+}
+function trabalhoDiaNoPDF(e,diaSelecionado=day()){
+  const bruto=String(e&&e.days&&e.days[diaSelecionado]||'').trim();
+  const horario=norm(bruto);
+  return {bruto,horario,trabalha:!!horario,ausencia:!!bruto&&!horario,semRegistro:!bruto};
+}
+function validarInclusaoManualDoDia(pessoa,diaSelecionado=day()){
+  const localizado=localizarRegistroMensalPorNome(pessoa&& (pessoa.name||pessoa.guerra)||'');
+  if(localizado.ambigua)return {ok:false,motivo:'nome corresponde a mais de um funcionário no PDF'};
+  if(!localizado.pessoa)return {ok:true,conferencia:true,motivo:'nome não localizado no PDF; inclusão manual depende de conferência da escala oficial'};
+  const status=trabalhoDiaNoPDF(localizado.pessoa,diaSelecionado);
+  if(status.ausencia)return {ok:false,motivo:'o PDF oficial marca '+status.bruto+' nesta data'};
+  if(status.trabalha&&!inWin(status.horario))return {ok:false,motivo:'o PDF registra expediente às '+status.horario+', mas esse horário está fora do filtro atual ('+CFG.ei+'–'+CFG.ef+'); ajuste o filtro em vez de criar um segundo cadastro'};
+     if(status.trabalha)return {ok:false,motivo:'o PDF oficial já registra expediente às '+status.horario};
+  return {ok:true,conferencia:true,motivo:'o PDF não apresenta horário nem código para esta data; confirme a escala oficial'};
+}
+function quadroDoDiaLancado(){
+  return Object.keys(ST&&ST.c||{}).some(k=>!String(k).startsWith('__'));
+}
 function work(){
   const dn=day(),W=[],funcoesOperacionais=new Set(['FOR_CHECKIN','FOR_EMBARQUE','FOR_LL','FOR_LOJA','FOR_HCC']);
-  EMP.forEach(e=>{if(!funcoesOperacionais.has(String(e.func||'').toUpperCase()))return;const t=norm(e.days[dn]);if(inWin(t))W.push(Object.assign({},e,{i:t,f:addH(t,e.ch)}))});
+  EMP.forEach(e=>{const func=String(e.func||'').trim().toUpperCase().replace(/^FOR_CGA$/,'FOR_HCC').replace(/^FOR_CHECK[- ]?IN$/,'FOR_CHECKIN');if(!funcoesOperacionais.has(func))return;const t=norm(e.days[dn]);if(inWin(t))W.push(Object.assign({},e,{func,i:t,f:addH(t,e.ch)}))});
+  // Inclusões manuais vivem em ST.c, que é persistido por data (esc3:AAAA-MM-DD).
+  // Portanto, nunca entram no cadastro mensal e não migram para outros dias.
+  funcionariosManuaisDoDia().forEach(e=>{
+    const func=String(e.func||'').toUpperCase(),t=norm(e.i);
+    if(!funcoesOperacionais.has(func)||!t||!inWin(t))return;
+    // A inclusão é exclusiva desta data. Se uma nova versão do PDF passar a
+    // marcar essa pessoa como folga/ausência (ou já trouxer seu expediente),
+    // o cadastro manual não pode prevalecer sobre o arquivo oficial.
+    const validacao=validarInclusaoManualDoDia(e,dn);
+    if(!validacao.ok)return;
+    const existe=W.some(x=>nm2(x.name)===nm2(e.name)||nm2(x.guerra)===nm2(e.guerra||e.name));
+    if(!existe)W.push({...e,i:t,f:addH(t,e.ch),manualDia:true});
+  });
   const cnt={};W.forEach(e=>{e.sn=e.guerra||e.name.split(' ')[0];cnt[e.sn]=(cnt[e.sn]||0)+1});
   W.forEach(e=>{if(cnt[e.sn]>1&&!e.guerra)e.sn+=' '+((e.name.split(' ')[1]||'')[0]||'')+'.'});
   const c2={};W.forEach(e=>{c2[e.sn]=(c2[e.sn]||0)+1});
@@ -1249,6 +1322,7 @@ function launch0(vo){
   }
   const fl=faltas();
   if(fl.length===2){$('#st').textContent='⚠ Não lancei: faltam '+fl.join(' e ')+'. Envie os arquivos em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.';return}
+  const manualStaffAntes=ST&&ST.c&&ST.c.__manualDailyStaff?ST.c.__manualDailyStaff:'';
   const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
   if(escOk()&&!W.length){$('#st').textContent='Nenhum colaborador com horário (entrada '+CFG.ei+' a '+CFG.ef+') no dia '+day()+'. Confira a data e os horários do painel ⚙.';return}
   if(!vo)UN.push(JSON.stringify(ST));
@@ -1300,7 +1374,7 @@ function launch0(vo){
       const b=pick(AG,s,new Set([a]),use,1,CFG.sla2);if(b){c[p+'a2']=b.sn;use[b.sn]=(use[b.sn]||0)+1}}}});
   [['a1'],['a2']].forEach(k=>VS.forEach((v,i)=>{const s=M(v[2]);if(s<780)return;
     const a=pick(AG,s,new Set(AG.filter(e=>U.has(e))),{},0,k[0]==='a1'?CFG.sla1:CFG.sla2);if(a){c[`vo.${i}.${k[0]}`]=a.sn;U.add(a)}}));
-  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else ST={c,n};trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+TPM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
+  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else{ST={c,n};if(manualStaffAntes)ST.c.__manualDailyStaff=manualStaffAntes}trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+TPM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
 }
 function apelidoVisualCelula(k){
   const aliases=ST&&ST.aliases&&typeof ST.aliases==='object'?ST.aliases:{};
@@ -1347,20 +1421,128 @@ function dv(){
   const L=['DESEMBARQUE:','AF PISTA:','AF CHECKIN:','ACOPLAGENS:','AVSEC:','',''];
   return `<div class="tw"><table class="dvt" style="width:430px">${cg([112,318])}`+L.map((l,i)=>'<tr>'+I(`dv.${i}.l`,l,'l')+I(`dv.${i}.v`,'','a')+'</tr>').join('')+'</table></div>';
 }
+function localizarRegistroMensalPorNome(nome){
+  const normal=s=>nm2(s).replace(/[^A-Z0-9 ]/g,' ').replace(/\s+/g,' ').trim();
+  const q=normal(nome);if(!q)return {pessoa:null,ambigua:false};
+  const campos=e=>[e.name,e.guerra,e.nomeGuerraTexto,e.nomeGuerra,e.alias].map(normal).filter(Boolean);
+  const todos=EMP.map(e=>({e,nomes:campos(e)}));
+  const exatos=todos.filter(x=>x.nomes.some(n=>n===q));
+  if(exatos.length===1)return {pessoa:exatos[0].e,ambigua:false};
+  if(exatos.length>1)return {pessoa:null,ambigua:true};
+  const palavras=q.split(' ').filter(Boolean);
+  const pontuados=todos.map(x=>{
+    let score=0;
+    for(const n of x.nomes){
+      const ps=n.split(' ').filter(Boolean);
+      if(palavras.length===1){
+        if(ps.includes(q))score=Math.max(score,100);
+        else if(ps.some(p=>p.startsWith(q))&&q.length>=3)score=Math.max(score,90);
+        else if(n.startsWith(q)&&q.length>=4)score=Math.max(score,85);
+        else if(n.includes(' '+q+' ')&&q.length>=4)score=Math.max(score,75);
+      }else{
+        if(n.startsWith(q))score=Math.max(score,95);
+        else if(n.includes(q))score=Math.max(score,85);
+        else{
+          const compacto=n.replace(/ /g,''),qc=q.replace(/ /g,'');
+          if(qc.length>=7&&compacto.startsWith(qc))score=Math.max(score,80);
+        }
+      }
+    }
+    return {e:x.e,score};
+  }).filter(x=>x.score>0).sort((a,b)=>b.score-a.score);
+  if(!pontuados.length)return {pessoa:null,ambigua:false};
+  const melhores=pontuados.filter(x=>x.score===pontuados[0].score);
+  return melhores.length===1?{pessoa:melhores[0].e,ambigua:false}:{pessoa:null,ambigua:true};
+}
+function adicionarFuncionarioSomenteNesteDia(){
+  const nome=String($('#manualStaffName').value||'').trim(),entrada=norm($('#manualStaffStart').value),ch=Number($('#manualStaffDuration').value)||180;
+  const tipo=String($('#manualStaffRole').value||'aux-pista');
+  if(!$('#date').value){$('#st').textContent='Selecione a data antes de incluir um funcionário.';return}
+  if(nome.split(/\s+/).filter(Boolean).length<1||!entrada){$('#st').textContent='Informe o nome e o horário de entrada do funcionário.';return}
+  if(!inWin(entrada)){$('#st').textContent='O horário '+entrada+' está fora do filtro de funcionários ('+CFG.ei+'–'+CFG.ef+'). Ajuste o filtro ou informe uma entrada dentro dele.';return}
+  const localizado=localizarRegistroMensalPorNome(nome);
+  if(localizado.ambigua){$('#st').textContent='Encontrei mais de uma pessoa parecida com "'+nome+'" no PDF. Digite o nome completo ou o nome de guerra para evitar incluir a pessoa errada.';return}
+  const registro=localizado.pessoa;
+  if(registro){
+    const status=trabalhoDiaNoPDF(registro,day());
+    if(status.ausencia){$('#st').textContent='Não incluí '+(registro.guerra||registro.name)+': o PDF marca "'+status.bruto+'" para '+dataBR($('#date').value)+'. Uma inclusão manual não pode substituir folga, férias ou ausência registrada.';return}
+    if(status.trabalha){$('#st').textContent=(registro.guerra||registro.name)+' já consta no PDF como trabalhando às '+status.horario+'. Não é necessário criar uma inclusão manual.';return}
+    if(status.semRegistro&&!confirm('O PDF não apresenta horário nem código para '+(registro.guerra||registro.name)+' em '+dataBR($('#date').value)+'. Confirme no documento oficial ou com a liderança que a pessoa está trabalhando. Deseja incluir somente nesta data?'))return;
+  }else{
+    if(!confirm('Não encontrei "'+nome+'" no cadastro mensal do PDF. Antes de incluir, confirme no documento oficial ou com a liderança que essa pessoa está trabalhando e não está de folga/ausente em '+dataBR($('#date').value)+'. Deseja incluir somente nesta data?'))return;
+  }
+  const lista=funcionariosManuaisDoDia();
+  const assinatura=nm2(registro?(registro.name||nome):nome);
+  if(lista.some(e=>nm2(e.name)===assinatura||nm2(e.guerra)===nm2(nome))||work().some(e=>nm2(e.name)===assinatura||nm2(e.sn)===nm2(nome))){
+    $('#st').textContent=nome+' já está disponível na data selecionada.';return;
+  }
+  const tipos={
+    'aux-pista':{func:'FOR_EMBARQUE',cargo:'AUXILIAR DESPACHO PISTA',ch:180},
+    'aux-servicos':{func:'FOR_EMBARQUE',cargo:'AUXILIAR SERVICOS GERAIS AEROPORTO',ch:180},
+    'checkin':{func:'FOR_CHECKIN',cargo:'AGENTE AEROPORTO',ch:210},
+    'embarque':{func:'FOR_EMBARQUE',cargo:'AGENTE AEROPORTO',ch:210},
+    'hcc':{func:'FOR_HCC',cargo:'AGENTE AEROPORTO',ch:210},
+    'll':{func:'FOR_LL',cargo:'AGENTE AEROPORTO',ch:210},
+    'loja':{func:'FOR_LOJA',cargo:'AGENTE AEROPORTO',ch:210}
+  };
+  const padrao=tipos[tipo]||tipos['aux-pista'];
+  const func=registro&&/^FOR_/.test(String(registro.func||''))?registro.func:padrao.func;
+  const cargo=registro&&String(registro.cargo||'').trim()?registro.cargo:padrao.cargo;
+  const duracao=registro&&[120,180,210].includes(Number(registro.ch))?Number(registro.ch):ch;
+  const pessoa={name:registro?registro.name:nome,guerra:registro?registro.guerra:'',func,ch:duracao,cargo,i:entrada,f:addH(entrada,duracao),manualDia:true};
+  lista.push(pessoa);salvarFuncionariosManuaisDoDia(lista);liberarPessoaRemovida(pessoa.guerra||pessoa.name);
+  $('#manualStaffName').value='';save();render();
+  $('#st').textContent='✅ '+(pessoa.guerra||pessoa.name)+' incluído manualmente somente em '+dataBR($('#date').value)+', das '+pessoa.i+' às '+pessoa.f+'. O cadastro mensal e os outros dias permaneceram intactos.';
+}
+function removerFuncionarioManualDoDia(indice){
+  const lista=funcionariosManuaisDoDia();if(indice<0||indice>=lista.length)return;
+  const removido=lista[indice];lista.splice(indice,1);salvarFuncionariosManuaisDoDia(lista);
+  // Limpa apenas as células deste dia que estavam usando a inclusão manual.
+  const nome=nm2(removido.guerra||removido.name);
+  Object.keys(ST.c||{}).forEach(k=>{
+    const campoPessoa=/^(?:(?:tp|in|dom)\.\d+\.\dn|(?:loja|ll|cga|gad|pt|g\d+)\..*\.n|vo\.\d+\.(?:a1|a2|x))$/.test(k)||/^dv\.\d+\.v$/.test(k);
+    if(!campoPessoa)return;
+    const valor=String(ST.c[k]||'');
+    if(nm2(valor)===nome||valor.split(' / ').some(t=>nm2(tokName(t))===nome))delete ST.c[k];
+  });
+  save();render();$('#st').textContent='A inclusão manual de '+(removido.guerra||removido.name)+' foi retirada somente de '+dataBR($('#date').value)+'.';
+}
+function atualizarListaManualDoDia(){
+  const lista=funcionariosManuaisDoDia(),alvo=$('#manualDailyStaffList'),data=$('#manualStaffDate');
+  if(data)data.textContent='Data atual: '+($('#date').value?dataBR($('#date').value):'não selecionada');
+  if(!alvo)return;
+  alvo.innerHTML=lista.length?lista.map((e,i)=>{const v=validarInclusaoManualDoDia(e);const estado=!v.ok?' · <b style="color:#fca5a5">BLOQUEADA: '+esc(v.motivo)+'</b>':v.conferencia?' · <b style="color:#fcd34d">CONFERIR: '+esc(v.motivo)+'</b>':'';return '<div class="manual-daily-item"><span><b>'+esc(e.guerra||e.name)+'</b> · '+esc(String(e.func).replace('FOR_',''))+' · '+esc(e.i)+'–'+esc(e.f)+estado+'</span><button type="button" data-remove-manual-staff="'+i+'">Remover deste dia</button></div>'}).join(''):'<p class="hint" style="margin:8px 0 0">Nenhuma inclusão manual nesta data.</p>';
+}
 function render(){
-  const clearBtn=$('#clearScale');if(clearBtn)clearBtn.hidden=!Object.keys(ST.c||{}).length;
+  const clearBtn=$('#clearScale');if(clearBtn)clearBtn.hidden=!quadroDoDiaLancado();
+  atualizarListaManualDoDia();
   const W=work();
   let h=`<datalist id="ag">${W.map(e=>`<option value="${esc(e.sn)}">`).join('')}</datalist>`;
-  h+=`<details class="noprint"><summary>Agentes disponíveis no dia (${W.length}) — clique para ver</summary>${W.map(e=>`<span>${esc(e.sn)} ${e.i}-${e.f} · ${esc(String(e.func).replace('FOR_',''))}</span>`).join('')}</details>`;
+  h+=`<details class="noprint"><summary>Funcionários disponíveis no quadro (${W.length}) — clique para ver</summary>${W.map(e=>`<span>${esc(e.sn)} · ${esc(e.name)} · ${e.i}-${e.f} · ${esc(String(e.func).replace('FOR_',''))}${e.manualDia?' · INCLUSÃO MANUAL DESTE DIA':''}</span>`).join('')}</details>`;
   h+=`<div class="ttl"><h1>ESCALA OPERACIONAL</h1></div><div class="cols">`;
   h+=`<div><h3>TOUCH POINTS</h3>${fixed('tp',TP,1,[84,84,51,51])}<h3>CHECK-IN INTERNACIONAL</h3>${fixed('in',IN,1,[84,84,51,51])}<h3>OPERAÇÃO PÁTIO</h3>${dyn('pt',['Auxiliar','Entrada','Intervalo','Saída'],['n','e','b','s'],[96,56,62,56])}</div>`;
   h+=`<div><h3>CHECK-IN DOMÉSTICO</h3>${fixed('dom',DOM,2,[84,90,42,42,90,42,42])}<h3>LOJA | LL | CGA</h3>${lc()}<h3 class="t">GAD</h3>${dyn('gad',['Agente','Horário'],['n','h'],[300,138])}<h3 class="t">APRENDIZES | COMPENSA HORA EXTRA</h3>${dyn('ap',['Aprendiz','Curso','Horário','Compensa hora extra'],['k','c','h','x2'],[90,90,90,168],APR)}</div>`;
   h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="removeflight">✖ Remover voo</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,54,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
   h+=`<div><h3>GUARDIÕES NA OPERAÇÃO | INTERVALOS</h3>${gd()}</div></div>`;
-  if(!Object.keys(ST.c||{}).length)h=`<div class="noprint" style="background:#f0b429;color:#000;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:13px">Este dia ainda não foi lançado. Clique em <b>Lançar escala operacional</b> para montar o quadro com a escala de folga e a malha.</div>`+h;
+  if(!quadroDoDiaLancado())h=`<div class="noprint" style="background:#f0b429;color:#000;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:13px">Este dia ainda não foi lançado. Clique em <b>Lançar escala operacional</b> para montar o quadro com a escala de folga e a malha.</div>`+h;
   const fl0=faltas();if(fl0.length)h=`<div class="noprint" style="background:#ef4444;color:#fff;padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600">⚠ Faltam arquivos para esta data: ${fl0.map(esc).join(' e ')}. Envie em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.</div>`+h;
-  const dn=day(),OF=EMP.filter(e=>e.days[dn]&&!norm(e.days[dn]));
-  h+=`<details class="noprint"><summary>Folgas e ausências do dia (${OF.length}) — não entram na escala</summary>${OF.map(e=>`<span>${esc(e.guerra||e.name.split(' ')[0])}: ${esc(e.days[dn])}</span>`).join('')}</details>`;
+  const dn=day(),dataSelecionada=$('#date').value;
+  const situacoes=EMP.map(e=>({e,...trabalhoDiaNoPDF(e,dn)}));
+  const PDF_TRABALHO=situacoes.filter(x=>x.trabalha),OF=situacoes.filter(x=>x.ausencia),SEM_REGISTRO=situacoes.filter(x=>x.semRegistro);
+  const FORA_FILTRO=PDF_TRABALHO.filter(x=>!inWin(x.horario));
+  const FUNCOES_PDF=['FOR_CHECKIN','FOR_EMBARQUE','FOR_HCC','FOR_LL','FOR_LOJA'];
+  const RESUMO_FUNCOES=FUNCOES_PDF.map(f=>({f,total:PDF_TRABALHO.filter(x=>x.e.func===f).length,noFiltro:PDF_TRABALHO.filter(x=>x.e.func===f&&inWin(x.horario)).length}));
+  const MANUAIS=funcionariosManuaisDoDia();
+  const nomeCompleto=e=>(e.guerra?e.guerra+' · ':'')+e.name;
+  h+=`<details class="noprint"><summary>Conferência completa do PDF — ${esc(dataBR(dataSelecionada))}: ${PDF_TRABALHO.length} trabalhando · ${OF.length} folga/ausência · ${SEM_REGISTRO.length} sem registro</summary>`;
+  h+=`<div class="pdf-audit-group"><strong>TRABALHANDO SEGUNDO O PDF (${PDF_TRABALHO.length})</strong>${PDF_TRABALHO.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(x.horario)}–${esc(addH(x.horario,x.e.ch))} · ${esc(String(x.e.func||'').replace('FOR_',''))} · ${esc(x.e.cargo||'')}</span>`).join('')||'<span>Nenhum registro de horário.</span>'}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>FOLGAS E AUSÊNCIAS (${OF.length})</strong>${OF.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(x.bruto)} · ${esc(String(x.e.func||'').replace('FOR_',''))}</span>`).join('')||'<span>Nenhuma folga/ausência registrada.</span>'}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>RESUMO POR FUNÇÃO — trabalhando no PDF / dentro do filtro (${PDF_TRABALHO.length} pessoas)</strong>${RESUMO_FUNCOES.map(x=>`<span>${esc(x.f.replace('FOR_',''))}: ${x.total} no PDF · ${x.noFiltro} dentro de ${esc(CFG.ei)}–${esc(CFG.ef)}</span>`).join('')}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>FORA DO FILTRO DE HORÁRIO (${FORA_FILTRO.length}) — constam como trabalhando no PDF, mas não entram automaticamente com a configuração atual</strong>${FORA_FILTRO.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(x.horario)} · ${esc(String(x.e.func||'').replace('FOR_',''))}</span>`).join('')||'<span>Ninguém fora do filtro.</span>'}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>SEM REGISTRO NO DIA (${SEM_REGISTRO.length}) — não serão considerados automaticamente como trabalhando</strong>${SEM_REGISTRO.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(String(x.e.func||'').replace('FOR_',''))}</span>`).join('')||'<span>Todos os registros possuem horário ou código.</span>'}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>INCLUSÕES MANUAIS SOMENTE NESTA DATA (${MANUAIS.length})</strong>${MANUAIS.map(e=>{const v=validarInclusaoManualDoDia(e);return `<span>${esc(nomeCompleto(e))} · ${esc(e.i)}–${esc(e.f)} · ${esc(String(e.func||'').replace('FOR_',''))}${!v.ok?' · BLOQUEADA: '+esc(v.motivo):v.conferencia?' · CONFERIR: '+esc(v.motivo):''}</span>`}).join('')||'<span>Nenhuma inclusão manual neste dia.</span>'}</div>`;
+  h+='</details>';
+  h+=`<details class="noprint"><summary>Folgas e ausências do dia (${OF.length}) — não entram na escala</summary>${OF.map(x=>`<span>${esc(nomeCompleto(x.e))}: ${esc(x.bruto)}</span>`).join('')}</details>`;
   $('#b').innerHTML=h;paintAll();
 }
 function inserirSlotVoo(){const horario=prompt('Qual é o STD (horário de saída) do novo voo? Ex.: 11:30');if(horario==null)return;const m=String(horario).trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59){$('#st').textContent='Horário inválido. Informe no formato HH:MM.';return}const R=flights().filter(f=>f.v||f.s||f.d),novo={v:'',d:'',s:m[1].padStart(2,'0')+':'+m[2],a:'',p:'',g:'',a1:'',a2:'',x:''};let pos=R.findIndex(f=>f.s&&mm(f.s)>mm(novo.s));if(pos<0)pos=R.length;R.splice(pos,0,novo);setFlights(R);const agentes=atribuirAgentesVoo(pos);save();render();$('#st').textContent='Slot inserido na posição correta para STD '+novo.s+'. '+agentes.mensagem+' Preencha voo, destino, aeronave, POB e Gate.'}
@@ -1436,16 +1618,20 @@ document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){
 document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='insertflight'){inserirSlotVoo()}else if(a==='removeflight'){const num=prompt('Informe o número do voo que deseja remover. Ex.: LA3519 ou 3519');if(num!==null&&num.trim())removerVooPorNumero(num)}else if(a==='hl'){HLMODE=!HLMODE;render()}});
 document.addEventListener('pointerdown',e=>{if(!HLMODE)return;const k=e.target.dataset&&e.target.dataset.k;if(k&&/^vo\./.test(k)){e.preventDefault();ST.hl=ST.hl||{};if(ST.hl[k])delete ST.hl[k];else ST.hl[k]=1;save();paint(e.target)}},true);
 document.addEventListener('click',e=>{const t=e.target.dataset.add;if(t){ST.n[t]=(ST.n[t]!=null?ST.n[t]:DEF[t])+1;save();render()}});
-$('#go').onclick=()=>launch(Object.keys(ST.c||{}).length?1:0);
+$('#go').onclick=()=>launch(quadroDoDiaLancado()?1:0);
 $('#clearScale').onclick=()=>{
   const data=$('#date').value;
   if(!data){$('#st').textContent='Selecione uma data antes de limpar a escala.';return}
   if(!Object.keys(ST.c||{}).length){$('#st').textContent='Não há escala lançada para limpar nesta data.';return}
   if(!confirm('Tem certeza que deseja limpar toda a escala lançada em '+dataBR(data)+'? Os arquivos de folga e a malha de voos serão mantidos.'))return;
-  ST={c:{},n:{},hl:{}};save();render();
-  $('#st').textContent='Escala de '+dataBR(data)+' limpa. Os arquivos de folga e a malha de voos foram mantidos.';
+  const inclusoesManuais=ST.c&&ST.c.__manualDailyStaff?ST.c.__manualDailyStaff:'';
+  ST={c:{},n:{},hl:{}};if(inclusoesManuais)ST.c.__manualDailyStaff=inclusoesManuais;save();render();
+  $('#st').textContent='Escala de '+dataBR(data)+' limpa. Os arquivos de folga, a malha de voos e as inclusões manuais exclusivas desta data foram mantidos.';
 };
 $('#print').onclick=()=>window.print();
+$('#manualStaffAdd').onclick=adicionarFuncionarioSomenteNesteDia;
+$('#manualStaffName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();adicionarFuncionarioSomenteNesteDia()}});
+document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-remove-manual-staff]');if(b){const i=Number(b.getAttribute('data-remove-manual-staff'));if(Number.isInteger(i))removerFuncionarioManualDoDia(i)}});
 $('#date').onchange=load;
 EMPS=Object.assign({'2026-11':fromSeed()},ls.get('emps3')||{});MALHA=ls.get('malha3')||MALHA;
 
@@ -2696,6 +2882,7 @@ function nomeEscalaCompativel(a,b){
   return menor.length>=14&&palavras.length>=3&&maior.startsWith(menor)&&menor.length/maior.length>=.68;
 }
 function inserirRegistroEscala(out,registro){
+  registro={...registro,func:String(registro&&registro.func||'').trim().toUpperCase().replace(/^FOR_CGA$/,'FOR_HCC').replace(/^FOR_CHECK[- ]?IN$/,'FOR_CHECKIN')};
   const bp=String(registro.bp||'').trim();
   let key=bp?'BP:'+bp:'NOME:'+N(registro.name),anterior=out[key],chaveAnterior=key;
   // Relaciona uma linha simplificada sem BP à linha completa da mesma pessoa,
@@ -2735,6 +2922,7 @@ function inserirRegistroEscala(out,registro){
 }
 function parseEscalaPDF(P,out,nomeArquivo=''){
   let total=0,layoutAnterior=null,basicoAnterior=false;
+  const diagnostico={paginas:[],linhasSemNome:[],linhasSemDias:[],linhasSemFuncao:[],linhasSemMatricula:[],candidatos:0,lidos:0};
   const TERMOS_CARGO=new Set(['AGENTE','AEROPORTO','AUXILIAR','DESPACHO','PISTA','SERVICOS','GERAIS','AER']);
   const IGNORAR_ALIAS=new Set(['FIXO','FICO','FOLGUISTA','LOJA']);
   const RE_JORNADA=/^(?:\d{3,4}[-_]\d{3,4}|\d{1,2}:\d{2}[-_](?:\d{3,4}|\d{1,2}:\d{2}))(?:_BR)?$/i;
@@ -2753,9 +2941,10 @@ function parseEscalaPDF(P,out,nomeArquivo=''){
   const diasDaLinha=(r,lay)=>{
     const days={};r.forEach(w=>{const v=valorDia(w,lay);if(v)days[v.day]=v.value});return days;
   };
-  P.forEach(W=>{
+  P.forEach((W,indicePagina)=>{
+    const diagnosticoPagina={pagina:indicePagina+1,candidatos:0,lidos:0,linhasSemNome:0,linhasSemDias:0,linhasSemFuncao:0,linhasSemMatricula:0};
     const R=grp(W),encontrado=encontrarCabecalhoDias(R,mesAlvo);
-    let lay=encontrado||layoutAnterior;if(!lay)return;
+    let lay=encontrado||layoutAnterior;if(!lay){diagnostico.paginas.push(diagnosticoPagina);return;}
     const cabecalho=R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>N(w.t)==='CARGO'))||
       R.find(r=>r.some(w=>N(w.t).includes('COLABORADOR'))&&r.some(w=>diaCabecalho(w.t)))||[];
     const colabH=cabecalho.find(w=>N(w.t).includes('COLABORADOR'));
@@ -2763,14 +2952,21 @@ function parseEscalaPDF(P,out,nomeArquivo=''){
     const bpH=cabecalho.find(w=>N(w.t)==='BP'),cargoH=cabecalho.find(w=>N(w.t)==='CARGO');
     const detalhado=!!funcH||!!bpH||R.some(r=>r.some(w=>detectarFuncao(r)));
     if(encontrado){
+      // Em páginas de continuação o calendário é repetido, mas o cabeçalho
+      // TURNO/FUNÇÃO/CH/BP/CARGO/COLABORADORES não aparece novamente.
+      // Nesses casos, reutilizamos as colunas identificadas na página anterior
+      // (ajustando eventual deslocamento horizontal) em vez de iniciar o nome
+      // na primeira coluna de dias e descartar todas as pessoas da página.
+      const deslocamento=layoutAnterior?encontrado.left-layoutAnterior.left:0;
+      const anterior=(campo)=>layoutAnterior&&layoutAnterior[campo]!=null?layoutAnterior[campo]+(Number.isFinite(deslocamento)?deslocamento:0):null;
       lay=Object.assign({},encontrado,{
-        nameMin:colabH?colabH.x0-encontrado.pitch*1.2:encontrado.left-encontrado.pitch*1.2,
-        nameMax:encontrado.cols[0].x-encontrado.pitch*.70,
-        chCenter:chH?(chH.x0+chH.x1)/2:null,
-        funcCenter:funcH?(funcH.x0+funcH.x1)/2:null,
-        turnoCenter:turnoH?(turnoH.x0+turnoH.x1)/2:null,
-        bpCenter:bpH?(bpH.x0+bpH.x1)/2:null,
-        cargoCenter:cargoH?(cargoH.x0+cargoH.x1)/2:null
+        nameMin:colabH?colabH.x0-encontrado.pitch*1.2:(anterior('nameMin')!=null?anterior('nameMin'):encontrado.left-encontrado.pitch*3.2),
+        nameMax:colabH?encontrado.cols[0].x-encontrado.pitch*.70:(anterior('nameMax')!=null?anterior('nameMax'):encontrado.cols[0].x-encontrado.pitch*.70),
+        chCenter:chH?(chH.x0+chH.x1)/2:anterior('chCenter'),
+        funcCenter:funcH?(funcH.x0+funcH.x1)/2:anterior('funcCenter'),
+        turnoCenter:turnoH?(turnoH.x0+turnoH.x1)/2:anterior('turnoCenter'),
+        bpCenter:bpH?(bpH.x0+bpH.x1)/2:anterior('bpCenter'),
+        cargoCenter:cargoH?(cargoH.x0+cargoH.x1)/2:anterior('cargoCenter')
       });
       layoutAnterior=lay;
       basicoAnterior=!detalhado&&matrizAux;
@@ -2813,15 +3009,34 @@ function parseEscalaPDF(P,out,nomeArquivo=''){
       if(!funcaoLinha&&lay.funcCenter!=null){
         const candidatosFuncao=r.filter(w=>{
           const token=N(w.t),center=(Number(w.x0)+Number(w.x1))/2;
-          return /^[A-Z][A-Z0-9_-]{1,15}$/.test(token)&&!CGS.has(token)&&Math.abs(center-lay.funcCenter)<=Math.max(lay.pitch*2.2,12);
+          return /^(?:FOR[_ -]?[A-Z0-9_-]+|[A-Z][A-Z0-9_-]{1,15})$/.test(token)&&!CGS.has(token)&&Math.abs(center-lay.funcCenter)<=Math.max(lay.pitch*3.2,18);
         }).sort((a,b)=>Math.abs((a.x0+a.x1)/2-lay.funcCenter)-Math.abs((b.x0+b.x1)/2-lay.funcCenter));
         if(candidatosFuncao.length)funcaoLinha=N(candidatosFuncao[0].t);
       }
-      if(!funcaoLinha)return;
-      const antesDosDias=r.filter(w=>w.x0>=nomeMin&&w.x0<lay.left+lay.pitch*.35);
+      // A matrícula é a âncora do registro. Procura a coluna de BP com tolerância
+      // maior e, se for o único número longo da linha, aceita o candidato mesmo
+      // quando a extração de texto deslocar a posição horizontal.
+      const bpsDaLinha=r.filter(w=>/^\d{6,9}$/.test(String(w.t||'').trim())&&Number(w.x0)<lay.left);
+      const bpProximos=lay.bpCenter==null?bpsDaLinha:bpsDaLinha.filter(w=>Math.abs((w.x0+w.x1)/2-lay.bpCenter)<=lay.pitch*3.5);
+      const bpLista=bpProximos.length?bpProximos:(bpsDaLinha.length===1?bpsDaLinha:[]);
+      const bpW=bpLista.length?bpLista.slice().sort((a,b)=>lay.bpCenter==null?0:Math.abs((a.x0+a.x1)/2-lay.bpCenter)-Math.abs((b.x0+b.x1)/2-lay.bpCenter))[0]:null;
+      const ehLinhaComMatricula=!!bpW;
+      if(ehLinhaComMatricula){diagnostico.candidatos++;diagnosticoPagina.candidatos++}
+      if(!funcaoLinha){
+        if(ehLinhaComMatricula){
+          diagnostico.linhasSemFuncao.push({pagina:indicePagina+1,bp:String(bpW.t).trim()});
+          diagnosticoPagina.linhasSemFuncao++;
+        }
+        return;
+      }
+      const antesDosDias=r.filter(w=>w.x0>=nomeMin-lay.pitch*.25&&w.x0<lay.left+lay.pitch*.35);
       const jornadaW=antesDosDias.filter(w=>RE_JORNADA.test(String(w.t||'').trim())).sort((a,b)=>a.x0-b.x0)[0]||null;
+      if(!bpW&&funcaoLinha&&jornadaW){
+        diagnostico.linhasSemMatricula.push({pagina:indicePagina+1,func:funcaoLinha,linha:r.map(w=>String(w.t||'').trim()).join(' ').slice(0,180)});
+        diagnosticoPagina.linhasSemMatricula++;
+        return;
+      }
       const limiteNome=jornadaW?jornadaW.x0-.2:nomeMax;
-      const bpW=r.find(w=>/^\d{6,9}$/.test(String(w.t||'').trim())&&(lay.bpCenter==null||Math.abs((w.x0+w.x1)/2-lay.bpCenter)<=lay.pitch*1.8));
       const bp=bpW?String(bpW.t).trim():'';
       const chList=r.filter(w=>/^(120|180|210)$/.test(String(w.t||'').trim()));
       let ch=180;
@@ -2829,12 +3044,21 @@ function parseEscalaPDF(P,out,nomeArquivo=''){
       const turnoList=r.filter(w=>/^(MANHA|TARDE|NOITE|MADRUGADA)$/.test(N(w.t)));
       let turno='';
       if(turnoList.length){const pick=lay.turnoCenter==null?turnoList[0]:turnoList.reduce((a,b)=>Math.abs((a.x0+a.x1)/2-lay.turnoCenter)<Math.abs((b.x0+b.x1)/2-lay.turnoCenter)?a:b);turno=String(pick.t).trim().toUpperCase()}
-      const nameTokens=r.filter(w=>{
+      let nameTokens=r.filter(w=>{
         const token=N(w.t),x0=Number(w.x0);
         return x0>=nomeMin&&x0<limiteNome&&RE_NOME.test(token)&&!CGS.has(token)&&!['AFASTADO','AFASTADA','AFASTAMENTO'].includes(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
       }).sort((a,b)=>a.x0-b.x0);
+      if(!nameTokens.length&&bpW){
+        nameTokens=r.filter(w=>{
+          const token=N(w.t),x0=Number(w.x0);
+          return x0>=nomeMin-lay.pitch*1.1&&x0<limiteNome&&RE_NOME.test(token)&&!CGS.has(token)&&!['AFASTADO','AFASTADA','AFASTAMENTO'].includes(token)&&!token.startsWith('FOR')&&!/\d/.test(token);
+        }).sort((a,b)=>a.x0-b.x0);
+      }
       const name=nameTokens.map(w=>String(w.t).trim()).join(' ').replace(/\s+/g,' ').trim();
-      if(!name||name.length<3)return;
+      if(!name||name.length<3){
+        if(bpW){diagnostico.linhasSemNome.push({pagina:indicePagina+1,bp,nome:name,func:funcaoLinha});diagnosticoPagina.linhasSemNome++}
+        return;
+      }
       const cargoEnd=Math.max(0,...r.filter(w=>TERMOS_CARGO.has(N(w.t))).map(w=>Number(w.x1)||0));
       const cargoTokens=r.filter(w=>{
         const token=N(w.t),x0=Number(w.x0),x1=Number(w.x1);
@@ -2850,15 +3074,26 @@ function parseEscalaPDF(P,out,nomeArquivo=''){
       const guerra=aliases.filter(w=>!IGNORAR_ALIAS.has(N(w.t))).map(w=>String(w.t).trim()).join(' ').trim();
       const aux=/\bAUXILIAR\b|\bAUX\b/i.test(cargo);
       const days=diasDaLinha(r,lay);
-      if(!Object.keys(days).length&&!bp)return;
+      const mmMes=String(mesAlvo||'').match(/^(20\d{2})-(\d{2})$/);
+      const diasEsperados=mmMes?new Date(Date.UTC(Number(mmMes[1]),Number(mmMes[2]),0)).getUTCDate():31;
+      const diasIdentificados=Object.keys(days).filter(d=>Number(d)>=1&&Number(d)<=diasEsperados).length;
+      if(!Object.keys(days).length||(bpW&&diasIdentificados<Math.ceil(diasEsperados*.85))){
+        if(bpW){diagnostico.linhasSemDias.push({pagina:indicePagina+1,bp,nome:name,func:funcaoLinha,diasIdentificados,diasEsperados});diagnosticoPagina.linhasSemDias++}
+        if(!bp)return;
+      }
       const obsW=jornadaW?r.filter(w=>w.x0>jornadaW.x1&&w.x0<lay.left):[];
       const observacoesStatus=r.filter(w=>['AFASTADO','AFASTADA','AFASTAMENTO'].includes(N(w.t))&&w.x0>=nomeMin&&w.x0<lay.left);
       const obs=[...obsW,...observacoesStatus].map(w=>String(w.t||'').trim()).filter((t,i,a)=>t&&(['AFASTADO','AFASTADA','AFASTAMENTO'].includes(N(t))||!textoFolga(t))&&a.indexOf(t)===i).join(' ').trim();
       let func=String(funcaoLinha||'').toUpperCase().replace(/FOR_CGA\b/,'FOR_HCC').replace(/FOR_CHECK-IN\b/,'FOR_CHECKIN');
       inserirRegistroEscala(out,{name,bp,guerra,nomeGuerraTexto,func,ch,cargo:aux?cargo:'AGENTE AEROPORTO',cargoOriginal:cargo,turno,jornada:jornadaW?String(jornadaW.t).trim():'',obs,days});
       total++;
+      if(bpW){diagnostico.lidos++;diagnosticoPagina.lidos++}
     });
+    diagnostico.paginas.push(diagnosticoPagina);
   });
+  diagnostico.paginas=diagnostico.paginas.filter(p=>p.candidatos||p.lidos||p.linhasSemNome||p.linhasSemDias||p.linhasSemFuncao||p.linhasSemMatricula);
+  diagnostico.consistente=diagnostico.candidatos>0&&diagnostico.candidatos===diagnostico.lidos&&diagnostico.linhasSemNome.length===0&&diagnostico.linhasSemDias.length===0&&diagnostico.linhasSemFuncao.length===0&&diagnostico.linhasSemMatricula.length===0;
+  parseEscalaPDF.lastDiagnostics=diagnostico;
   return total;
 }
 function parseMalhaPDF(P,M){
@@ -2903,7 +3138,7 @@ const MN=['JANEIRO','FEVEREIRO','MARCO','ABRIL','MAIO','JUNHO','JULHO','AGOSTO',
 const curMonth=()=>String($('#date').value||'').slice(0,7),dataBR=iso=>String(iso).split('-').reverse().join('/');
 const mesTxt=m=>{const p=String(m).split('-');return (MESES[+p[1]-1]||m)+'/'+p[0]};
 const APEL=[['JOAO FELIPE BATISTA','FELIPE B.']];
-function selEmp(){EMP=EMPS[curMonth()]||[];EMP.forEach(e=>{const k=APEL.find(a=>N(e.name).startsWith(a[0]));if(k&&e.guerra!==k[1])e.guerra=k[1]})}
+function selEmp(){EMP=EMPS[curMonth()]||[];EMP.forEach(e=>{const f=String(e.func||'').trim().toUpperCase().replace(/^FOR_CGA$/,'FOR_HCC').replace(/^FOR_CHECK[- ]?IN$/,'FOR_CHECKIN');if(f&&e.func!==f)e.func=f;const k=APEL.find(a=>N(e.name).startsWith(a[0]));if(k&&e.guerra!==k[1])e.guerra=k[1]})}
 const escOk=()=>EMP.length>0,malhaN=()=>{const v=MALHA[$('#date').value];return v?v.length:0},malhaMed=()=>{const a=Object.values(MALHA).map(v=>v.length).sort((x,y)=>x-y);return a.length?a[a.length>>1]:0},malhaCheio=k=>!!MALHA[k]&&MALHA[k].length>=Math.max(15,0.5*malhaMed()),malhaOk=()=>malhaCheio($('#date').value);
 function faltas(){const F=[];if(!escOk())F.push('a escala de folga de '+mesTxt(curMonth()));if(!malhaOk())F.push('a malha de voos de '+dataBR($('#date').value)+(malhaN()?' (só há '+malhaN()+' voos, parece incompleta)':''));return F}
 function detMes(text){const m=N(text).match(/\b(JANEIRO|FEVEREIRO|MARCO|ABRIL|MAIO|JUNHO|JULHO|AGOSTO|SETEMBRO|OUTUBRO|NOVEMBRO|DEZEMBRO)\s+(?:DE\s+)?(20\d\d)\b/);return m?m[2]+'-'+String(MN.indexOf(m[1])+1).padStart(2,'0'):null}
@@ -2972,7 +3207,12 @@ function setEsc(mes,all){
   let mensagem='✅ Escala de folga importada e validada: '+combinada.length+' registros. '+resumo+'. Cobertura do PDF: '+cobertura+'.';
   if(curMonth()===mes){
     if(dias.length&&!dias.includes(+day()))mensagem+=' ⚠ A data selecionada ('+day()+'/'+mes.split('-')[1]+') não está coberta pelo PDF; o sistema bloqueará o lançamento de pessoas nesse dia.';
-    else mensagem+=' Pessoas com horário no dia selecionado: '+work().length+'.';
+    else{
+      const resumoDia=EMP.reduce((acc,e)=>{const s=trabalhoDiaNoPDF(e,+day());if(s.trabalha)acc.trabalhando++;else if(s.ausencia)acc.folga++;else acc.semRegistro++;return acc},{trabalhando:0,folga:0,semRegistro:0});
+      const foraFiltro=EMP.filter(e=>{const s=trabalhoDiaNoPDF(e,+day());return s.trabalha&&!inWin(s.horario)});
+       const resumoFuncao=['FOR_CHECKIN','FOR_EMBARQUE','FOR_HCC','FOR_LL','FOR_LOJA'].map(f=>f.replace('FOR_','')+': '+EMP.filter(e=>e.func===f&&trabalhoDiaNoPDF(e,+day()).trabalha).length).join(', ');
+       mensagem+=' Conferência do dia '+day()+': '+resumoDia.trabalhando+' com horário, '+resumoDia.folga+' com folga/ausência e '+resumoDia.semRegistro+' sem registro; '+work().length+' disponíveis dentro do filtro ('+CFG.ei+'–'+CFG.ef+'). Por função: '+resumoFuncao+'. '+foraFiltro.length+' trabalhando fora do filtro; confira a seção "Conferência completa do PDF".';
+    }
   }else mensagem+=' Selecione uma data de '+mesTxt(mes)+' para usá-la.';
   $('#st').textContent=mensagem;
   persistirEscalaImportadaNuvem(mes,combinada);
@@ -3035,7 +3275,19 @@ $('#fesc').onchange=async e=>{
       const r=await readAny(f,(n,t)=>{$('#st').textContent='Lendo '+f.name+' — página '+n+' de '+t+'…'});
       if(r.pdf){
         const dadosArquivo={},totalLidos=parseEscalaPDF(r.pdf,dadosArquivo,f.name),registros=Object.values(dadosArquivo);
+        const diagnosticoPDF=parseEscalaPDF.lastDiagnostics||{linhasSemNome:[],linhasSemDias:[],linhasSemFuncao:[],linhasSemMatricula:[],candidatos:0,lidos:0,paginas:[]};
         if(!totalLidos)pdfsSemLinhas.push(f.name);
+        if(!diagnosticoPDF.candidatos||diagnosticoPDF.linhasSemNome.length||diagnosticoPDF.linhasSemDias.length||(diagnosticoPDF.linhasSemFuncao||[]).length||(diagnosticoPDF.linhasSemMatricula||[]).length||diagnosticoPDF.candidatos!==diagnosticoPDF.lidos){
+          const problemas=[];
+          if(diagnosticoPDF.linhasSemNome.length)problemas.push(diagnosticoPDF.linhasSemNome.length+' linha(s) com matrícula/função sem nome identificado');
+          if(diagnosticoPDF.linhasSemDias.length)problemas.push(diagnosticoPDF.linhasSemDias.length+' linha(s) com dias incompletos ou não identificados');
+          if((diagnosticoPDF.linhasSemFuncao||[]).length)problemas.push(diagnosticoPDF.linhasSemFuncao.length+' matrícula(s) sem função identificada');
+          if((diagnosticoPDF.linhasSemMatricula||[]).length)problemas.push(diagnosticoPDF.linhasSemMatricula.length+' linha(s) com função e jornada, mas sem matrícula identificada');
+          if(!diagnosticoPDF.candidatos)problemas.push('nenhuma matrícula foi validada; a importação não pode ser considerada confiável');
+          if(diagnosticoPDF.candidatos!==diagnosticoPDF.lidos)problemas.push((diagnosticoPDF.candidatos-diagnosticoPDF.lidos)+' registro(s) de colaborador não foram convertidos');
+          const paginasAfetadas=diagnosticoPDF.paginas.filter(p=>p.linhasSemNome||p.linhasSemDias||p.linhasSemFuncao||p.linhasSemMatricula).map(p=>'página '+p.pagina+': '+(p.linhasSemNome||0)+' sem nome, '+(p.linhasSemDias||0)+' com dias incompletos, '+(p.linhasSemFuncao||0)+' sem função, '+(p.linhasSemMatricula||0)+' sem matrícula');
+          pdfsParciais.push(f.name+' ('+problemas.join(', ')+(paginasAfetadas.length?'; '+paginasAfetadas.join(' · '):'')+')');
+        }
         const funcoes=new Set(registros.map(x=>String(x.func||'').toUpperCase()).filter(v=>/^FOR_/.test(v)));
         if(funcoes.size>=3&&registros.length<20)pdfsParciais.push(f.name+' ('+registros.length+' registros, '+funcoes.size+' funções)');
         fontesPdf.push({file:f,index:indice,registros,totalLidos,funcoes:[...funcoes]});
