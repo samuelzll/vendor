@@ -202,21 +202,38 @@ html.chat-open,html.chat-open body{overflow:hidden}
 #cloudInfo{padding:4px 14px 7px;color:#b9d6ff;font:11px system-ui,sans-serif}
 #cloudInfo.cloud-error{color:#fecaca}
 @media(max-width:760px){.auth-card{padding:22px}#cloudUser{max-width:110px}.cloud-account{gap:5px}}
-.manual-daily-grid{display:grid;grid-template-columns:minmax(0,1.25fr) minmax(0,1fr);gap:10px;align-items:end}
-.manual-daily-grid label{display:grid;gap:6px;min-width:0;color:#dbe6ff;font:600 12px system-ui,sans-serif}
-.manual-daily-grid label:first-child,.manual-daily-grid label:last-child{grid-column:1/-1}
-.manual-daily-grid input,.manual-daily-grid select{display:block;width:100%;min-width:0;height:48px;box-sizing:border-box;border:1px solid #ffffff44;border-radius:10px;background:#fff;color:#0a1230;font:600 16px system-ui,sans-serif;padding:0 10px}
-.manual-daily-grid input[type="time"]{width:100%;min-width:0;max-width:100%;padding:0 8px;font-size:16px;font-variant-numeric:tabular-nums;color-scheme:light;appearance:auto;-webkit-appearance:auto}
-.manual-daily-grid input[type="time"]::-webkit-date-and-time-value{text-align:left;min-width:0}
-.manual-daily-grid input[type="time"]::-webkit-calendar-picker-indicator{margin:0 2px 0 4px;opacity:1}
-.manual-daily-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:9px}
-.manual-daily-actions button,.manual-daily-item button{min-height:38px;padding:0 12px;border:1px solid #7aa2ff66;border-radius:9px;background:#2563eb;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}
-.manual-daily-item{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:7px 9px;border:1px solid #ffffff22;border-radius:8px;margin-top:6px;color:#e6efff;font:12px/1.4 system-ui,sans-serif}
-.manual-daily-item button{min-height:30px;background:#7f1d1d;border-color:#ef444477}
 .pdf-audit-group{margin:8px 0}
 .pdf-audit-group strong{display:block;margin:4px 0;color:#dbeafe;font:700 11px system-ui,sans-serif}
 .pdf-audit-group span{display:inline-block;max-width:100%;overflow-wrap:anywhere;background:#fff;color:#000;border-radius:8px;padding:3px 7px;margin:2px;font:10px/1.35 Arial,sans-serif}
-@media(max-width:420px){.manual-daily-grid{grid-template-columns:minmax(0,1fr)}.manual-daily-grid label:first-child,.manual-daily-grid label:last-child{grid-column:auto}.manual-daily-grid input[type="time"]{width:100%;min-width:0}}
+
+
+
+/* ===== importação diária por fotos: galeria e conferência ===== */
+.photo-import-card{margin-top:10px;padding:10px;border:1px solid #7aa2ff55;border-radius:12px;background:#07143255}
+.photo-gallery{margin-top:8px;display:grid;gap:8px}
+.photo-gallery-head{display:flex;justify-content:space-between;align-items:center;gap:8px;color:#e8eeff;font:700 12px system-ui,sans-serif}
+.photo-gallery-head small{color:#9fb2e6;font-weight:500}
+.photo-gallery-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(116px,1fr));gap:8px}
+.photo-thumb{min-width:0;padding:6px;border:1px solid #7aa2ff55;border-radius:9px;background:#ffffff0c}
+.photo-thumb img{display:block;width:100%;height:90px;object-fit:contain;background:#fff;border-radius:5px}
+.photo-thumb strong{display:block;margin-top:5px;overflow-wrap:anywhere;color:#e8eeff;font:600 10px/1.3 system-ui,sans-serif}
+.photo-thumb small{display:block;margin-top:2px;color:#9fb2e6;font:10px system-ui,sans-serif}
+.photo-thumb{position:relative;padding-top:24px}.photo-remove{position:absolute;right:5px;top:5px;min-width:24px;min-height:22px;padding:0 6px;border:1px solid #ef444477;border-radius:6px;background:#7f1d1d;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}.photo-remove:hover{background:#b91c1c}.photo-thumb .photo-state{display:block;margin-top:3px;color:#7ee7ff;font:10px system-ui,sans-serif}
+.photo-saved-files{display:flex;flex-wrap:wrap;gap:5px}
+.photo-saved-files span{padding:4px 7px;border-radius:7px;background:#ffffff12;color:#cfe0ff;font:10px/1.3 system-ui,sans-serif;overflow-wrap:anywhere}
+.photo-saved-info{margin-top:7px;color:#9ee7c1;font:11px/1.45 system-ui,sans-serif}
+.photo-preview{margin-top:8px;max-width:100%;overflow:auto}
+.photo-preview table{min-width:530px}
+.photo-preview input{width:100%;min-width:0;box-sizing:border-box;height:25px;border:1px solid #b9c8dc;border-radius:4px;background:#fff;color:#111;font:600 11px Arial,sans-serif;padding:2px 4px;text-align:center}
+.photo-preview input.photo-review-field{border:2px solid #f59e0b;background:#fff7ed;color:#7c2d12}
+.photo-preview-note{margin:5px 0 7px;color:#dbeafe;font:11px/1.4 system-ui,sans-serif}
+.photo-import-actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:8px}
+.photo-import-actions button{min-height:38px;padding:0 12px;border:1px solid #7aa2ff66;border-radius:9px;background:#2563eb;color:#fff;font:700 12px system-ui,sans-serif;cursor:pointer}
+.photo-import-actions button.remove{background:#7f1d1d;border-color:#ef444477;color:#fecaca}
+.photo-import-actions button:disabled{opacity:.55;cursor:wait}
+.vbar .on-orange{background:#f59e0b!important;color:#1c1200!important;border-color:#f59e0b!important;font-weight:800}
+.vbar .on{background:#ffff00!important;color:#111!important}
+@media(max-width:760px){.photo-gallery-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.photo-thumb img{height:112px}.photo-preview table{min-width:580px}}
 
 </style></head>
 <body>
@@ -244,6 +261,17 @@ html.chat-open,html.chat-open body{overflow:hidden}
 </div>
 <div id="emonw" hidden class="frow"><span>Mês deste arquivo</span><input type="month" id="emon"></div></section>
 <section class="card"><h4>2 · Malha de voos</h4><p class="hint">Um PDF atualizado por mês. Ao enviar a nova versão do mesmo mês, ela substitui a anterior. Também aceita Excel/CSV com DATA, ORIGEM, VOO, DESTINO, STD e ACFT.</p><label class="fbtn">✈ Escolher arquivo(s)<input type="file" id="fmal" accept=".pdf,.xlsx,.xls,.csv" multiple></label><div class="fst" id="fmalst"></div>
+<div class="photo-import-card">
+  <h4>Atualização diária por fotos</h4>
+  <p class="hint">Selecione a data no calendário e adicione as capturas do sistema de voos. Você pode acrescentar fotos em várias seleções; as miniaturas e a quantidade aparecem abaixo. As fotos atualizam somente esse dia, com prioridade para ACFT e POB, e acrescentam voos que não estejam na malha mensal.</p>
+  <label class="fbtn">📷 Adicionar fotos do dia<input type="file" id="fmalFotos" accept="image/*" multiple></label>
+  <div id="malPhotoGallery" class="photo-gallery" aria-live="polite"></div>
+  <div class="fst" id="malPhotoStatus" role="status">Nenhuma foto processada para esta data.</div>
+  <div id="malPhotoSavedInfo" class="photo-saved-info"></div>
+  <div id="malPhotoPreview" class="photo-preview"></div>
+  <div class="photo-import-actions"><button type="button" id="malPhotoApply" hidden>Aplicar atualização ao dia selecionado</button><button type="button" id="malPhotoClear" class="remove" hidden>Remover atualizações das fotos deste dia</button></div>
+  <small class="pdf-attachments-note">O leitor processa as imagens no navegador. Confira os campos reconhecidos antes de aplicar. Capturas repetidas são consolidadas pelo número do voo. Portão e status são ignorados.</small>
+</div>
 <div class="pdf-attachments"><div class="pdf-attachments-head"><span>📎 PDFs da malha anexados</span><small id="malPdfCount">0 arquivos</small></div><div id="malPdfList" class="pdf-file-list" aria-live="polite"><p class="pdf-file-empty">Nenhum PDF da malha anexado ainda.</p></div><small class="pdf-attachments-note">Os arquivos PDF ficam neste navegador; os voos reconhecidos são sincronizados com os usuários autenticados. Remover um PDF também remove os voos exclusivos importados por ele.</small></div></section>
 <section class="card"><h4>Horários</h4>
 <div class="frow"><span>Funcionários de</span><input type="time" id="efrom" value="06:00"><span>até</span><input type="time" id="eto" value="17:30"></div>
@@ -260,18 +288,6 @@ html.chat-open,html.chat-open body{overflow:hidden}
 <div class="frow"><span>PDI (nomes autorizados, separados por vírgula)</span><input type="text" id="fpdi" placeholder="Ex.: ANA, PH, LUCAS" style="width:100%"></div>
 <p class="hint">Vale para qualquer turno. Os voos atualizam na hora; ao mudar os funcionários, toque em Lançar escala operacional.</p>
 <div class="btnrow"><button id="undo2">↩ Desfazer</button><button id="rst">Restaurar dados</button><button id="pdfb">⬇ Baixar PDF</button><button id="excelb">⬇ Salvar Excel</button><button id="print">🖨 Imprimir</button></div></section>
-<section class="card" id="manualDailyCard">
-  <h4>Inclusão manual de funcionário — somente a data selecionada</h4>
-  <p class="hint">Use apenas quando o leitor não encontrar alguém. A inclusão fica salva somente no dia escolhido e não altera o PDF nem os outros dias do mês. Se o PDF marcar folga, férias ou ausência para a pessoa, a inclusão manual será bloqueada para evitar um furo na escala.</p>
-  <div class="manual-daily-grid">
-    <label>Nome completo ou nome de guerra<input id="manualStaffName" type="text" autocomplete="off" placeholder="Ex.: SAMUEL MOREIRA ou VAVA"></label>
-    <label>Função<select id="manualStaffRole"><option value="aux-pista">Auxiliar de despacho pista</option><option value="aux-servicos">Auxiliar de serviços gerais</option><option value="checkin">Agente de check-in</option><option value="embarque">Agente de embarque</option><option value="hcc">Agente HCC / CGA</option><option value="ll">Agente LL</option><option value="loja">Agente de loja</option></select></label>
-    <label>Entrada<input id="manualStaffStart" type="time" value="09:00"></label>
-    <label>Jornada<select id="manualStaffDuration"><option value="210">8 horas</option><option value="180" selected>6 horas</option><option value="120">4 horas</option></select></label>
-  </div>
-  <div class="manual-daily-actions"><button type="button" id="manualStaffAdd">＋ Adicionar somente neste dia</button><small id="manualStaffDate" class="hint" style="margin:0;align-self:center"></small></div>
-  <div id="manualDailyStaffList" aria-live="polite"></div>
-</section>
 </div>
 <div id="st"></div>
 </header>
@@ -591,7 +607,7 @@ function cloudWatchBoard(date){
     cloudApplying=true;
     if(mudouRemoto){ST=remote;cloudLocalRaw('esc3:'+date,ST);}
     const corrigidos=limparAgentesForaDaJornadaDoQuadro();
-    if(mudouRemoto||corrigidos.length){cloudLocalRaw('esc3:'+date,ST);render();}
+    if(mudouRemoto||corrigidos.length){cloudLocalRaw('esc3:'+date,ST);render();renderFotoDiaInfo();}
     cloudApplying=false;
     if(corrigidos.length){save();$('#st').textContent='⚠ Corrigi agentes que estavam escalados além do expediente: '+corrigidos.join('; ')+'. Os slots ficaram disponíveis para uma nova atribuição.';}
   },err=>cloudInfo('⚠ Não foi possível receber atualizações deste dia: '+(err.message||err),true));
@@ -1188,11 +1204,65 @@ function funcionariosManuaisDoDia(){
     return Array.isArray(lista)?lista.filter(e=>e&&String(e.name||'').trim()):[];
   }catch(err){return[]}
 }
+function funcionariosAvulsosDoDia(){return funcionariosManuaisDoDia().filter(e=>e&&e.manualAvulso===true)}
+function idsLinhasGuardioesManuais(){
+  try{
+    const bruto=ST&&ST.c&&ST.c.__guardianManualRows;
+    const lista=typeof bruto==='string'?JSON.parse(bruto||'[]'):bruto;
+    return Array.isArray(lista)?[...new Set(lista.map(String).filter(id=>/^g(?:210|180|120)\.[LR]\.\d+$/.test(id)))]:[];
+  }catch(e){return[]}
+}
+function atualizarLinhaGuardiaoManual(rowId,campo){
+  const nome=String(ST.c[rowId+'.n']||'').trim();
+  let ids=idsLinhasGuardioesManuais();
+  if(campo==='n'&&!nome)ids=ids.filter(id=>id!==rowId);
+  else if(campo==='n'&&nome||campo==='e'){
+    if(!ids.includes(rowId))ids.push(rowId);
+  }
+  if(ids.length)ST.c.__guardianManualRows=JSON.stringify(ids);
+  else delete ST.c.__guardianManualRows;
+}
+function funcionariosAvulsosNasLinhasGuardioes(){
+  const resultado=[];
+  idsLinhasGuardioesManuais().forEach(rowId=>{
+    const nome=String(ST.c[rowId+'.n']||'').trim();
+    const faixa=String(ST.c[rowId+'.e']||'').trim();
+    const m=faixa.match(/^(\d{1,2}:\d{2})\s*[-–]\s*(\d{1,2}:\d{2})$/);
+    if(!nome||!m)return;
+    const entrada=norm(m[1]),saida=norm(m[2]);
+    if(!horaValidaVoo(entrada)||!horaValidaVoo(saida)||mm(saida)<=mm(entrada))return;
+    const localizado=localizarRegistroMensalPorNome(nome);
+    const registro=localizado&&!localizado.ambigua?localizado.pessoa:null;
+    const nomeFinal=registro?registro.name:nome;
+    const guerra=registro?String(registro.guerra||'').trim():'';
+    resultado.push({
+      name:nomeFinal,guerra,func:'FOR_AVULSO',cargo:'FUNCIONARIO AVULSO',
+      ch:mm(saida)-mm(entrada),i:entrada,f:saida,manualDia:true,
+      manualAvulso:true,confirmadoManual:true,ignorarStatusPDF:true,guardianRow:rowId
+    });
+  });
+  return resultado;
+}
+function capturarLinhasGuardioesManuais(){
+  const ids=idsLinhasGuardioesManuais(),valores={};
+  ids.forEach(id=>['n','e','b'].forEach(campo=>{
+    const chave=id+'.'+campo;
+    if(Object.prototype.hasOwnProperty.call(ST.c||{},chave))valores[chave]=ST.c[chave];
+  }));
+  return {ids,valores};
+}
+function restaurarLinhasGuardioesManuais(snapshot){
+  if(!snapshot||!snapshot.ids||!snapshot.ids.length)return;
+  ST.c=ST.c||{};
+  ST.c.__guardianManualRows=JSON.stringify(snapshot.ids);
+  Object.entries(snapshot.valores||{}).forEach(([chave,valor])=>{ST.c[chave]=valor});
+}
 function salvarFuncionariosManuaisDoDia(lista){
   ST.c=ST.c||{};
   const limpos=(lista||[]).filter(e=>e&&String(e.name||'').trim()).map(e=>({
     name:String(e.name).trim(),guerra:String(e.guerra||'').trim(),func:String(e.func||'FOR_EMBARQUE').toUpperCase(),
-    ch:Number(e.ch)||180,cargo:String(e.cargo||'AGENTE AEROPORTO').toUpperCase(),i:String(e.i||''),f:String(e.f||''),manualDia:true
+    ch:Number(e.ch)||180,cargo:String(e.cargo||'AGENTE AEROPORTO').toUpperCase(),i:String(e.i||''),f:String(e.f||''),manualDia:true,
+    ...(e.manualAvulso?{manualAvulso:true,confirmadoManual:e.confirmadoManual===true,ignorarStatusPDF:e.ignorarStatusPDF===true}:{})
   }));
   if(limpos.length)ST.c.__manualDailyStaff=JSON.stringify(limpos);else delete ST.c.__manualDailyStaff;
 }
@@ -1202,17 +1272,24 @@ function trabalhoDiaNoPDF(e,diaSelecionado=day()){
   return {bruto,horario,trabalha:!!horario,ausencia:!!bruto&&!horario,semRegistro:!bruto};
 }
 function validarInclusaoManualDoDia(pessoa,diaSelecionado=day()){
+  if(pessoa&&pessoa.manualAvulso&&pessoa.confirmadoManual)return {ok:true,conferencia:true,motivo:'funcionário avulso confirmado manualmente para esta data'};
   const localizado=localizarRegistroMensalPorNome(pessoa&& (pessoa.name||pessoa.guerra)||'');
   if(localizado.ambigua)return {ok:false,motivo:'nome corresponde a mais de um funcionário no PDF'};
   if(!localizado.pessoa)return {ok:true,conferencia:true,motivo:'nome não localizado no PDF; inclusão manual depende de conferência da escala oficial'};
   const status=trabalhoDiaNoPDF(localizado.pessoa,diaSelecionado);
   if(status.ausencia)return {ok:false,motivo:'o PDF oficial marca '+status.bruto+' nesta data'};
   if(status.trabalha&&!inWin(status.horario))return {ok:false,motivo:'o PDF registra expediente às '+status.horario+', mas esse horário está fora do filtro atual ('+CFG.ei+'–'+CFG.ef+'); ajuste o filtro em vez de criar um segundo cadastro'};
-     if(status.trabalha)return {ok:false,motivo:'o PDF oficial já registra expediente às '+status.horario};
+  if(status.trabalha)return {ok:false,motivo:'o PDF oficial já registra expediente às '+status.horario};
   return {ok:true,conferencia:true,motivo:'o PDF não apresenta horário nem código para esta data; confirme a escala oficial'};
 }
 function quadroDoDiaLancado(){
-  return Object.keys(ST&&ST.c||{}).some(k=>!String(k).startsWith('__'));
+  const c=ST&&ST.c||{},linhasManuais=new Set(idsLinhasGuardioesManuais());
+  return Object.keys(c).some(k=>{
+    if(String(k).startsWith('__'))return false;
+    const linha=k.match(/^(g(?:210|180|120)\.[LR]\.\d+)\.(?:n|e|b)$/);
+    if(linha&&(!String(c[linha[1]+'.n']||'').trim()||linhasManuais.has(linha[1])))return false;
+    return true;
+  });
 }
 function work(){
   const dn=day(),W=[],funcoesOperacionais=new Set(['FOR_CHECKIN','FOR_EMBARQUE','FOR_LL','FOR_LOJA','FOR_HCC']);
@@ -1220,21 +1297,40 @@ function work(){
   // Inclusões manuais vivem em ST.c, que é persistido por data (esc3:AAAA-MM-DD).
   // Portanto, nunca entram no cadastro mensal e não migram para outros dias.
   funcionariosManuaisDoDia().forEach(e=>{
-    const func=String(e.func||'').toUpperCase(),t=norm(e.i);
-    if(!funcoesOperacionais.has(func)||!t||!inWin(t))return;
-    // A inclusão é exclusiva desta data. Se uma nova versão do PDF passar a
-    // marcar essa pessoa como folga/ausência (ou já trouxer seu expediente),
-    // o cadastro manual não pode prevalecer sobre o arquivo oficial.
+    const func=String(e.func||'').toUpperCase(),t=norm(e.i),avulso=e.manualAvulso===true;
+    if(!t||!horaValidaVoo(t))return;
+    if(avulso){
+      const fim=norm(e.f);
+      if(!e.confirmadoManual||!horaValidaVoo(fim)||mm(fim)<=mm(t))return;
+      const existe=W.some(x=>nm2(x.name)===nm2(e.name)||nm2(x.guerra)===nm2(e.guerra||e.name));
+      if(!existe)W.push({...e,func:'FOR_AVULSO',cargo:'FUNCIONARIO AVULSO',i:t,f:fim,manualDia:true,manualAvulso:true});
+      return;
+    }
+    if(!funcoesOperacionais.has(func)||!inWin(t))return;
     const validacao=validarInclusaoManualDoDia(e,dn);
     if(!validacao.ok)return;
     const existe=W.some(x=>nm2(x.name)===nm2(e.name)||nm2(x.guerra)===nm2(e.guerra||e.name));
     if(!existe)W.push({...e,i:t,f:addH(t,e.ch),manualDia:true});
+  });
+  // Nomes digitados diretamente nas linhas vazias de Guardiões entram como disponibilidade manual deste dia.
+  // Eles não recebem função presumida e, por isso, nunca entram na distribuição automática.
+  funcionariosAvulsosNasLinhasGuardioes().forEach(pessoa=>{
+    const nomeBusca=nm2(pessoa.guerra||pessoa.name);
+    for(let i=W.length-1;i>=0;i--){
+      const e=W[i];
+      if([e.name,e.guerra,e.sn].some(v=>nm2(v)===nomeBusca))W.splice(i,1);
+    }
+    W.push(pessoa);
   });
   const cnt={};W.forEach(e=>{e.sn=e.guerra||e.name.split(' ')[0];cnt[e.sn]=(cnt[e.sn]||0)+1});
   W.forEach(e=>{if(cnt[e.sn]>1&&!e.guerra)e.sn+=' '+((e.name.split(' ')[1]||'')[0]||'')+'.'});
   const c2={};W.forEach(e=>{c2[e.sn]=(c2[e.sn]||0)+1});
   W.forEach(e=>{if(c2[e.sn]>1&&!e.guerra)e.sn=e.name.split(' ').slice(0,2).join(' ')});
   return W.sort((a,b)=>a.i.localeCompare(b.i)||a.sn.localeCompare(b.sn));
+}
+function atualizarDatalistFuncionariosDisponiveis(){
+  const lista=document.getElementById('ag');if(!lista)return;
+  lista.innerHTML=work().map(e=>`<option value="${esc(e.sn)}">`).join('');
 }
 function tpCobreFaixa(pessoa,linha){
   const faixa=TP_REQUIRED_WINDOWS[Number(linha)];
@@ -1323,7 +1419,11 @@ function launch0(vo){
   const fl=faltas();
   if(fl.length===2){$('#st').textContent='⚠ Não lancei: faltam '+fl.join(' e ')+'. Envie os arquivos em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.';return}
   const manualStaffAntes=ST&&ST.c&&ST.c.__manualDailyStaff?ST.c.__manualDailyStaff:'';
-  const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
+  const fotoVoosAntes=ST&&ST.c&&ST.c.__photoFlightOverrides?ST.c.__photoFlightOverrides:'';
+  const metaFotosAntes=ST&&ST.c&&ST.c.__photoImportMeta?ST.c.__photoImportMeta:'';
+  const voosAtrasadosAntes=ST&&ST.c&&ST.c.__delayedFlightNumbers?ST.c.__delayedFlightNumbers:'';
+  const guardioesManuaisAntes=capturarLinhasGuardioesManuais();
+  const W=work().filter(e=>!e.manualAvulso&&!pessoaRemovidaManualmente(e.sn));
   if(escOk()&&!W.length){$('#st').textContent='Nenhum colaborador com horário (entrada '+CFG.ei+' a '+CFG.ef+') no dia '+day()+'. Confira a data e os horários do painel ⚙.';return}
   if(!vo)UN.push(JSON.stringify(ST));
   const c={},n={},P=e=>e.i+'-'+e.f,isA=e=>/AUXILIAR/.test(e.cargo),rt=L=>{const k=L.length?(day()*5)%L.length:0;return L.slice(k).concat(L.slice(0,k))};
@@ -1336,7 +1436,7 @@ function launch0(vo){
   ['210','180','120'].forEach(g=>{
     const L=W.filter(e=>(e.ch>=210?'210':e.ch>=180?'180':'120')===g),h=Math.ceil(L.length/2);
     L.forEach((e,i)=>{const s=i<h?'L':'R',j=i<h?i:i-h;c[`g${g}.${s}.${j}.n`]=e.sn;c[`g${g}.${s}.${j}.e`]=P(e)});
-    n['g'+g]=Math.max(DEF['g'+g],h)});
+    n['g'+g]=Math.max(DEF['g'+g],Number(ST.n&&ST.n['g'+g])||0,h)});
   const reservadosTP=coberturaTP.usados,CK=W.filter(e=>e.func==='FOR_CHECKIN'&&!isA(e)&&!isNoEmb(e)&&!reservadosTP.has(nm2(e.sn))&&(FX&&nm2(e.sn)===FX.nome?false:true)),H=e=>+e.i.slice(0,2);
   const S=(id,R,a)=>Array.from({length:R},(_,r)=>[id,r,a]);
   const dA=S('dom',DOM.length,0),dB=S('dom',DOM.length,1),tp=S('tp',TP.length,0).filter(x=>x[1]!==0&&x[1]!==TP.indexOf('CONECTIVIDADE')&&!TP_REQUIRED_WINDOWS[x[1]]),inn=S('in',IN.length,0);
@@ -1345,9 +1445,10 @@ function launch0(vo){
   pl(rt(CK.filter(e=>H(e)>=11&&H(e)<19)),dB,tp);
   pl(CK.filter(e=>H(e)<5||H(e)>=19),inn);
   const AC={'321':'A321','328':'A320','32S':'A320','31R':'A320','78N':'B738'};
-  let VS=(malhaOk()?MALHA[$('#date').value]:[]).filter(v=>v[2]>=CFG.vi&&v[2]<=CFG.vf&&v[0]!=='4691'&&v[0]!=='3739'&&!voosRemovidos().has(String(v[0]).replace(/\D/g,'')));
-  const manuais=new Set(voosManuaisRegistrados());if(vo&&manuais.size){const atuais=flights();atuais.forEach(f=>{const num=String(f.v||'').replace(/\D/g,'');if(num&&manuais.has(num)&&!VS.some(v=>String(v[0]).replace(/\D/g,'')===num)&&f.s)VS.push([num,f.d,f.s,f.a])});VS.sort((a,b)=>a[2].localeCompare(b[2]))}
-  VS.forEach((v,i)=>{c[`vo.${i}.v`]='LA'+v[0];c[`vo.${i}.d`]=v[1];c[`vo.${i}.s`]=v[2];c[`vo.${i}.a`]=AC[v[3]]||v[3]});
+  let VS=aplicarAtualizacoesFotoNaMalha(malhaOk()?MALHA[$('#date').value]:[],lerAtualizacoesFotoDoDia());
+  VS=VS.filter(v=>v[2]>=CFG.vi&&v[2]<=CFG.vf&&String(v[0])!=='4691'&&String(v[0])!=='3739'&&!voosRemovidos().has(String(v[0]).replace(/\D/g,'')));
+  const manuais=new Set(voosManuaisRegistrados());if(vo&&manuais.size){const atuais=flights();atuais.forEach(f=>{const num=String(f.v||'').replace(/\D/g,'');if(num&&manuais.has(num)&&!VS.some(v=>String(v[0]).replace(/\D/g,'')===num)&&f.s)VS.push([num,f.d,f.s,f.a,f.p||''])});VS.sort((a,b)=>a[2].localeCompare(b[2]))}
+  VS.forEach((v,i)=>{c[`vo.${i}.v`]='LA'+v[0];c[`vo.${i}.d`]=v[1];c[`vo.${i}.s`]=v[2];c[`vo.${i}.a`]=AC[v[3]]||v[3];if(v[4])c[`vo.${i}.p`]=v[4]});
   n.vo=Math.max(DEF.vo,VS.length);window._nv=VS.length;
   FXM='';{const r=TP.indexOf('CONECTIVIDADE');
     if(FX&&FX.t){c['tp.'+r+'.0n']=FX.nome;c['tp.'+r+'.0i']=FX.t;c['tp.'+r+'.0f']=addH(FX.t,FX.e.ch)}
@@ -1374,7 +1475,7 @@ function launch0(vo){
       const b=pick(AG,s,new Set([a]),use,1,CFG.sla2);if(b){c[p+'a2']=b.sn;use[b.sn]=(use[b.sn]||0)+1}}}});
   [['a1'],['a2']].forEach(k=>VS.forEach((v,i)=>{const s=M(v[2]);if(s<780)return;
     const a=pick(AG,s,new Set(AG.filter(e=>U.has(e))),{},0,k[0]==='a1'?CFG.sla1:CFG.sla2);if(a){c[`vo.${i}.${k[0]}`]=a.sn;U.add(a)}}));
-  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo])c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else{ST={c,n};if(manualStaffAntes)ST.c.__manualDailyStaff=manualStaffAntes}trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+TPM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
+  if(vo){const old={};flights().forEach(f=>{if(f.v)old[f.v]=Object.assign({},f)});for(const k in c){const m=k.match(/^vo\.(\d+)\.v$/);if(m&&old[c[k]]){const o=old[c[k]];['p','g','a1','a2','x'].forEach(campo=>{if(o[campo]&&(campo!=='p'||!c['vo.'+m[1]+'.p']))c['vo.'+m[1]+'.'+campo]=o[campo]})}}const k2={};for(const k in ST.c)if(!k.startsWith('vo.'))k2[k]=ST.c[k];for(const k in c)if(k.startsWith('vo.'))k2[k]=c[k];ST.c=k2;ST.n.vo=n.vo}else{ST={c,n};if(manualStaffAntes)ST.c.__manualDailyStaff=manualStaffAntes;if(fotoVoosAntes)ST.c.__photoFlightOverrides=fotoVoosAntes;if(metaFotosAntes)ST.c.__photoImportMeta=metaFotosAntes;if(voosAtrasadosAntes)ST.c.__delayedFlightNumbers=voosAtrasadosAntes;restaurarLinhasGuardioesManuais(guardioesManuaisAntes)}trimCheckin();fixarNaoEmbarqueEmPosicao();distribuirTodosAgentesVoos();const coberturaPrioridade=garantirCoberturaPrioridadeLei();save();render();$('#st').textContent='Escala do dia '+day()+' lançada ('+W.length+' agentes, '+window._nv+' voos).'+(fl.length?' ⚠ Faltou '+fl.join(' e ')+': essa parte ficou em branco.':'')+FXM+TPM+(coberturaPrioridade?'':' ⚠ Não foi possível fechar a cobertura contínua da PRIORIDADE LEI com os horários disponíveis; confira se há alguém livre para cobrir a troca.');
 }
 function apelidoVisualCelula(k){
   const aliases=ST&&ST.aliases&&typeof ST.aliases==='object'?ST.aliases:{};
@@ -1409,7 +1510,8 @@ function lc(){
   return h+'</table></div>'+add('lc');
 }
 function gd(){
-  let h=`<div class="tw"><table style="width:${([56,62,42,56,62,46]).reduce((a,b)=>a+b,0)}px">${cg([56,62,42,56,62,46])}<tr>`+'<th>Agente</th><th>Entrada</th><th>Intervalo</th>'.repeat(2)+'</tr>';
+  let h='<small class="pdf-attachments-note" style="display:block;margin:4px 0 6px">Nas linhas em branco, informe o nome e o horário completo no campo Entrada / saída, por exemplo <b>09:00-15:00</b>. O nome ficará disponível para seleção manual nos outros setores deste dia. O intervalo continua no campo próprio.</small>';
+  h+=`<div class="tw"><table style="width:${([56,62,42,56,62,46]).reduce((a,b)=>a+b,0)}px">${cg([56,62,42,56,62,46])}<tr>`+'<th>Agente</th><th>Entrada / saída</th><th>Intervalo</th>'.repeat(2)+'</tr>';
   ['210','180','120'].forEach(g=>{
     const t='g'+g,n=ST.n[t]!=null?ST.n[t]:DEF[t];
     h+=`<tr><td colspan="6" class="gr">${g}H</td></tr>`;
@@ -1454,75 +1556,16 @@ function localizarRegistroMensalPorNome(nome){
   const melhores=pontuados.filter(x=>x.score===pontuados[0].score);
   return melhores.length===1?{pessoa:melhores[0].e,ambigua:false}:{pessoa:null,ambigua:true};
 }
-function adicionarFuncionarioSomenteNesteDia(){
-  const nome=String($('#manualStaffName').value||'').trim(),entrada=norm($('#manualStaffStart').value),ch=Number($('#manualStaffDuration').value)||180;
-  const tipo=String($('#manualStaffRole').value||'aux-pista');
-  if(!$('#date').value){$('#st').textContent='Selecione a data antes de incluir um funcionário.';return}
-  if(nome.split(/\s+/).filter(Boolean).length<1||!entrada){$('#st').textContent='Informe o nome e o horário de entrada do funcionário.';return}
-  if(!inWin(entrada)){$('#st').textContent='O horário '+entrada+' está fora do filtro de funcionários ('+CFG.ei+'–'+CFG.ef+'). Ajuste o filtro ou informe uma entrada dentro dele.';return}
-  const localizado=localizarRegistroMensalPorNome(nome);
-  if(localizado.ambigua){$('#st').textContent='Encontrei mais de uma pessoa parecida com "'+nome+'" no PDF. Digite o nome completo ou o nome de guerra para evitar incluir a pessoa errada.';return}
-  const registro=localizado.pessoa;
-  if(registro){
-    const status=trabalhoDiaNoPDF(registro,day());
-    if(status.ausencia){$('#st').textContent='Não incluí '+(registro.guerra||registro.name)+': o PDF marca "'+status.bruto+'" para '+dataBR($('#date').value)+'. Uma inclusão manual não pode substituir folga, férias ou ausência registrada.';return}
-    if(status.trabalha){$('#st').textContent=(registro.guerra||registro.name)+' já consta no PDF como trabalhando às '+status.horario+'. Não é necessário criar uma inclusão manual.';return}
-    if(status.semRegistro&&!confirm('O PDF não apresenta horário nem código para '+(registro.guerra||registro.name)+' em '+dataBR($('#date').value)+'. Confirme no documento oficial ou com a liderança que a pessoa está trabalhando. Deseja incluir somente nesta data?'))return;
-  }else{
-    if(!confirm('Não encontrei "'+nome+'" no cadastro mensal do PDF. Antes de incluir, confirme no documento oficial ou com a liderança que essa pessoa está trabalhando e não está de folga/ausente em '+dataBR($('#date').value)+'. Deseja incluir somente nesta data?'))return;
-  }
-  const lista=funcionariosManuaisDoDia();
-  const assinatura=nm2(registro?(registro.name||nome):nome);
-  if(lista.some(e=>nm2(e.name)===assinatura||nm2(e.guerra)===nm2(nome))||work().some(e=>nm2(e.name)===assinatura||nm2(e.sn)===nm2(nome))){
-    $('#st').textContent=nome+' já está disponível na data selecionada.';return;
-  }
-  const tipos={
-    'aux-pista':{func:'FOR_EMBARQUE',cargo:'AUXILIAR DESPACHO PISTA',ch:180},
-    'aux-servicos':{func:'FOR_EMBARQUE',cargo:'AUXILIAR SERVICOS GERAIS AEROPORTO',ch:180},
-    'checkin':{func:'FOR_CHECKIN',cargo:'AGENTE AEROPORTO',ch:210},
-    'embarque':{func:'FOR_EMBARQUE',cargo:'AGENTE AEROPORTO',ch:210},
-    'hcc':{func:'FOR_HCC',cargo:'AGENTE AEROPORTO',ch:210},
-    'll':{func:'FOR_LL',cargo:'AGENTE AEROPORTO',ch:210},
-    'loja':{func:'FOR_LOJA',cargo:'AGENTE AEROPORTO',ch:210}
-  };
-  const padrao=tipos[tipo]||tipos['aux-pista'];
-  const func=registro&&/^FOR_/.test(String(registro.func||''))?registro.func:padrao.func;
-  const cargo=registro&&String(registro.cargo||'').trim()?registro.cargo:padrao.cargo;
-  const duracao=registro&&[120,180,210].includes(Number(registro.ch))?Number(registro.ch):ch;
-  const pessoa={name:registro?registro.name:nome,guerra:registro?registro.guerra:'',func,ch:duracao,cargo,i:entrada,f:addH(entrada,duracao),manualDia:true};
-  lista.push(pessoa);salvarFuncionariosManuaisDoDia(lista);liberarPessoaRemovida(pessoa.guerra||pessoa.name);
-  $('#manualStaffName').value='';save();render();
-  $('#st').textContent='✅ '+(pessoa.guerra||pessoa.name)+' incluído manualmente somente em '+dataBR($('#date').value)+', das '+pessoa.i+' às '+pessoa.f+'. O cadastro mensal e os outros dias permaneceram intactos.';
-}
-function removerFuncionarioManualDoDia(indice){
-  const lista=funcionariosManuaisDoDia();if(indice<0||indice>=lista.length)return;
-  const removido=lista[indice];lista.splice(indice,1);salvarFuncionariosManuaisDoDia(lista);
-  // Limpa apenas as células deste dia que estavam usando a inclusão manual.
-  const nome=nm2(removido.guerra||removido.name);
-  Object.keys(ST.c||{}).forEach(k=>{
-    const campoPessoa=/^(?:(?:tp|in|dom)\.\d+\.\dn|(?:loja|ll|cga|gad|pt|g\d+)\..*\.n|vo\.\d+\.(?:a1|a2|x))$/.test(k)||/^dv\.\d+\.v$/.test(k);
-    if(!campoPessoa)return;
-    const valor=String(ST.c[k]||'');
-    if(nm2(valor)===nome||valor.split(' / ').some(t=>nm2(tokName(t))===nome))delete ST.c[k];
-  });
-  save();render();$('#st').textContent='A inclusão manual de '+(removido.guerra||removido.name)+' foi retirada somente de '+dataBR($('#date').value)+'.';
-}
-function atualizarListaManualDoDia(){
-  const lista=funcionariosManuaisDoDia(),alvo=$('#manualDailyStaffList'),data=$('#manualStaffDate');
-  if(data)data.textContent='Data atual: '+($('#date').value?dataBR($('#date').value):'não selecionada');
-  if(!alvo)return;
-  alvo.innerHTML=lista.length?lista.map((e,i)=>{const v=validarInclusaoManualDoDia(e);const estado=!v.ok?' · <b style="color:#fca5a5">BLOQUEADA: '+esc(v.motivo)+'</b>':v.conferencia?' · <b style="color:#fcd34d">CONFERIR: '+esc(v.motivo)+'</b>':'';return '<div class="manual-daily-item"><span><b>'+esc(e.guerra||e.name)+'</b> · '+esc(String(e.func).replace('FOR_',''))+' · '+esc(e.i)+'–'+esc(e.f)+estado+'</span><button type="button" data-remove-manual-staff="'+i+'">Remover deste dia</button></div>'}).join(''):'<p class="hint" style="margin:8px 0 0">Nenhuma inclusão manual nesta data.</p>';
-}
+
 function render(){
   const clearBtn=$('#clearScale');if(clearBtn)clearBtn.hidden=!quadroDoDiaLancado();
-  atualizarListaManualDoDia();
   const W=work();
   let h=`<datalist id="ag">${W.map(e=>`<option value="${esc(e.sn)}">`).join('')}</datalist>`;
-  h+=`<details class="noprint"><summary>Funcionários disponíveis no quadro (${W.length}) — clique para ver</summary>${W.map(e=>`<span>${esc(e.sn)} · ${esc(e.name)} · ${e.i}-${e.f} · ${esc(String(e.func).replace('FOR_',''))}${e.manualDia?' · INCLUSÃO MANUAL DESTE DIA':''}</span>`).join('')}</details>`;
+  h+=`<details class="noprint"><summary>Funcionários disponíveis no quadro (${W.length}) — clique para ver</summary>${W.map(e=>`<span>${esc(e.sn)} · ${esc(e.name)} · ${e.i}-${e.f} · ${e.manualAvulso?'FUNCIONÁRIO AVULSO':esc(String(e.func).replace('FOR_',''))}${e.manualDia?' · INCLUSÃO SOMENTE NESTE DIA':''}</span>`).join('')}</details>`;
   h+=`<div class="ttl"><h1>ESCALA OPERACIONAL</h1></div><div class="cols">`;
   h+=`<div><h3>TOUCH POINTS</h3>${fixed('tp',TP,1,[84,84,51,51])}<h3>CHECK-IN INTERNACIONAL</h3>${fixed('in',IN,1,[84,84,51,51])}<h3>OPERAÇÃO PÁTIO</h3>${dyn('pt',['Auxiliar','Entrada','Intervalo','Saída'],['n','e','b','s'],[96,56,62,56])}</div>`;
   h+=`<div><h3>CHECK-IN DOMÉSTICO</h3>${fixed('dom',DOM,2,[84,90,42,42,90,42,42])}<h3>LOJA | LL | CGA</h3>${lc()}<h3 class="t">GAD</h3>${dyn('gad',['Agente','Horário'],['n','h'],[300,138])}<h3 class="t">APRENDIZES | COMPENSA HORA EXTRA</h3>${dyn('ap',['Aprendiz','Curso','Horário','Compensa hora extra'],['k','c','h','x2'],[90,90,90,168],APR)}</div>`;
-  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="removeflight">✖ Remover voo</button><button data-act="hl" class="${HLMODE?'on':''}">🖍 Destacar${HLMODE?': ligado (toque nas células)':''}</button></div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,54,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
+  h+=`<div><h3 class="hb">OPERAÇÃO EMBARQUE</h3><div class="sla noprint">SLA: Agente 1 chega ${CFG.sla1} min antes do voo · Agente 2 ${CFG.sla2} min antes</div><div class="vbar noprint"><button class="lax" data-act="lax">Lançar auxiliares</button><button data-act="removeflight">✖ Remover voo</button><button data-act="hl" class="${HLMODE==='yellow'?'on':''}">🖍 Destacar alterações (amarelo)</button><button data-act="delayhl" class="${HLMODE==='orange'?'on-orange':''}">🟠 Voo atrasado (laranja)</button><button data-act="cleardelayed">Limpar laranjas</button></div><div class="vmsg noprint">Amarelo: destaque uma célula. Laranja: selecione qualquer célula da linha do voo atrasado para colorir a linha inteira.</div>${dyn('vo',['VOO','DESTINO','STD','ACFT','POB','GATE','AGENTE 1','AGENTE 2','AUXILIAR'],['v','d','s','a','p','g','a1','a2','x'],[42,46,34,36,54,30,66,66,80])}<h3 class="hb">DIVISÃO DE AUXILIARES</h3>${dv()}</div>`;
   h+=`<div><h3>GUARDIÕES NA OPERAÇÃO | INTERVALOS</h3>${gd()}</div></div>`;
   if(!quadroDoDiaLancado())h=`<div class="noprint" style="background:#f0b429;color:#000;padding:8px 12px;border-radius:6px;margin-bottom:8px;font-size:13px">Este dia ainda não foi lançado. Clique em <b>Lançar escala operacional</b> para montar o quadro com a escala de folga e a malha.</div>`+h;
   const fl0=faltas();if(fl0.length)h=`<div class="noprint" style="background:#ef4444;color:#fff;padding:9px 12px;border-radius:8px;margin-bottom:8px;font-size:13px;font-weight:600">⚠ Faltam arquivos para esta data: ${fl0.map(esc).join(' e ')}. Envie em ⚙ Arquivos e horários. O site só preenche o que existe nos arquivos.</div>`+h;
@@ -1540,19 +1583,34 @@ function render(){
   h+=`<div class="pdf-audit-group"><strong>RESUMO POR FUNÇÃO — trabalhando no PDF / dentro do filtro (${PDF_TRABALHO.length} pessoas)</strong>${RESUMO_FUNCOES.map(x=>`<span>${esc(x.f.replace('FOR_',''))}: ${x.total} no PDF · ${x.noFiltro} dentro de ${esc(CFG.ei)}–${esc(CFG.ef)}</span>`).join('')}</div>`;
   h+=`<div class="pdf-audit-group"><strong>FORA DO FILTRO DE HORÁRIO (${FORA_FILTRO.length}) — constam como trabalhando no PDF, mas não entram automaticamente com a configuração atual</strong>${FORA_FILTRO.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(x.horario)} · ${esc(String(x.e.func||'').replace('FOR_',''))}</span>`).join('')||'<span>Ninguém fora do filtro.</span>'}</div>`;
   h+=`<div class="pdf-audit-group"><strong>SEM REGISTRO NO DIA (${SEM_REGISTRO.length}) — não serão considerados automaticamente como trabalhando</strong>${SEM_REGISTRO.map(x=>`<span>${esc(nomeCompleto(x.e))} · ${esc(String(x.e.func||'').replace('FOR_',''))}</span>`).join('')||'<span>Todos os registros possuem horário ou código.</span>'}</div>`;
-  h+=`<div class="pdf-audit-group"><strong>INCLUSÕES MANUAIS SOMENTE NESTA DATA (${MANUAIS.length})</strong>${MANUAIS.map(e=>{const v=validarInclusaoManualDoDia(e);return `<span>${esc(nomeCompleto(e))} · ${esc(e.i)}–${esc(e.f)} · ${esc(String(e.func||'').replace('FOR_',''))}${!v.ok?' · BLOQUEADA: '+esc(v.motivo):v.conferencia?' · CONFERIR: '+esc(v.motivo):''}</span>`}).join('')||'<span>Nenhuma inclusão manual neste dia.</span>'}</div>`;
+  h+=`<div class="pdf-audit-group"><strong>INCLUSÕES MANUAIS E AVULSAS SOMENTE NESTA DATA (${MANUAIS.length})</strong>${MANUAIS.map(e=>{const v=validarInclusaoManualDoDia(e);return `<span>${esc(nomeCompleto(e))} · ${esc(e.i)}–${esc(e.f)} · ${esc(String(e.func||'').replace('FOR_',''))}${!v.ok?' · BLOQUEADA: '+esc(v.motivo):v.conferencia?' · CONFERIR: '+esc(v.motivo):''}</span>`}).join('')||'<span>Nenhuma inclusão manual neste dia.</span>'}</div>`;
   h+='</details>';
   h+=`<details class="noprint"><summary>Folgas e ausências do dia (${OF.length}) — não entram na escala</summary>${OF.map(x=>`<span>${esc(nomeCompleto(x.e))}: ${esc(x.bruto)}</span>`).join('')}</details>`;
   $('#b').innerHTML=h;paintAll();
 }
 function inserirSlotVoo(){const horario=prompt('Qual é o STD (horário de saída) do novo voo? Ex.: 11:30');if(horario==null)return;const m=String(horario).trim().match(/^(\d{1,2}):(\d{2})$/);if(!m||+m[1]>23||+m[2]>59){$('#st').textContent='Horário inválido. Informe no formato HH:MM.';return}const R=flights().filter(f=>f.v||f.s||f.d),novo={v:'',d:'',s:m[1].padStart(2,'0')+':'+m[2],a:'',p:'',g:'',a1:'',a2:'',x:''};let pos=R.findIndex(f=>f.s&&mm(f.s)>mm(novo.s));if(pos<0)pos=R.length;R.splice(pos,0,novo);setFlights(R);const agentes=atribuirAgentesVoo(pos);save();render();$('#st').textContent='Slot inserido na posição correta para STD '+novo.s+'. '+agentes.mensagem+' Preencha voo, destino, aeronave, POB e Gate.'}
 function save(){ls.set(key(),ST)}
-function load(){selEmp();cardInfo();const s=ls.get(key());ST=s&&s.c?s:{c:{},n:{}};const corrigidos=limparAgentesForaDaJornadaDoQuadro();if(corrigidos.length)save();render();if(corrigidos.length)$('#st').textContent='⚠ Corrigi agentes que estavam escalados além do expediente: '+corrigidos.join('; ')+'. Os slots ficaram disponíveis para uma nova atribuição.';if(cloudReady)cloudWatchBoard($('#date').value)}
+function load(){selEmp();cardInfo();const s=ls.get(key());ST=s&&s.c?s:{c:{},n:{}};const corrigidos=limparAgentesForaDaJornadaDoQuadro();if(corrigidos.length)save();render();renderFotoDiaInfo();if(corrigidos.length)$('#st').textContent='⚠ Corrigi agentes que estavam escalados além do expediente: '+corrigidos.join('; ')+'. Os slots ficaram disponíveis para uma nova atribuição.';if(cloudReady)cloudWatchBoard($('#date').value)}
 document.addEventListener('focusin',e=>{if(e.target&&e.target.dataset&&e.target.dataset.k){const k=e.target.dataset.k;e.target.__valorAnteriorCelula=e.target.value;e.target.__valorAnteriorCanonico=ST.c[k]||''}});
 document.addEventListener('change',e=>{
   const k=e.target&&e.target.dataset&&e.target.dataset.k;if(!k)return;
+  const linhaGuardiaoManual=k.match(/^(g(?:210|180|120)\.[LR]\.\d+)\.(n|e)$/);
+  if(linhaGuardiaoManual){
+    const rowId=linhaGuardiaoManual[1],campo=linhaGuardiaoManual[2],valor=String(e.target.value||'').trim();
+    if(campo==='n'){
+      if(valor)ST.c[k]=valor;else delete ST.c[k];
+      definirApelidoVisualCelula(k,valor,valor);
+    }else ST.c[k]=valor;
+    atualizarLinhaGuardiaoManual(rowId,campo);
+    save();atualizarDatalistFuncionariosDisponiveis();
+    const pessoa=funcionariosAvulsosNasLinhasGuardioes().find(x=>x.guardianRow===rowId);
+    $('#st').textContent=pessoa
+      ?'✅ '+(pessoa.guerra||pessoa.name)+' disponível para seleção manual neste dia, das '+pessoa.i+' às '+pessoa.f+'. A função não foi presumida e a distribuição automática não utilizará essa pessoa.'
+      :'Preencha nome e horário no formato HH:MM-HH:MM (ex.: 09:00-15:00). Quando os dois estiverem válidos, o funcionário ficará disponível para seleção manual neste dia.';
+    return;
+  }
   if(k==='dv.3.v'){
-    const valid=String(e.target.value||'').split(' / ').filter(t=>{const a=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return a&&isAux(a)&&mm(a.i)>=420&&mm(a.i)<=750});
+    const valid=String(e.target.value||'').split(' / ').filter(t=>{const a=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return a&&(isAux(a)||a.manualAvulso)&&mm(a.i)>=420&&mm(a.i)<=750});
     e.target.value=valid.join(' / ');ST.c[k]=e.target.value;
   }
   const agente=k.match(/^vo\.(\d+)\.(a1|a2)$/);
@@ -1615,8 +1673,8 @@ document.addEventListener('input',e=>{const k=e.target.dataset.k;if(k){
   // assim é possível apagar o primeiro nome sem perder a identidade original.
   if(/^(?:(?:tp|in|dom)\.\d+\.\dn|(?:loja|ll|cga|gad|pt|g\d+)\..*\.n)$/.test(k))return;
   ST.c[k]=e.target.value;const m=k.match(/^vo\.\d+\.v$/);if(m&&e.target.value){liberarVooRemovido(e.target.value);registrarVooManual(e.target.value)}save();paint(e.target)}});
-document.addEventListener('click',e=>{const a=e.target.dataset&&e.target.dataset.act;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='insertflight'){inserirSlotVoo()}else if(a==='removeflight'){const num=prompt('Informe o número do voo que deseja remover. Ex.: LA3519 ou 3519');if(num!==null&&num.trim())removerVooPorNumero(num)}else if(a==='hl'){HLMODE=!HLMODE;render()}});
-document.addEventListener('pointerdown',e=>{if(!HLMODE)return;const k=e.target.dataset&&e.target.dataset.k;if(k&&/^vo\./.test(k)){e.preventDefault();ST.hl=ST.hl||{};if(ST.hl[k])delete ST.hl[k];else ST.hl[k]=1;save();paint(e.target)}},true);
+document.addEventListener('click',e=>{const alvo=e.target.closest&&e.target.closest('[data-act]'),a=alvo&&alvo.dataset.act;if(!a)return;if(a==='lax'){lancarAux();$('#st').textContent=''}else if(a==='insertflight'){inserirSlotVoo()}else if(a==='removeflight'){const num=prompt('Informe o número do voo que deseja remover. Ex.: LA3519 ou 3519');if(num!==null&&num.trim())removerVooPorNumero(num)}else if(a==='hl'){HLMODE=HLMODE==='yellow'?false:'yellow';render()}else if(a==='delayhl'){HLMODE=HLMODE==='orange'?false:'orange';render()}else if(a==='cleardelayed'){const total=voosDestacadosLaranja().size;if(!total){$('#st').textContent='Não há voos destacados em laranja nesta data.';return}if(!confirm('Remover os destaques laranja de todos os voos deste dia?'))return;delete ST.c.__delayedFlightNumbers;save();paintAll();$('#st').textContent='Destaques laranja removidos somente de '+dataBR($('#date').value)+'.'}});
+document.addEventListener('pointerdown',e=>{if(!HLMODE)return;const k=e.target.dataset&&e.target.dataset.k;if(!k||!/^vo\./.test(k))return;e.preventDefault();if(HLMODE==='yellow'){ST.hl=ST.hl||{};if(ST.hl[k])delete ST.hl[k];else ST.hl[k]=1;save();paint(e.target);return}if(HLMODE==='orange'){const linha=e.target.closest('tr'),campoVoo=linha&&linha.querySelector('input[data-k$=".v"]'),numero=String(campoVoo&&campoVoo.value||'').replace(/\D/g,'');if(!alternarVooAtrasado(numero)){$('#st').textContent='Preencha um número de voo válido antes de destacar a linha em laranja.';return}save();paintAll();$('#st').textContent='Voo LA'+numero+(voosDestacadosLaranja().has(numero)?' destacado em laranja como atrasado.':' retirado do destaque laranja.')+' O destaque vale somente para este dia.'}},true);
 document.addEventListener('click',e=>{const t=e.target.dataset.add;if(t){ST.n[t]=(ST.n[t]!=null?ST.n[t]:DEF[t])+1;save();render()}});
 $('#go').onclick=()=>launch(quadroDoDiaLancado()?1:0);
 $('#clearScale').onclick=()=>{
@@ -1625,14 +1683,14 @@ $('#clearScale').onclick=()=>{
   if(!Object.keys(ST.c||{}).length){$('#st').textContent='Não há escala lançada para limpar nesta data.';return}
   if(!confirm('Tem certeza que deseja limpar toda a escala lançada em '+dataBR(data)+'? Os arquivos de folga e a malha de voos serão mantidos.'))return;
   const inclusoesManuais=ST.c&&ST.c.__manualDailyStaff?ST.c.__manualDailyStaff:'';
-  ST={c:{},n:{},hl:{}};if(inclusoesManuais)ST.c.__manualDailyStaff=inclusoesManuais;save();render();
-  $('#st').textContent='Escala de '+dataBR(data)+' limpa. Os arquivos de folga, a malha de voos e as inclusões manuais exclusivas desta data foram mantidos.';
+  const fotosDia=ST.c&&ST.c.__photoFlightOverrides?ST.c.__photoFlightOverrides:'';
+  const metaFotos=ST.c&&ST.c.__photoImportMeta?ST.c.__photoImportMeta:'';
+  const guardioesManuais=capturarLinhasGuardioesManuais();
+  ST={c:{},n:{},hl:{}};if(inclusoesManuais)ST.c.__manualDailyStaff=inclusoesManuais;if(fotosDia)ST.c.__photoFlightOverrides=fotosDia;if(metaFotos)ST.c.__photoImportMeta=metaFotos;restaurarLinhasGuardioesManuais(guardioesManuais);save();render();renderFotoDiaInfo();
+  $('#st').textContent='Escala de '+dataBR(data)+' limpa. Os arquivos mensais, as atualizações de fotos e os nomes/horários inseridos nas linhas de Guardiões foram mantidos.';
 };
 $('#print').onclick=()=>window.print();
-$('#manualStaffAdd').onclick=adicionarFuncionarioSomenteNesteDia;
-$('#manualStaffName').addEventListener('keydown',e=>{if(e.key==='Enter'){e.preventDefault();adicionarFuncionarioSomenteNesteDia()}});
-document.addEventListener('click',e=>{const b=e.target.closest&&e.target.closest('[data-remove-manual-staff]');if(b){const i=Number(b.getAttribute('data-remove-manual-staff'));if(Number.isInteger(i))removerFuncionarioManualDoDia(i)}});
-$('#date').onchange=load;
+$('#date').onchange=()=>{limparUrlsFotosPendentes();PHOTO_PENDING_ROWS=[];PHOTO_PENDING_DATE='';PHOTO_PENDING_FILES='';renderFotoPrevia();load();renderFotoDiaInfo()};
 EMPS=Object.assign({'2026-11':fromSeed()},ls.get('emps3')||{});MALHA=ls.get('malha3')||MALHA;
 
 function parseMalha(rows){
@@ -1902,7 +1960,21 @@ function localCommand(t){
 const AUXCOL={EDUARDO:'#c9b6e8',FERREIRA:'#fde7a8','FELIPE B.':'#bfdcae',FELIPE:'#bfdcae',ERINALDO:'#f4a65a',NEILSON:'#79aef0',WESLEY:'#e3a8c8'};
 const PAL=['#9fd8d0','#f2b8a0','#d9d38c','#a8c7f0','#cfa7e0','#b5e0b0','#f0c27a','#9ec9e8','#e8b4b4','#b8d4a0','#d0c0f0','#f5d68a'];
 function colorFor(n){n=nm2(n);if(!n)return'';if(AUXCOL[n])return AUXCOL[n];let x=0;for(const ch of n)x=(x*31+ch.charCodeAt(0))%997;return PAL[x%PAL.length]}
-function paint(el){const k=el.dataset&&el.dataset.k;if(!k||!/^vo\./.test(k))return;el.style.background=(ST.hl&&ST.hl[k])?'#ffff00':(/\.x$/.test(k)?colorFor(el.value):'')}
+function voosDestacadosLaranja(){
+  try{const bruto=ST&&ST.c&&ST.c.__delayedFlightNumbers,lista=typeof bruto==='string'?JSON.parse(bruto||'[]'):bruto;return new Set(Array.isArray(lista)?lista.map(v=>String(v).replace(/\D/g,'')).filter(v=>/^\d{4}$/.test(v)):[])}catch(e){return new Set()}
+}
+function alternarVooAtrasado(numero){
+  const n=String(numero||'').replace(/\D/g,'');if(!/^\d{4}$/.test(n))return false;
+  const lista=voosDestacadosLaranja();if(lista.has(n))lista.delete(n);else lista.add(n);
+  if(lista.size)ST.c.__delayedFlightNumbers=JSON.stringify([...lista]);else delete ST.c.__delayedFlightNumbers;return true;
+}
+function paint(el){
+  const k=el.dataset&&el.dataset.k;if(!k||!/^vo\./.test(k))return;
+  const linha=el.closest('tr'),campoVoo=linha&&linha.querySelector('input[data-k$=".v"]');
+  const numero=String(campoVoo&&campoVoo.value||'').replace(/\D/g,'');
+  const laranja=/^\d{4}$/.test(numero)&&voosDestacadosLaranja().has(numero);
+  el.style.background=(ST.hl&&ST.hl[k])?'#ffff00':laranja?'#f59e0b':(/\.x$/.test(k)?colorFor(el.value):'');
+}
 function paintAll(){document.querySelectorAll('.vt input[data-k]').forEach(paint)}
 let HLMODE=false,VMSG='';
 const hsg=e=>{let x=day()*131;for(const ch of e.name)x=(x*31+ch.charCodeAt(0))%9973;return x};
@@ -2023,7 +2095,7 @@ function trimCheckin(){
   });return k}
 function fixarNaoEmbarqueEmPosicao(){
   const W=work().filter(e=>!pessoaRemovidaManualmente(e.sn));
-  W.filter(e=>isNoEmb(e)&&!isAux(e)).forEach(e=>{
+  W.filter(e=>!e.manualAvulso&&isNoEmb(e)&&!isAux(e)).forEach(e=>{
     const nome=nm2(e.sn);
     let jaAlocado=false;
     for(const tipo of ['tp','in','dom']){
@@ -2064,7 +2136,7 @@ function garantirCoberturaPrioridadeLei(){
     for(let r=0;r<total;r++)if(nm2(ST.c[tipo+'.'+r+'.n'])===nm2(nome))return true;
     return false;
   });
-  const candidatos=W.filter(e=>!isAux(e)&&(e.func==='FOR_CHECKIN'||isNoEmb(e))&&nm2(e.sn)!==bloqueado&&!emOutroSetor(e.sn)).map(e=>{
+  const candidatos=W.filter(e=>!e.manualAvulso&&!isAux(e)&&(e.func==='FOR_CHECKIN'||isNoEmb(e))&&nm2(e.sn)!==bloqueado&&!emOutroSetor(e.sn)).map(e=>{
     let fim=mm(e.f);
     flights().forEach(f=>{
       if(!f.v||!f.s)return;
@@ -2151,7 +2223,7 @@ function programarIntervalosAuxiliares(){
     else delete ST.c['pt.'+item.i+'.b'];
   });
 }
-const mm=t=>+t.slice(0,2)*60+ +t.slice(3,5),dur=e=>e.ch>=210?480:e.ch>=180?360:240;
+const mm=t=>+t.slice(0,2)*60+ +t.slice(3,5),dur=e=>e&&e.manualAvulso&&horaValidaVoo(e.i)&&horaValidaVoo(e.f)?Math.max(0,mm(e.f)-mm(e.i)):e.ch>=210?480:e.ch>=180?360:240;
 function resolverAgenteEscalado(nome){
   const q=nm2(nome);
   if(!q)return null;
@@ -2237,12 +2309,17 @@ function registrarReservaAgente(nome,j,reservas,uso){
 function candidatoAgenteVoo(nome,indice,role,f,reservas,permitirReinclusaoManual=false){
   const e=resolverAgenteEscalado(nome);
   if(!e)return {ok:false,motivo:'não está trabalhando na data selecionada'};
-  if(!['FOR_EMBARQUE','FOR_CHECKIN'].includes(String(e.func||'').toUpperCase())||isAux(e))
+  // Um funcionário lançado nas linhas de Guardiões é avulso e não possui
+  // função presumida. Quando o operador o escolhe manualmente para um voo,
+  // essa escolha explícita libera o bloqueio por função/grupo. As regras de
+  // SLA, jornada, conflitos e disponibilidade continuam obrigatórias abaixo.
+  const manualAvulso=e.manualAvulso===true;
+  if(!manualAvulso&&(!['FOR_EMBARQUE','FOR_CHECKIN'].includes(String(e.func||'').toUpperCase())||isAux(e)))
     return {ok:false,motivo:'não pertence ao grupo de agentes elegíveis'};
-  if(isNovato(e))return {ok:false,motivo:'está cadastrado como novato e não pode ir para o embarque'};
-  if(isNoEmb(e)||lojaNames().has(nm2(e.sn)))
+  if(!manualAvulso&&isNovato(e))return {ok:false,motivo:'está cadastrado como novato e não pode ir para o embarque'};
+  if(!manualAvulso&&(isNoEmb(e)||lojaNames().has(nm2(e.sn))))
     return {ok:false,motivo:'não está autorizado para o embarque'};
-  if(pessoaRemovidaManualmente(e.sn)&&!permitirReinclusaoManual)
+  if(!manualAvulso&&pessoaRemovidaManualmente(e.sn)&&!permitirReinclusaoManual)
     return {ok:false,motivo:'foi removido manualmente do quadro'};
   const F=flights(),fAtual=F[indice],oposto=role==='a1'?'a2':'a1';
   if(fAtual&&nm2(fAtual[oposto])===nm2(e.sn))
@@ -2312,6 +2389,22 @@ function distribuirTodosAgentesVoos(){
   // Assim, uma segunda pessoa com chave no mesmo voo não consome a vaga
   // que poderia receber o primeiro funcionário com chave de outro voo.
   ordem.forEach(({f})=>{f.a1='';f.a2=''});
+
+  // Exceção controlada: pessoas avulsas inseridas manualmente nas linhas de
+  // Guardiões nunca entram na distribuição automática, mas uma atribuição
+  // manual já feita em Agente 1/2 precisa sobreviver a recálculos do quadro.
+  // Revalida jornada, SLA, check-in e conflito com outro voo antes de manter.
+  ordem.forEach(({f,i,anterior})=>{
+    ['a1','a2'].forEach(role=>{
+      const nomeAnterior=anterior[role];if(!nomeAnterior)return;
+      const pessoaAnterior=resolverAgenteEscalado(nomeAnterior);
+      if(!pessoaAnterior||pessoaAnterior.manualAvulso!==true)return;
+      const validacao=candidatoAgenteVoo(nomeAnterior,i,role,f,reservas,true);
+      if(!validacao.ok)return;
+      f[role]=validacao.pessoa.sn;
+      registrarReservaAgente(validacao.pessoa.sn,janelaAgenteVoo(f,role),reservas,uso);
+    });
+  });
 
   // Primeiro, conta quantos funcionários com chave podem atender cada voo.
   // Voos sem chave e com menos opções são atendidos antes dos mais flexíveis.
@@ -2431,8 +2524,8 @@ function audit(){
   const NE=noEmbSet(),LJ=lojaNames(),emb=[];
   F.forEach(f=>['a1','a2','x'].forEach(k=>{const n=nm2(f[k]);if(!n)return;
     const pessoa=W.find(x=>nm2(x.sn)===n);
-    if(NE.has(n)||isNovato(pessoa))P.push(n+' não pode ir para o embarque (bloqueado/novato; voo '+f.v+')');
-    else if(LJ.has(n))P.push(n+' está em Loja/LL/CGA e não sobe para o embarque (voo '+f.v+')');
+    if(!pessoa?.manualAvulso&& (NE.has(n)||isNovato(pessoa)))P.push(n+' não pode ir para o embarque (bloqueado/novato; voo '+f.v+')');
+    else if(!pessoa?.manualAvulso&&LJ.has(n))P.push(n+' está em Loja/LL/CGA e não sobe para o embarque (voo '+f.v+')');
     if(k!=='x'){const A=mm(f.s)-(k==='a1'?CFG.sla1:CFG.sla2),e=W.find(x=>nm2(x.sn)===n);
       if(!e)P.push(n+' não está na escala de hoje para o voo '+f.v);
       else if(A<mm(e.i)||A>=mm(e.i)+dur(e))P.push(n+' não está em turno no início da SLA do '+(k==='a1'?'agente 1':'agente 2')+' do voo '+f.v+' (precisa estar trabalhando às '+hm(A)+'; STD '+f.s+')');
@@ -2597,7 +2690,7 @@ function apply(ops){let k=0;(Array.isArray(ops)?ops:[]).forEach(o=>{try{
       if(tpW&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); a troca foi cancelada.');return}
       ST.c[o.k]=pessoa.sn;atualizarHorarioFuncionarioNoQuadro(pessoa.sn);
     }else if(o.k==='dv.1.v'||o.k==='dv.2.v'||o.k==='dv.3.v'){
-      const min=o.k==='dv.3.v'?420:540;const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&isAux(e)&&mm(e.i)>=min&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ');
+      const min=o.k==='dv.3.v'?420:540;const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&(isAux(e)||e.manualAvulso)&&mm(e.i)>=min&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ');
     }else ST.c[o.k]=String(o.v);
     atualizarRemocoesPorEdicao(o.k,anterior,ST.c[o.k]);k++;
   }
@@ -3330,6 +3423,416 @@ $('#fesc').onchange=async e=>{
   e.target.value='';
 };
 $('#emon').addEventListener('change',()=>{const v=$('#emon').value;if(PEND&&v){setEsc(v,PEND);PEND=null;$('#emonw').hidden=true;$('#emon').value=''}});
+// ===== Atualização diária da malha por fotos =====
+let PHOTO_PENDING_ROWS=[];
+let PHOTO_PENDING_DATE='';
+let PHOTO_PENDING_FILES='';
+let PHOTO_PENDING_FILE_ITEMS=[];
+let PHOTO_GALLERY_DATE='';
+let PHOTO_GALLERY_APPLIED=false;
+let PHOTO_BATCH_BASE_ROWS=[];
+let PHOTO_BATCH_BASE_FILES=[];
+let PHOTO_BATCH_DIRTY=false;
+let PHOTO_OCR_WORKER=null;
+let PHOTO_OCR_LOADING=null;
+function limparUrlsFotosPendentes(){
+  PHOTO_PENDING_FILE_ITEMS.forEach(item=>{try{if(item.url)URL.revokeObjectURL(item.url)}catch(e){}});
+  PHOTO_PENDING_FILE_ITEMS=[];PHOTO_PENDING_ROWS=[];PHOTO_PENDING_DATE='';PHOTO_PENDING_FILES='';
+  PHOTO_GALLERY_DATE='';PHOTO_GALLERY_APPLIED=false;PHOTO_BATCH_BASE_ROWS=[];PHOTO_BATCH_BASE_FILES=[];PHOTO_BATCH_DIRTY=false;
+}
+function lerAtualizacoesFotoDoDia(){
+  try{
+    const bruto=ST&&ST.c&&ST.c.__photoFlightOverrides;
+    const dados=typeof bruto==='string'?JSON.parse(bruto||'[]'):bruto;
+    return Array.isArray(dados)?dados.filter(v=>v&&String(v.v||'').replace(/\D/g,'').length>=3):[];
+  }catch(e){return[]}
+}
+function lerMetadadosFotoDoDia(){
+  try{const bruto=ST&&ST.c&&ST.c.__photoImportMeta,dados=typeof bruto==='string'?JSON.parse(bruto||'{}'):bruto;return dados&&Array.isArray(dados.files)?dados:{files:[]}}catch(e){return{files:[]}}
+}
+function aplicarAtualizacoesFotoNaMalha(base,atualizacoes){
+  const lista=(base||[]).map(v=>[String(v[0]||''),String(v[1]||''),String(v[2]||''),String(v[3]||''),String(v[4]||'')]);
+  const indice=new Map();lista.forEach((v,i)=>{const n=String(v[0]||'').replace(/\D/g,'');if(n)indice.set(n,i)});
+  (atualizacoes||[]).forEach(item=>{
+    const numero=String(item.v||'').replace(/\D/g,'');if(!/^\d{4}$/.test(numero))return;
+    const i=indice.get(numero);
+    if(i!=null){
+      if(item.d)lista[i][1]=String(item.d).toUpperCase();
+      if(item.s)lista[i][2]=String(item.s);
+      if(item.a)lista[i][3]=String(item.a).toUpperCase();
+      if(item.p)lista[i][4]=String(item.p);
+    }else if(item.d&&item.s){
+      const nova=[numero,String(item.d).toUpperCase(),String(item.s),String(item.a||'').toUpperCase(),String(item.p||'')];
+      indice.set(numero,lista.length);lista.push(nova);
+    }
+  });
+  return lista.sort((a,b)=>String(a[2]||'').localeCompare(String(b[2]||'')));
+}
+function chaveArquivoFoto(f){return String(f&&f.name||'')+'|'+Number(f&&f.size||0)+'|'+Number(f&&f.lastModified||0)}
+function renderFotoGaleria(){
+  const alvo=$('#malPhotoGallery');if(!alvo)return;
+  const data=$('#date').value,meta=lerMetadadosFotoDoDia(),salvas=meta.files||[];
+  const atuais=PHOTO_GALLERY_DATE===data?PHOTO_PENDING_FILE_ITEMS:[];
+  const chavesAtuais=new Set(atuais.map(chaveArquivoFoto));
+  const historico=salvas.filter(f=>!chavesAtuais.has(chaveArquivoFoto(f)));
+  let html='';
+  if(atuais.length){
+    html+='<div class="photo-gallery-head"><span>'+(PHOTO_GALLERY_APPLIED?'Fotos deste lote':'Fotos selecionadas agora')+'</span><small>'+atuais.length+' foto(s)</small></div>';
+    html+='<div class="photo-gallery-grid">'+atuais.map((f,i)=>'<div class="photo-thumb"><button type="button" class="photo-remove" data-photo-remove="'+i+'" aria-label="Remover '+esc(f.name)+' desta seleção">✕</button><img src="'+f.url+'" alt="Prévia da foto '+(i+1)+'"><strong>'+esc(f.name)+'</strong><small>'+Math.max(1,Math.round((f.size||0)/1024))+' KB · '+(i+1)+'/'+atuais.length+'</small><span class="photo-state">'+(f.error?'Falha na leitura':(f.rows&&f.rows.length?f.rows.length+' voo(s) lido(s)':'Aguardando leitura'))+'</span></div>').join('')+'</div>';
+  }
+  if(historico.length){
+    html+='<div class="photo-gallery-head"><span>Fotos já aplicadas anteriormente neste dia</span><small>'+historico.length+' foto(s)</small></div>';
+    html+='<div class="photo-saved-files">'+historico.map(f=>'<span>'+esc(f.name||'Foto')+'</span>').join('')+'</div>';
+  }
+  if(!html)html='<p class="pdf-file-empty">Nenhuma foto selecionada ou aplicada nesta data. Ao escolher arquivos, a quantidade e as miniaturas aparecerão aqui.</p>';
+  alvo.innerHTML=html;
+}
+function renderFotoDiaInfo(){
+  const alvo=$('#malPhotoSavedInfo');if(!alvo)return;
+  const lista=lerAtualizacoesFotoDoDia(),meta=lerMetadadosFotoDoDia(),nFotos=(meta.files||[]).length;
+  const partes=[];
+  if(nFotos)partes.push('📷 '+nFotos+' foto(s) aplicada(s) nesta data');
+  if(lista.length)partes.push('✈ '+lista.length+' voo(s) com atualização salva');
+  alvo.textContent=partes.length?partes.join(' · ')+' · '+($('#date').value?dataBR($('#date').value):'data selecionada')+'.':'Nenhuma atualização de foto salva para esta data.';
+  const limpar=$('#malPhotoClear');if(limpar)limpar.hidden=!lista.length;
+  renderFotoGaleria();
+}
+const FOTO_DESTINOS_COMUNS=new Set(['GYN','GIG','GRU','THE','CGH','SLZ','MAO','BSB','LIS','REC','SSA','CNF','NAT','BEL','JDO','PHB','FOR','MCZ','BVB','JPA','AJU','MCP','PVH','RIO','POA','CWB','VIX','IGU','FLN','CGB','MAB','IMP','PMW','GTP']);
+function fotoCampoPrecisaRevisao(linha,campo){
+  const valor=String(linha&&linha[campo]||'').trim();if(!valor)return true;
+  const conf=linha&&linha._confidence&&linha._confidence[campo];if(conf!=null&&Number(conf)<70)return true;
+  if(campo==='v')return !/^\d{4}$/.test(valor.replace(/\D/g,''));
+  if(campo==='d')return !/^[A-Z]{3}$/.test(valor)||!FOTO_DESTINOS_COMUNS.has(valor);
+  if(campo==='s')return !horaValidaVoo(normalizarHorarioFoto(valor));
+  if(campo==='a')return !/^(?:A\d{3}|B\d{3}|[A-Z]{2,4}\d{0,3})$/.test(normalizarAeronaveFoto(valor));
+  if(campo==='p')return !/^\d{3}\/\d{3}$/.test(normalizarPobFoto(valor));
+  return false;
+}
+function renderFotoPrevia(){
+  const box=$('#malPhotoPreview'),aplicar=$('#malPhotoApply');if(!box||!aplicar)return;
+  if(PHOTO_PENDING_DATE!==$('#date').value){box.innerHTML='';aplicar.hidden=true;return}
+  if(!PHOTO_PENDING_ROWS.length){box.innerHTML=PHOTO_BATCH_DIRTY?'<p class="photo-preview-note">Nenhum voo reconhecido nas fotos que permanecem selecionadas. Remova arquivos com falha ou selecione outras capturas.</p>':'';aplicar.hidden=!PHOTO_BATCH_DIRTY||PHOTO_PENDING_FILE_ITEMS.some(f=>f.error);return}
+  const campos=['v','d','s','a','p'],labels={v:'Voo',d:'Destino',s:'STD',a:'Equipamento',p:'POB'};
+  let pendencias=0;
+  const linhas=PHOTO_PENDING_ROWS.map((r,i)=>{
+    const celulas=campos.map(k=>{const revisar=fotoCampoPrecisaRevisao(r,k);if(revisar)pendencias++;return '<td><input '+(revisar?'class="photo-review-field" title="Confira este campo antes de aplicar"':'')+' data-photo-row="'+i+'" data-photo-field="'+k+'" value="'+esc(r[k]||'')+'" aria-label="'+labels[k]+'"></td>'}).join('');
+    return '<tr><td>'+(i+1)+'</td>'+celulas+'</tr>';
+  }).join('');
+  const aviso=pendencias?'<p class="photo-preview-note">⚠ '+pendencias+' campo(s) precisam de conferência. Os campos em laranja incluem valores vazios, leitura de baixa confiança ou códigos que merecem revisão. Se o conteúdo estiver correto, você pode mantê-lo sem editar.</p>':'<p class="photo-preview-note">Confira os voos antes de aplicar. As informações das fotos terão prioridade somente nesta data.</p>';
+  const foraFiltro=PHOTO_PENDING_ROWS.filter(r=>{const n=String(r.v||'').replace(/\D/g,'');const h=normalizarHorarioFoto(r.s);return !!h&&(h<CFG.vi||h>CFG.vf||n==='4691'||n==='3739'||voosRemovidos().has(n))}).length;
+  const avisoFiltro=foraFiltro?'<p class="photo-preview-note">ℹ '+foraFiltro+' voo(s) desta captura estão fora do filtro configurado ('+esc(CFG.vi)+'–'+esc(CFG.vf)+') ou seguem bloqueados pelas regras atuais. Eles não aparecerão no quadro enquanto essa regra estiver ativa.</p>':'';
+  box.innerHTML=aviso+avisoFiltro+'<table><thead><tr><th>#</th><th>VOO</th><th>DESTINO</th><th>STD</th><th>ACFT</th><th>POB</th></tr></thead><tbody>'+linhas+'</tbody></table><small class="pdf-attachments-note">'+PHOTO_PENDING_ROWS.length+' linha(s) reconhecida(s) em '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s). Revise os campos destacados em laranja.</small>';
+  aplicar.hidden=!PHOTO_BATCH_DIRTY||PHOTO_PENDING_FILE_ITEMS.some(f=>f.error);
+}
+function normalizarHorarioFoto(valor){
+  let x=String(valor||'').toUpperCase().replace(/[OQ]/g,'0').replace(/[IL|]/g,'1').replace(/[^0-9]/g,'');
+  if(x.length===3)x=x.padStart(4,'0');
+  if(x.length!==4)return'';
+  const h=Number(x.slice(0,2)),m=Number(x.slice(2));
+  return h<=23&&m<=59?String(h).padStart(2,'0')+':'+String(m).padStart(2,'0'):'';
+}
+function normalizarAeronaveFoto(valor){
+  const bruto=String(valor||'').toUpperCase().trim(),dig=bruto.replace(/\D/g,'');
+  const mapa={'319':'A319','320':'A320','321':'A321','332':'A330','333':'A330','330':'A330','350':'A350','359':'A350','763':'B767','767':'B767','777':'B777','787':'B787','788':'B787','789':'B787','738':'B738'};
+  return mapa[dig]||bruto;
+}
+function normalizarPobFoto(valor){
+  let bruto=String(valor||'').toUpperCase().trim().replace(/[OQ]/g,'0').replace(/[IL]/g,'1').replace(/\|/g,'/');
+  let dig=bruto.replace(/\D/g,'');
+  if(dig.length===5)dig=dig.padStart(6,'0');
+  if(dig.length!==6)return'';
+  return dig.slice(0,3)+'/'+dig.slice(3);
+}
+function agruparPalavrasOCR(tokens){
+  const grupos=[];
+  tokens.sort((a,b)=>a.y-b.y);
+  tokens.forEach(item=>{
+    let grupo=null;
+    for(let i=grupos.length-1;i>=0;i--){
+      const media=grupos[i].reduce((s,x)=>s+x.y,0)/grupos[i].length;
+      if(Math.abs(media-item.y)<=12){grupo=grupos[i];break}
+      if(media<item.y-16)break;
+    }
+    if(grupo)grupo.push(item);else grupos.push([item]);
+  });
+  return grupos;
+}
+async function carregarLeitorFotos(){
+  if(window.Tesseract)return window.Tesseract;
+  if(PHOTO_OCR_LOADING)return PHOTO_OCR_LOADING;
+  PHOTO_OCR_LOADING=new Promise((resolve,reject)=>{
+    const script=document.createElement('script');
+    script.src='https://cdn.jsdelivr.net/npm/tesseract.js@5.1.1/dist/tesseract.min.js';
+    script.async=true;script.onload=()=>window.Tesseract?resolve(window.Tesseract):reject(new Error('A biblioteca de leitura de imagens não iniciou.'));
+    script.onerror=()=>reject(new Error('Não consegui carregar o leitor de imagens. Verifique a conexão com a internet e tente novamente.'));
+    document.head.appendChild(script);
+  });
+  try{return await PHOTO_OCR_LOADING}catch(e){PHOTO_OCR_LOADING=null;throw e}
+}
+async function obterWorkerFotos(){
+  const T=await carregarLeitorFotos();
+  if(!PHOTO_OCR_WORKER)PHOTO_OCR_WORKER=await T.createWorker('eng',1,{logger:m=>{
+    if(m&&m.status==='recognizing text'){
+      const pct=Math.round((m.progress||0)*100);const el=$('#malPhotoStatus');if(el)el.textContent='Reconhecendo texto das fotos… '+pct+'%';
+    }
+  }});
+  return PHOTO_OCR_WORKER;
+}
+function detectarGradeTabelaFoto(bitmap){
+  const w=bitmap.width,h=bitmap.height,canvas=document.createElement('canvas');canvas.width=w;canvas.height=h;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.drawImage(bitmap,0,0);
+  const pixels=ctx.getImageData(0,0,w,h).data,xCount=new Uint32Array(w),yCount=new Uint32Array(h);
+  for(let y=0;y<h;y++){
+    const base=y*w*4;let soma=0;
+    for(let x=0;x<w;x++){
+      const i=base+x*4,lum=.299*pixels[i]+.587*pixels[i+1]+.114*pixels[i+2];
+      if(lum<205){xCount[x]++;soma++}
+    }
+    yCount[y]=soma;
+  }
+  const xHits=[];for(let x=0;x<w;x++)if(xCount[x]>=h*.68)xHits.push(x);
+  const xGroups=[];xHits.forEach(x=>{if(!xGroups.length||x>xGroups[xGroups.length-1][xGroups[xGroups.length-1].length-1]+1)xGroups.push([x]);else xGroups[xGroups.length-1].push(x)});
+  let separadores=xGroups.filter(g=>g.length<=4&&g[g.length-1]-g[0]<=3&&g[0]>w*.02).map(g=>Math.round(g.reduce((a,b)=>a+b,0)/g.length));
+  // O layout do sistema tem nove separadores depois da margem esquerda:
+  // Voo, Destino, Partida, Portão, Status, Equipamento e Reservas.
+  separadores=separadores.slice(0,9);
+  if(separadores.length===8)separadores.push(w-2); // captura cortada exatamente na borda direita
+  if(separadores.length<9)throw new Error('Não consegui identificar as colunas da tabela. Envie a captura completa, sem cortar a lateral direita.');
+  const xBounds=[0,...separadores],direita=xBounds[9];
+  if(!(xBounds[2]<xBounds[3]&&xBounds[3]<xBounds[4]&&xBounds[4]<xBounds[5]&&xBounds[7]<xBounds[8]&&xBounds[8]<xBounds[9]))throw new Error('As colunas da captura não puderam ser identificadas com segurança.');
+  const yHits=[];for(let y=0;y<h;y++)if(yCount[y]>=direita*.68)yHits.push(y);
+  const yGroups=[];yHits.forEach(y=>{if(!yGroups.length||y>yGroups[yGroups.length-1][yGroups[yGroups.length-1].length-1]+1)yGroups.push([y]);else yGroups[yGroups.length-1].push(y)});
+  let linhas=yGroups.filter(g=>g.length<=5).map(g=>Math.round(g.reduce((a,b)=>a+b,0)/g.length));
+  if(linhas.length&&linhas[0]>2)linhas.unshift(0);
+  if(linhas.length&&linhas[linhas.length-1]<h-2)linhas.push(h-1);
+  if(linhas.length<3)throw new Error('Não encontrei as linhas horizontais da tabela nesta foto.');
+  return {xBounds,linhas};
+}
+function limparValorCelulaFoto(campo,texto){
+  const bruto=String(texto||'').toUpperCase().replace(/\s+/g,'');
+  if(campo==='v'||campo==='s')return bruto.replace(/[^0-9]/g,'');
+  if(campo==='d')return bruto.replace(/[^A-Z]/g,'');
+  if(campo==='a')return normalizarAeronaveFoto(bruto.replace(/[^A-Z0-9]/g,''));
+  if(campo==='p')return normalizarPobFoto(bruto);
+  return bruto;
+}
+function valorCelulaFotoValido(campo,valor){
+  const v=String(valor||'');
+  if(campo==='v'||campo==='s')return /^\d{4}$/.test(v);
+  if(campo==='d')return /^[A-Z]{3}$/.test(v);
+  if(campo==='a')return /^(?:A\d{3}|B\d{3})$/.test(v);
+  if(campo==='p')return /^\d{3}\/\d{3}$/.test(v);
+  return false;
+}
+async function reconhecerCelulaFoto(worker,bitmap,x0,x1,y0,y1,campo){
+  const escala=6,sx0=Math.max(0,Math.floor(x0+2)),sx1=Math.min(bitmap.width,Math.ceil(x1-2)),sy0=Math.max(0,Math.floor(y0+2)),sy1=Math.min(bitmap.height,Math.ceil(y1-2));
+  if(sx1<=sx0||sy1<=sy0)return {valor:'',confianca:0};
+  const canvas=document.createElement('canvas');canvas.width=(sx1-sx0)*escala;canvas.height=(sy1-sy0)*escala;
+  const ctx=canvas.getContext('2d',{willReadFrequently:true});ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  ctx.drawImage(bitmap,sx0,sy0,sx1-sx0,sy1-sy0,0,0,canvas.width,canvas.height);
+  // A binarização por Otsu melhora os dígitos finos e reduz o efeito das linhas da grade.
+  const img=ctx.getImageData(0,0,canvas.width,canvas.height),hist=new Uint32Array(256);let total=img.width*img.height,somaTotal=0;
+  for(let i=0;i<img.data.length;i+=4){const g=Math.max(0,Math.min(255,Math.round(.299*img.data[i]+.587*img.data[i+1]+.114*img.data[i+2])));hist[g]++;somaTotal+=g}
+  let somaB=0,pesoB=0,maxVar=-1,limiar=160;
+  for(let t=0;t<256;t++){pesoB+=hist[t];if(!pesoB)continue;const pesoF=total-pesoB;if(!pesoF)break;somaB+=t*hist[t];const mB=somaB/pesoB,mF=(somaTotal-somaB)/pesoF,variancia=pesoB*pesoF*(mB-mF)*(mB-mF);if(variancia>maxVar){maxVar=variancia;limiar=t}}
+  for(let i=0;i<img.data.length;i+=4){const g=.299*img.data[i]+.587*img.data[i+1]+.114*img.data[i+2],v=g<limiar?0:255;img.data[i]=img.data[i+1]=img.data[i+2]=v;img.data[i+3]=255}
+  ctx.putImageData(img,0,0);
+  const chars=campo==='d'?'ABCDEFGHIJKLMNOPQRSTUVWXYZ':campo==='p'?'0123456789/':'0123456789';
+  let melhor={valor:'',confianca:0};
+  for(const psm of ['8','13']){
+    await worker.setParameters({tessedit_pageseg_mode:psm,tessedit_char_whitelist:chars,preserve_interword_spaces:'0'});
+    const resultado=await worker.recognize(canvas),palavras=(resultado&&resultado.data&&resultado.data.words)||[];
+    const texto=palavras.length?palavras.sort((a,b)=>(a.bbox&&a.bbox.x0||0)-(b.bbox&&b.bbox.x0||0)).map(p=>p.text||'').join(''):String(resultado&&resultado.data&&resultado.data.text||'');
+    const valor=limparValorCelulaFoto(campo,texto),confianca=palavras.length?palavras.reduce((a,b)=>a+(Number(b.confidence)||0),0)/palavras.length:Number(resultado&&resultado.data&&resultado.data.confidence)||0;
+    if(valorCelulaFotoValido(campo,valor))return {valor,confianca};
+    if(valor.length>melhor.valor.length)melhor={valor,confianca};
+  }
+  return melhor;
+}
+async function reconhecerLinhaTabelaFoto(worker,bitmap,y0,y1,xBounds){
+  const campos=['v','d','s','a','p'],indices=[[2,3],[3,4],[4,5],[7,8],[8,9]],escala=5,gap=38;
+  const altura=Math.max(1,y1-y0-4),segmentos=[],larguras=[];let larguraTotal=0;
+  for(let i=0;i<indices.length;i++){
+    const x0=Math.max(0,xBounds[indices[i][0]]+2),x1=Math.min(bitmap.width,xBounds[indices[i][1]]-2),w=Math.max(1,x1-x0);
+    segmentos.push({x0,x1,inicio:larguraTotal*1});larguras.push(w*escala);larguraTotal+=w*escala+gap;
+  }
+  larguraTotal-=gap;
+  const strip=document.createElement('canvas');strip.width=larguraTotal;strip.height=altura*escala;
+  const ctx=strip.getContext('2d',{willReadFrequently:true});ctx.fillStyle='#fff';ctx.fillRect(0,0,strip.width,strip.height);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
+  let pos=0;
+  for(let i=0;i<segmentos.length;i++){
+    const seg=segmentos[i],w=seg.x1-seg.x0;seg.inicio=pos;seg.fim=pos+larguras[i];
+    ctx.drawImage(bitmap,seg.x0,y0+2,w,altura,seg.inicio,0,larguras[i],altura*escala);pos=seg.fim+gap;
+  }
+  await worker.setParameters({tessedit_pageseg_mode:'7',tessedit_char_whitelist:'ABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/',preserve_interword_spaces:'1'});
+  const resultado=await worker.recognize(strip),palavras=(resultado&&resultado.data&&resultado.data.words)||[];
+  const dados={};
+  campos.forEach((campo,i)=>{
+    const tokens=palavras.filter(p=>{const b=p.bbox||{},centro=((Number(b.x0)||0)+(Number(b.x1)||0))/2;return centro>=segmentos[i].inicio-3&&centro<=segmentos[i].fim+3}).sort((a,b)=>(a.bbox&&a.bbox.x0||0)-(b.bbox&&b.bbox.x0||0));
+    const bruto=tokens.map(p=>String(p.text||'')).join(''),valor=limparValorCelulaFoto(campo,bruto),confianca=tokens.length?tokens.reduce((a,b)=>a+(Number(b.confidence)||0),0)/tokens.length:0;
+    dados[campo]={valor,confianca};
+  });
+  // Uma segunda leitura isolada só acontece nos campos vazios, incompletos ou com baixa confiança.
+  for(let i=0;i<campos.length;i++){
+    const campo=campos[i],atual=dados[campo];
+    if(!valorCelulaFotoValido(campo,atual.valor)||atual.confianca<82){
+      const seg=segmentos[i],novo=await reconhecerCelulaFoto(worker,bitmap,seg.x0,seg.x1,y0,y1,campo);
+      if(valorCelulaFotoValido(campo,novo.valor))dados[campo]=novo;
+    }
+  }
+  return {v:dados.v.valor,d:dados.d.valor,s:normalizarHorarioFoto(dados.s.valor),a:dados.a.valor,p:dados.p.valor,_confidence:Object.fromEntries(campos.map(k=>[k,dados[k].confianca]))};
+}
+async function lerFotoMalha(arquivo,worker,indice,total){
+  if(!/^image\//i.test(arquivo.type||''))throw new Error(arquivo.name+' não é uma imagem válida.');
+  const bitmap=await createImageBitmap(arquivo);
+  try{
+    const grade=detectarGradeTabelaFoto(bitmap),linhas=[];
+    for(let i=0;i<grade.linhas.length-1;i++){
+      const y0=grade.linhas[i],y1=grade.linhas[i+1],altura=y1-y0;
+      if(altura<18||altura>60)continue;
+      const status=$('#malPhotoStatus');if(status)status.textContent='Lendo '+arquivo.name+' ('+indice+'/'+total+') · linha '+(i+1)+'/'+(grade.linhas.length-1)+'…';
+      const linha=await reconhecerLinhaTabelaFoto(worker,bitmap,y0,y1,grade.xBounds);
+      // O cabeçalho e linhas cortadas não passam pela validação do número de voo.
+      if(!/^\d{4}$/.test(String(linha.v||'')))continue;
+      if(!linha.d&&!linha.s&&!linha.a&&!linha.p)continue;
+      linhas.push(linha);
+    }
+    if(!linhas.length)throw new Error('Não encontrei linhas de voo completas o suficiente em '+arquivo.name+'. Confira se a captura mostra as colunas Voo até TTL Reservas.');
+    return combinarVoosFotos(linhas);
+  }finally{try{bitmap.close()}catch(e){}}
+}
+function combinarVoosFotos(lista){
+  const mapa=new Map(),linhas=[];
+  (lista||[]).forEach(r=>{
+    const numero=String(r&&r.v||'').replace(/\D/g,'').slice(0,4);
+    const item={v:numero,d:String(r&&r.d||''),s:String(r&&r.s||''),a:String(r&&r.a||''),p:String(r&&r.p||''),_confidence:{...(r&&r._confidence||{})}};
+    if(numero.length===4){
+      const anterior=mapa.get(numero);
+      if(anterior){['d','s','a','p'].forEach(k=>{if(item[k])anterior[k]=item[k]});anterior._confidence={...(anterior._confidence||{}),...item._confidence}}
+      else mapa.set(numero,item);
+      return;
+    }
+    if(!item.s||(!item.d&&!item.a&&!item.p&&!item.v))return;
+    const existente=linhas.find(x=>x.s===item.s&&((x.p&&item.p&&x.p===item.p)||(x.d&&item.d&&x.d===item.d&&x.a===item.a)));
+    if(existente){['v','d','a','p'].forEach(k=>{if(item[k]&&(!existente[k]||k==='v'))existente[k]=item[k]});existente._confidence={...(existente._confidence||{}),...item._confidence}}
+    else linhas.push(item);
+  });
+  const completos=[...mapa.values()];
+  linhas.forEach(item=>{
+    const existente=completos.find(x=>x.s===item.s&&((x.p&&item.p&&x.p===item.p)||(x.d&&item.d&&x.d===item.d&&x.a===item.a)));
+    if(existente){if(!existente.v&&item.v)existente.v=item.v;['d','a','p'].forEach(k=>{if(item[k]&&!existente[k])existente[k]=item[k]});existente._confidence={...(existente._confidence||{}),...item._confidence}}
+    else completos.push(item);
+  });
+  return completos.sort((a,b)=>a.s.localeCompare(b.s));
+}
+function recomputarLinhasFotosPendentes(){PHOTO_PENDING_ROWS=combinarVoosFotos(PHOTO_PENDING_FILE_ITEMS.flatMap(f=>Array.isArray(f.rows)?f.rows:[]));PHOTO_PENDING_FILES=PHOTO_PENDING_FILE_ITEMS.map(f=>f.name).join(', ')}
+function removerFotoDaSelecao(indice){
+  if(!Number.isInteger(indice)||indice<0||indice>=PHOTO_PENDING_FILE_ITEMS.length)return;
+  const removida=PHOTO_PENDING_FILE_ITEMS[indice];try{if(removida.url)URL.revokeObjectURL(removida.url)}catch(e){}
+  PHOTO_PENDING_FILE_ITEMS.splice(indice,1);recomputarLinhasFotosPendentes();PHOTO_BATCH_DIRTY=true;PHOTO_GALLERY_APPLIED=false;
+  renderFotoGaleria();renderFotoPrevia();
+  const el=$('#malPhotoStatus');if(el)el.textContent='📷 Foto removida da seleção. Permanecem '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s) e '+PHOTO_PENDING_ROWS.length+' voo(s) reconhecido(s). Clique em aplicar para confirmar a nova seleção.';
+}
+document.addEventListener('click',e=>{
+  const b=e.target&&e.target.closest&&e.target.closest('[data-photo-remove]');if(!b)return;
+  const i=Number(b.getAttribute('data-photo-remove'));removerFotoDaSelecao(i);
+});
+$('#fmalFotos').onchange=async e=>{
+  const arquivos=[...e.target.files||[]];if(!arquivos.length)return;
+  e.target.disabled=true;
+  const dataSelecionada=$('#date').value;
+  if(!dataSelecionada){$('#st').textContent='Selecione a data do quadro antes de escolher as fotos.';e.target.value='';return}
+  if(PHOTO_PENDING_DATE!==dataSelecionada){
+    limparUrlsFotosPendentes();PHOTO_PENDING_DATE=dataSelecionada;PHOTO_GALLERY_DATE=dataSelecionada;
+    PHOTO_BATCH_BASE_ROWS=lerAtualizacoesFotoDoDia().map(r=>({...r}));
+    PHOTO_BATCH_BASE_FILES=(lerMetadadosFotoDoDia().files||[]).map(f=>({...f}));
+  }
+  const existentes=new Set(PHOTO_PENDING_FILE_ITEMS.map(chaveArquivoFoto)),novos=[];
+  arquivos.forEach(f=>{const item={name:f.name,size:f.size||0,lastModified:f.lastModified||0,url:URL.createObjectURL(f),file:f,rows:[],error:''};const key=chaveArquivoFoto(item);if(existentes.has(key)){try{URL.revokeObjectURL(item.url)}catch(err){}return}existentes.add(key);PHOTO_PENDING_FILE_ITEMS.push(item);novos.push(item)});
+  PHOTO_BATCH_DIRTY=true;PHOTO_GALLERY_APPLIED=false;recomputarLinhasFotosPendentes();renderFotoGaleria();renderFotoPrevia();
+  const botao=$('#malPhotoApply');if(botao)botao.disabled=true;
+  try{
+    if(!novos.length){$('#malPhotoStatus').textContent='Essas fotos já estão nesta seleção. Não criei cópias duplicadas.';return}
+    $('#malPhotoStatus').textContent='📷 '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s) nesta seleção. Preparando leitura…';
+    const worker=await obterWorkerFotos();let falhas=[];
+    for(let i=0;i<novos.length;i++){
+      const item=novos[i],el=$('#malPhotoStatus');if(el)el.textContent='📷 '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s) selecionadas · lendo '+item.name+' ('+(i+1)+'/'+novos.length+')…';
+      try{item.rows=await lerFotoMalha(item.file,worker,i+1,novos.length);item.error=''}
+      catch(err){item.error=(err&&err.message)||'Falha ao ler esta foto';falhas.push(item.name+': '+item.error)}
+      recomputarLinhasFotosPendentes();renderFotoGaleria();renderFotoPrevia();
+    }
+    const incompletas=PHOTO_PENDING_ROWS.filter(r=>!/^[0-9]{4}$/.test(String(r.v||''))||!/^[A-Z]{3}$/.test(String(r.d||''))||!horaValidaVoo(normalizarHorarioFoto(r.s))||!normalizarAeronaveFoto(r.a)||!/^\d{3}\/\d{3}$/.test(normalizarPobFoto(r.p))).length;
+    $('#malPhotoStatus').textContent='✅ '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s) na seleção. Reconheci '+PHOTO_PENDING_ROWS.length+' voo(s).'+(incompletas?' '+incompletas+' linha(s) têm campo que precisa de revisão.':' Confira e aplique ao dia selecionado.')+(falhas.length?' Falha(s): '+falhas.join('; '):'')+' Data: '+dataBR(PHOTO_PENDING_DATE)+'.';
+  }catch(err){
+    $('#malPhotoStatus').textContent='⚠ Não consegui iniciar a leitura das fotos: '+(err&&err.message?err.message:'Falha ao ler as imagens.');
+  }finally{if(botao)botao.disabled=false;e.target.value='';e.target.disabled=false;renderFotoGaleria();renderFotoPrevia()}
+};
+document.addEventListener('change',e=>{
+  const idx=e.target&&e.target.dataset&&e.target.dataset.photoRow,field=e.target&&e.target.dataset&&e.target.dataset.photoField;
+  if(idx==null||!field||PHOTO_PENDING_DATE!==$('#date').value)return;
+  const i=Number(idx);if(!Number.isInteger(i)||!PHOTO_PENDING_ROWS[i])return;
+  const linha=PHOTO_PENDING_ROWS[i],numeroAntes=String(linha.v||'').replace(/\D/g,'');
+  linha[field]=String(e.target.value||'').trim().toUpperCase();
+  if(linha._confidence)delete linha._confidence[field];
+  // Mantém a correção na foto de origem que forneceu o último valor não vazio.
+  const fontes=PHOTO_PENDING_FILE_ITEMS.slice().reverse();let atualizada=false;
+  for(const arquivo of fontes){
+    const origem=(arquivo.rows||[]).find(r=>String(r.v||'').replace(/\D/g,'')===numeroAntes);
+    if(origem&&String(origem[field]||'').trim()){origem[field]=linha[field];if(origem._confidence)delete origem._confidence[field];atualizada=true;break}
+  }
+  if(!atualizada){for(const arquivo of fontes){const origem=(arquivo.rows||[]).find(r=>String(r.v||'').replace(/\D/g,'')===numeroAntes);if(origem){origem[field]=linha[field];if(origem._confidence)delete origem._confidence[field];break}}}
+  PHOTO_BATCH_DIRTY=true;
+  e.target.classList.toggle('photo-review-field',fotoCampoPrecisaRevisao(PHOTO_PENDING_ROWS[i],field));
+  const aplicar=$('#malPhotoApply');if(aplicar)aplicar.hidden=PHOTO_PENDING_FILE_ITEMS.some(f=>f.error);
+});
+function aplicarFotosAoDia(){
+  if(PHOTO_PENDING_DATE!==$('#date').value){$('#st').textContent='Não há fotos reconhecidas para a data atualmente selecionada.';return}
+  if(PHOTO_PENDING_FILE_ITEMS.some(f=>f.error)){ $('#st').textContent='⚠ Há foto(s) com falha de leitura. Remova as fotos sinalizadas ou selecione novamente antes de aplicar.';return }
+  if(!PHOTO_BATCH_DIRTY){$('#st').textContent='Nenhuma alteração pendente nas fotos desta data.';return}
+  const revisados=PHOTO_PENDING_ROWS.map(r=>({v:String(r.v||'').replace(/\D/g,''),d:String(r.d||'').trim().toUpperCase(),s:normalizarHorarioFoto(r.s),a:normalizarAeronaveFoto(r.a),p:normalizarPobFoto(r.p)}));
+  const invalidos=revisados.filter(r=>!/^[0-9]{4}$/.test(r.v)||!/^([A-Z]{3})$/.test(r.d)||!horaValidaVoo(r.s)||!r.a||!/\d{3}\/\d{3}$/.test(r.p));
+  if(invalidos.length){
+    const nomes=PHOTO_PENDING_ROWS.filter(r=>!/^[0-9]{4}$/.test(String(r.v||''))||!/^([A-Z]{3})$/.test(String(r.d||''))||!horaValidaVoo(normalizarHorarioFoto(r.s))||!normalizarAeronaveFoto(r.a)||!/^\d{3}\/\d{3}$/.test(normalizarPobFoto(r.p))).map(r=>r.v||'(voo não reconhecido)');
+    $('#st').textContent='⚠ Não apliquei as fotos: '+invalidos.length+' linha(s) ainda têm VOO, DESTINO, STD, ACFT ou POB incompleto. Corrija na tabela de conferência ou remova a foto correspondente. Voos: '+nomes.join(', ')+'.';return;
+  }
+  const anteriores=lerAtualizacoesFotoDoDia(),mesclados=combinarVoosFotos([...(PHOTO_BATCH_BASE_ROWS||[]),...revisados]);
+  ST.c=ST.c||{};ST.c.__photoFlightOverrides=JSON.stringify(mesclados);
+  const mapaArquivos=new Map((PHOTO_BATCH_BASE_FILES||[]).map(f=>[chaveArquivoFoto(f),f]));
+  PHOTO_PENDING_FILE_ITEMS.forEach(f=>mapaArquivos.set(chaveArquivoFoto(f),{name:f.name,size:Number(f.size)||0,lastModified:Number(f.lastModified)||0,rows:(f.rows||[]).map(r=>({v:r.v,d:r.d,s:r.s,a:r.a,p:r.p,_confidence:r._confidence||{}}))}));
+  ST.c.__photoImportMeta=JSON.stringify({files:[...mapaArquivos.values()],updatedAt:new Date().toISOString()});
+  let adicionados=0,atualizados=0,foraFiltro=0;
+  if(quadroDoDiaLancado()){
+    const atuais=flights().filter(f=>f.v||f.s||f.d),baseDia=malhaOk()?(MALHA[$('#date').value]||[]):[],baseMap=new Map(baseDia.map(v=>[String(v[0]||'').replace(/\D/g,''),v]));
+    const atuaisMap=new Map(atuais.map((f,i)=>[String(f.v||'').replace(/\D/g,''),i]));
+    const afetados=new Set([...(anteriores||[]),...mesclados].map(r=>String(r.v||'').replace(/\D/g,'' )).filter(Boolean));
+    const manuais=new Set(voosManuaisRegistrados());
+    for(const num of afetados){
+      const override=mesclados.find(r=>String(r.v||'').replace(/\D/g,'')===num),base=baseMap.get(num),linha=override|| (base?{v:num,d:base[1],s:base[2],a:base[3],p:base[4]||''}:null);
+      let indice=atuais.findIndex(f=>String(f.v||'').replace(/\D/g,'')===num);
+      if(!linha){if(indice>=0&&!manuais.has(num)){atuais.splice(indice,1);atualizados++}continue}
+      const dentro=linha.s>=CFG.vi&&linha.s<=CFG.vf&&num!=='4691'&&num!=='3739'&&!voosRemovidos().has(num);
+      if(!dentro){foraFiltro++;if(indice>=0)atuais.splice(indice,1);continue}
+      const acft=normalizarAeronaveFoto(linha.a||'');
+      if(indice>=0){const f=atuais[indice];f.d=linha.d;f.s=linha.s;if(acft)f.a=acft;if(linha.p)f.p=linha.p;atualizados++}
+      else{atuais.push({v:'LA'+num,d:linha.d,s:linha.s,a:acft,p:linha.p||'',g:'',a1:'',a2:'',x:''});adicionados++}
+    }
+    atuais.sort((a,b)=>String(a.s||'').localeCompare(String(b.s||'')));setFlights(atuais);
+  }else revisados.forEach(r=>{if(!(r.s>=CFG.vi&&r.s<=CFG.vf)||r.v==='4691'||r.v==='3739'||voosRemovidos().has(r.v))foraFiltro++});
+  save();render();renderFotoDiaInfo();PHOTO_GALLERY_APPLIED=true;PHOTO_BATCH_DIRTY=false;renderFotoPrevia();renderFotoGaleria();
+  const total=mesclados.length;
+  $('#malPhotoStatus').textContent='✅ '+PHOTO_PENDING_FILE_ITEMS.length+' foto(s) registradas para '+dataBR($('#date').value)+': '+revisados.length+' voo(s) conferidos, '+total+' atualização(ões) acumulada(s).'+(atualizados?' '+atualizados+' voo(s) atualizados/restaurados no quadro.':'')+(adicionados?' '+adicionados+' voo(s) novo(s) incluídos no quadro.':'')+(foraFiltro?' '+foraFiltro+' voo(s) fora do filtro de horário ou bloqueados pelas regras atuais não foram lançados.':'')+'. A malha mensal permaneceu intacta.';
+}
+$('#malPhotoApply').onclick=aplicarFotosAoDia;
+$('#malPhotoClear').onclick=()=>{
+  if(!lerAtualizacoesFotoDoDia().length)return;
+  if(!confirm('Remover todas as atualizações por foto somente de '+dataBR($('#date').value)+' e voltar a usar a malha mensal neste dia?'))return;
+  delete ST.c.__photoFlightOverrides;delete ST.c.__photoImportMeta;save();
+  limparUrlsFotosPendentes();renderFotoPrevia();renderFotoDiaInfo();
+  if(quadroDoDiaLancado())launch(1);else render();
+  $('#malPhotoStatus').textContent='Atualizações de fotos removidas somente de '+dataBR($('#date').value)+'. A malha mensal foi mantida.';
+};
+renderFotoDiaInfo();
+
 $('#fmal').onchange=async e=>{
   const fs=[...e.target.files];if(!fs.length)return;
   const importados={},importadosPlanilha={},pdfsPendentes=[],falhas=[];
@@ -3561,7 +4064,7 @@ function autoFix(){
     const r=replaceInFlights(n,null);if(r.hit)log.push(n+' (folga) trocado em '+r.hit+' posição(ões) de voo');
     for(let i=0;i<5;i++){const p=replaceInSector(i,n);if(p!=null)log.push(n+' (folga) saiu de '+SECT[i][2]+(p?' → '+p:''))}
     const q=mapNames(t=>nm2(t)===n?null:t);if(q)log.push(n+' (folga) removido de '+q+' outra(s) posição(ões)')});
-  {const ban=new Set([...noEmbSet(),...lojaNames()]),vis=new Set();flights().forEach(f=>['a1','a2','x'].forEach(k=>{const n=nm2(f[k]);if(n&&ban.has(n))vis.add(n)}));vis.forEach(n=>{const r=replaceInFlights(n,null);if(r.hit)log.push(n+' (não vai ao embarque) trocado em '+r.hit+' posição(ões) de voo')})}
+  {const ban=new Set([...noEmbSet(),...lojaNames()]),vis=new Set();flights().forEach(f=>['a1','a2','x'].forEach(k=>{const n=nm2(f[k]),p=W.find(e=>nm2(e.sn)===n);if(n&&ban.has(n)&&!p?.manualAvulso)vis.add(n)}));vis.forEach(n=>{const r=replaceInFlights(n,null);if(r.hit)log.push(n+' (não vai ao embarque) trocado em '+r.hit+' posição(ões) de voo')})}
   let fixed=0;
   flights().forEach((f,i)=>{if(!f.v||f.a1)return;const k='vo.'+i+'.a1';ST.c[k]='§VAZIO';const r=replaceInFlights('§VAZIO',f.v.replace(/\D/g,''));if(ST.c[k]&&ST.c[k]!=='§VAZIO')fixed++;else delete ST.c[k]});
   if(fixed)log.push('agente 1 preenchido em '+fixed+' voo(s)');
