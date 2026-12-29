@@ -1334,10 +1334,26 @@ function atualizarDatalistFuncionariosDisponiveis(){
 }
 function tpCobreFaixa(pessoa,linha){
   const faixa=TP_REQUIRED_WINDOWS[Number(linha)];
-  return !!(pessoa&&faixa&&horaValidaVoo(faixa.i)&&horaValidaVoo(faixa.f)&&
-    mm(pessoa.i)<=mm(faixa.i)&&mm(pessoa.f)>=mm(faixa.f));
+  if(!pessoa||!faixa||!horaValidaVoo(faixa.i)||!horaValidaVoo(faixa.f))return false;
+  // Pessoas adicionadas manualmente nas linhas de Guardiões não têm uma
+  // função do PDF. Elas podem ocupar qualquer posição fixa escolhida pelo
+  // operador, desde que o expediente informado cubra toda a faixa da posição.
+  // A comparação usa os horários reais da inclusão (não a jornada padrão).
+  const entrada=norm(pessoa.i),saida=norm(pessoa.f);
+  if(!horaValidaVoo(entrada)||!horaValidaVoo(saida))return false;
+  const inicio=mm(entrada),fim=mm(saida),faixaInicio=mm(faixa.i),faixaFim=mm(faixa.f);
+  if(pessoa.manualAvulso===true){
+    // Para turnos que cruzam a meia-noite, considera a saída no dia seguinte.
+    const fimAjustado=fim<=inicio?fim+1440:fim;
+    const alvoFim=faixaFim<=faixaInicio?faixaFim+1440:faixaFim;
+    return inicio<=faixaInicio&&fimAjustado>=alvoFim;
+  }
+  return inicio<=faixaInicio&&fim>=faixaFim;
 }
 function janelaTP(linha){return TP_REQUIRED_WINDOWS[Number(linha)]||null}
+// ENCERRAMENTO 1 e 2 mantêm as faixas no lançamento automático,
+// mas a substituição manual aceita qualquer funcionário disponível no dia.
+function tpPermiteEscolhaManualSemFaixa(linha){return Number(linha)===5||Number(linha)===6;}
 function pdiAutorizado(pessoa,permitidos){
   if(!pessoa)return false;
   const identificadores=[pessoa.sn,pessoa.guerra,pessoa.name,pessoa.name&&pessoa.name.split(' ')[0]];
@@ -1654,7 +1670,7 @@ document.addEventListener('change',e=>{
         e.target.value=exibidoAnterior;
         valorAtualParaRemocoes=canonicoAnterior;
         $('#st').textContent='⚠ Não encontrei uma pessoa única para "'+digitado+'" entre os funcionários que trabalham hoje. Use um nome ou sobrenome que identifique somente uma pessoa.';
-      }else if(tpW&&!tpCobreFaixa(pessoa,tpM[1])){
+      }else if(tpW&&!tpPermiteEscolhaManualSemFaixa(tpM[1])&&!tpCobreFaixa(pessoa,tpM[1])){
         if(canonicoAnterior)ST.c[k]=canonicoAnterior;else delete ST.c[k];
         e.target.value=exibidoAnterior;valorAtualParaRemocoes=canonicoAnterior;
         $('#st').textContent='⚠ '+pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'). Escolha alguém que trabalhe durante toda a faixa.';
@@ -2542,7 +2558,7 @@ function audit(){
   // Repetição de agente em voos sequenciais é permitida. A verificação acima
   // já sinaliza somente quando os períodos de SLA realmente se sobrepõem.
 
-  Object.entries(TP_REQUIRED_WINDOWS).forEach(([r,faixa])=>{const base='tp.'+r+'.0',nome=c[base+'n'],p=W.find(e=>nm2(e.sn)===nm2(nome));if(!nome)P.push(TP[Number(r)]+' sem cobertura ('+faixa.i+'–'+faixa.f+')');else if(!p||!tpCobreFaixa(p,r))P.push(TP[Number(r)]+' ('+nome+') não cobre integralmente '+faixa.i+'–'+faixa.f);if(c[base+'i']!==faixa.i||c[base+'f']!==faixa.f)P.push(TP[Number(r)]+' está com horário diferente da faixa obrigatória '+faixa.i+'–'+faixa.f)});
+  Object.entries(TP_REQUIRED_WINDOWS).forEach(([r,faixa])=>{const base='tp.'+r+'.0',nome=c[base+'n'],p=W.find(e=>nm2(e.sn)===nm2(nome));if(!nome)P.push(TP[Number(r)]+' sem cobertura ('+faixa.i+'–'+faixa.f+')');else if(!p||(!tpPermiteEscolhaManualSemFaixa(r)&&!tpCobreFaixa(p,r)))P.push(TP[Number(r)]+' ('+nome+') não cobre integralmente '+faixa.i+'–'+faixa.f);if(c[base+'i']!==faixa.i||c[base+'f']!==faixa.f)P.push(TP[Number(r)]+' está com horário diferente da faixa obrigatória '+faixa.i+'–'+faixa.f)});
   {const base='tp.0.0',nome=c[base+'n'],permitidos=String(CFG.pdi||'').split(/[,;\n]+/).map(nm2).filter(Boolean),p=W.find(e=>nm2(e.sn)===nm2(nome)),FX=fixoConect(),elegiveis=W.filter(e=>!pessoaRemovidaManualmente(e.sn)&&(!FX||nm2(e.sn)!==nm2(FX.nome))&&pdiAutorizado(e,permitidos));
     if(nome){
       if(!pdiAutorizado(p,permitidos))P.push('PDI 1: '+nome+' não está entre os nomes autorizados');
@@ -2643,7 +2659,7 @@ function mapNames(f){
       let r=bruto;
       if(bruto!=null&&bruto!==''&&nm2(bruto)!==nm2(b)){
         const pessoa=resolverAgenteEscalado(bruto),tpM=k.match(/^tp\.(\d+)\.0n$/),tpW=tpM&&janelaTP(tpM[1]);
-        if(pessoa&&tpW&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); mantive o funcionário anterior.');r=b}
+        if(pessoa&&tpW&&!tpPermiteEscolhaManualSemFaixa(tpM[1])&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); mantive o funcionário anterior.');r=b}
         else if(pessoa){r=pessoa.sn;nomesNovos.add(pessoa.sn)}
         else{FAILS.push(String(bruto)+' não está trabalhando nesta data; a substituição foi deixada sem funcionário.');r=null}
       }
@@ -2687,7 +2703,7 @@ function apply(ops){let k=0;(Array.isArray(ops)?ops:[]).forEach(o=>{try{
     }else if(slotNome){
       const pessoa=resolverAgenteEscalado(String(o.v)),tpM=o.k.match(/^tp\.(\d+)\.0n$/),tpW=tpM&&janelaTP(tpM[1]);
       if(!pessoa){FAILS.push(String(o.v)+' não está trabalhando nesta data; o horário não foi alterado.');return}
-      if(tpW&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); a troca foi cancelada.');return}
+      if(tpW&&!tpPermiteEscolhaManualSemFaixa(tpM[1])&&!tpCobreFaixa(pessoa,tpM[1])){FAILS.push(pessoa.sn+' não cobre integralmente '+TP[Number(tpM[1])]+' ('+tpW.i+'–'+tpW.f+'); a troca foi cancelada.');return}
       ST.c[o.k]=pessoa.sn;atualizarHorarioFuncionarioNoQuadro(pessoa.sn);
     }else if(o.k==='dv.1.v'||o.k==='dv.2.v'||o.k==='dv.3.v'){
       const min=o.k==='dv.3.v'?420:540;const valid=String(o.v).split(' / ').filter(t=>{const e=work().find(x=>nm2(x.sn)===nm2(tokName(t)));return e&&(isAux(e)||e.manualAvulso)&&mm(e.i)>=min&&mm(e.i)<=750});ST.c[o.k]=valid.join(' / ');
@@ -2726,7 +2742,7 @@ AUDITORIA AUTOMÁTICA DO QUADRO ATUAL (problemas detectados): ${audit().join('; 
 CHAVES DO QUADRO (valor = texto da célula; linhas começam em 0):
 - Voos: vo.<i>.<campo>, campos v(voo, ex. LA3503) d(destino) s(STD HH:MM) a(aeronave) p(POB) g(gate) a1(agente 1) a2(agente 2) x(auxiliar).
 - Touch points: tp.<r>.0n (agente) tp.<r>.0i (início) tp.<r>.0f (fim); rótulos das linhas: ${JSON.stringify(TP)}. Check-in internacional: in.<r>.0n/0i/0f; rótulos: ${JSON.stringify(IN)}.
-  - COBERTURA DOS TOUCH POINTS: FILTER Regular 1 = 07:00–11:00; FILTER Regular 2 = 11:00–15:00; FILTER Regular 3 = 15:00–20:30; ENCERRAMENTO 1 = 07:00–11:00; ENCERRAMENTO 2 = 11:00–19:00. Essas faixas pertencem às posições; só escolha quem cobre o período inteiro, sem repetir a pessoa em faixas incompatíveis. PDI 1 NÃO tem horário fixo: selecione um dos nomes autorizados que esteja trabalhando na data e preencha início e fim exatamente com o expediente dessa pessoa no PDF diário. Se nenhum autorizado trabalhar, deixe PDI 1 em branco e sinalize.
+  - COBERTURA DOS TOUCH POINTS: FILTER Regular 1 = 07:00–11:00; FILTER Regular 2 = 11:00–15:00; FILTER Regular 3 = 15:00–20:30; ENCERRAMENTO 1 = 07:00–11:00; ENCERRAMENTO 2 = 11:00–19:00. Essas faixas são mantidas no lançamento automático. Na substituição manual, ENCERRAMENTO 1 e ENCERRAMENTO 2 aceitam qualquer funcionário disponível no dia, independentemente do horário de entrada; mantenha os horários exibidos pela posição. Para FILTER Regular 1, 2 e 3, continue exigindo cobertura integral da faixa. PDI 1 NÃO tem horário fixo: selecione um dos nomes autorizados que esteja trabalhando na data e preencha início e fim exatamente com o expediente dessa pessoa no PDF diário. Se nenhum autorizado trabalhar, deixe PDI 1 em branco e sinalize.
 - Check-in doméstico: dom.<r>.0n/0i/0f (agente 1) e dom.<r>.1n/1i/1f (agente 2); rótulos: ${JSON.stringify(DOM)}.
 - Pátio: pt.<i>.n (auxiliar) .e (entrada) .b (intervalo) .s (saída). Loja/LL/CGA: loja.<i>.n/.h, ll.<i>.n/.h, cga.<i>.n/.h (h = "07:00-15:00"). GAD: gad.<i>.n/.h. Aprendizes: ap.<i>.k/.c/.h/.x2.
 - Divisão de auxiliares: dv.0.v DESEMBARQUE (dois turnos com o horário COMPLETO do turno de cada auxiliar conforme a lista de pessoas de hoje; 1ª parte: auxiliar que ENTRA a partir das ${CFG.da} (antes disso nunca); 2ª parte: auxiliar que ENTRA entre ${CFG.db} e ${CFG.dc}; ex.: 'JOAO (11:30 - 17:30) / ERINALDO (16:00 - 22:00)'), dv.1.v AF PISTA, dv.2.v AF CHECKIN, dv.3.v ACOPLAGENS, dv.4.v AVSEC (vários nomes separados por " / ").
